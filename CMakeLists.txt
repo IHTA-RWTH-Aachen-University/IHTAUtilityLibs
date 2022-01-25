@@ -29,6 +29,8 @@ option (BUILD_SHARED_LIBS "Build shared librarys" ON)
 
 # ---End: Options---
 
+add_subdirectory (external_libs)
+
 # Add all-build target (can also be used to check whether IHTAUtilityLibs are already included)
 add_custom_target (
 	${PROJECT_NAME}
