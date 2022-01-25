@@ -27,6 +27,8 @@ endif ()
 # Shared libs switch
 option (BUILD_SHARED_LIBS "Build shared librarys" ON)
 
+option (WITH_IHTA_TRACKING "Add IHTA Tracking library" ON)
+
 # ---End: Options---
 
 add_subdirectory (external_libs)
@@ -41,3 +43,8 @@ add_custom_target (
 set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "BuildProjectCollections")
 
 # Add sub directories ...
+
+if (WITH_IHTA_TRACKING)
+	add_subdirectory (IHTATracking)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTATracking)
+endif ()
