@@ -1,0 +1,41 @@
+cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
+
+project (IHTAUtilityLibs LANGUAGES CXX C)
+
+# Set the install root folder if not specified by the user
+if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+	set (
+		CMAKE_INSTALL_PREFIX
+		${CMAKE_CURRENT_BINARY_DIR}/dist
+		CACHE PATH "Install root directory" FORCE
+	)
+	set (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT OFF)
+endif (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+
+if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
+	set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/bin)
+	set (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
+	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
+endif ()
+
+if (CMAKE_GENERATOR MATCHES "Visual Studio")
+	set_property (GLOBAL PROPERTY USE_FOLDERS ON)
+endif ()
+
+# ---Options---
+
+# Shared libs switch
+option (BUILD_SHARED_LIBS "Build shared librarys" ON)
+
+# ---End: Options---
+
+# Add all-build target (can also be used to check whether IHTAUtilityLibs are already included)
+add_custom_target (
+	${PROJECT_NAME}
+	COMMAND ${CMAKE_COMMAND} -E echo "--------------------------------------------------"
+	COMMAND ${CMAKE_COMMAND} -E echo "Finished building all IHTAUtilityLibs subprojects."
+	COMMAND ${CMAKE_COMMAND} -E echo "--------------------------------------------------"
+)
+set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "BuildProjectCollections")
+
+# Add sub directories ...
