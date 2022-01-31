@@ -28,6 +28,7 @@ endif ()
 option (BUILD_SHARED_LIBS "Build shared librarys" ON)
 
 option (WITH_IHTA_TRACKING "Add IHTA Tracking library" ON)
+option (WITH_IHTA_PROFILER "Add IHTA Profiler library" ON)
 
 # ---End: Options---
 
@@ -47,4 +48,9 @@ set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "BuildProjectCollections")
 if (WITH_IHTA_TRACKING)
 	add_subdirectory (IHTATracking)
 	add_dependencies (${PROJECT_NAME} IHTA::IHTATracking)
+endif ()
+
+if (WITH_IHTA_PROFILER)
+	add_subdirectory (IHTAPROFILER)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTAProfiler)
 endif ()
