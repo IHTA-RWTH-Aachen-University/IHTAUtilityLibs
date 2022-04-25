@@ -45,12 +45,41 @@ set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "BuildProjectCollections")
 
 # Add sub directories ...
 
+set (doc_folder)
+
 if (WITH_IHTA_TRACKING)
 	add_subdirectory (IHTATracking)
 	add_dependencies (${PROJECT_NAME} IHTA::IHTATracking)
+	list (APPEND doc_folder IHTATracking)
 endif ()
 
 if (WITH_IHTA_PROFILER)
 	add_subdirectory (IHTAPROFILER)
 	add_dependencies (${PROJECT_NAME} IHTA::IHTAProfiler)
+	list (APPEND doc_folder IHTAProfiler)
+endif ()
+
+include (cmake/doxygen.cmake)
+
+set (DOXY_THEME ${CMAKE_SOURCE_DIR}/resources/landed.css)
+if (DOXYGEN_FOUND)
+	option (DOXYGEN_RWTH_THEME "Use RWTH theme for doxygen doc" OFF)
+	option (DOXYGEN_ADD_DEV_DOC "Add the deveopment documentation to doxygen doc" OFF)
+
+	if (DOXYGEN_RWTH_THEME)
+		set (DOXY_THEME ${CMAKE_SOURCE_DIR}/resources/rwth.css)
+	endif ()
+
+	doxygen (
+		ADD_DEV
+		${DOXYGEN_ADD_DEV_DOC}
+		README_MAINPAGE
+		${CMAKE_CURRENT_SOURCE_DIR}/README.md
+		LOGO
+		${CMAKE_CURRENT_SOURCE_DIR}/resources/ihta.svg
+		COLOR_STYLE
+		${DOXY_THEME}
+		SOURCES
+		${doc_folder}
+	)
 endif ()

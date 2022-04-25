@@ -1,4 +1,9 @@
 /**
+ * \cond DEV
+ * \file profiler.cpp
+ * \brief Main source file for the IHTA Profiler library.
+ * \author Pascal Palenda ppa@akustik.rwth-aachen.de
+ * \copyright
  * Copyright 2020-2022 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -556,3 +561,5 @@ namespace IHTA::Profiler
 	std::stringstream ProfilerToJson( ) { return CProfiler::GetInstance( ).ProfilerToJSON( ); }
 
 } // namespace IHTA::Profiler
+
+/// \endcond

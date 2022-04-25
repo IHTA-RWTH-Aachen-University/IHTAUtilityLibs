@@ -1,4 +1,9 @@
 /**
+ * \cond DEV
+ * \file ART_tracking.h
+ * \brief Header for ART backend.
+ * \author Pascal Palenda ppa@akustik.rwth-aachen.de
+ * \copyright
  * Copyright 2021-2022 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,14 +21,14 @@
  */
 
 #ifndef INCLUDE_WATCHER_IHTA_ART_TRACKING
-#define INCLUDE_WATCHER_IHTA_ART_TRACKING
+#	define INCLUDE_WATCHER_IHTA_ART_TRACKING
 
-#include <DTrackSDK.hpp>
-#include <IHTA/Tracking/tracking.h>
-#include <algorithm>
-#include <atomic>
-#include <sstream>
-#include <thread>
+#	include <DTrackSDK.hpp>
+#	include <IHTA/Tracking/tracking.h>
+#	include <algorithm>
+#	include <atomic>
+#	include <sstream>
+#	include <thread>
 
 namespace IHTA::Tracking
 {
@@ -181,3 +186,5 @@ namespace IHTA::Tracking
 	};
 } // namespace IHTA::Tracking
 #endif
+
+/// \endcond

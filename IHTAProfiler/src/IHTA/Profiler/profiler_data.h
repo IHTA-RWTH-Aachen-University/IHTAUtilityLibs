@@ -1,4 +1,9 @@
 /**
+ * \cond DEV
+ * \file profiler_data.h
+ * \brief Header containing the internal data structures.
+ * \author Pascal Palenda ppa@akustik.rwth-aachen.de
+ * \copyright
  * Copyright 2020-2022 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,16 +21,16 @@
  */
 
 #ifndef INCLUDE_WATCHER_IHTA_PROFILER_DATA
-#define INCLUDE_WATCHER_IHTA_PROFILER_DATA
+#	define INCLUDE_WATCHER_IHTA_PROFILER_DATA
 
 // std includes
-#include <algorithm>
-#include <cassert>
-#include <vector>
+#	include <algorithm>
+#	include <cassert>
+#	include <vector>
 
 // simulation scheduler includes
-#include "IHTA/Profiler/profiler.h"
-#include "IHTA/Profiler/profiler_types.h"
+#	include "IHTA/Profiler/profiler.h"
+#	include "IHTA/Profiler/profiler_types.h"
 
 namespace IHTA::Profiler
 {
@@ -128,3 +133,5 @@ namespace IHTA::Profiler
 } // namespace IHTA::Profiler
 
 #endif // INCLUDE_WATCHER_IHTA_PROFILER_DATA
+
+/// \endcond
