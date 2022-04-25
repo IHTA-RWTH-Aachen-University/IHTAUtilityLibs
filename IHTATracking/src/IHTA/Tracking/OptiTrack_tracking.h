@@ -1,4 +1,9 @@
 /**
+ * \cond DEV
+ * \file OptiTrack_tracking.h
+ * \brief Header for OptiTrack backend.
+ * \author Pascal Palenda ppa@akustik.rwth-aachen.de
+ * \copyright
  * Copyright 2021-2022 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,16 +21,16 @@
  */
 
 #ifndef INCLUDE_WATCHER_IHTA_OPTITRACK_TRACKING
-#define INCLUDE_WATCHER_IHTA_OPTITRACK_TRACKING
+#	define INCLUDE_WATCHER_IHTA_OPTITRACK_TRACKING
 
-#include <IHTA/Tracking/tracking.h>
-#include <atomic>
-#include <sstream>
-#include <thread>
+#	include <IHTA/Tracking/tracking.h>
+#	include <atomic>
+#	include <sstream>
+#	include <thread>
 
 // NatNet includes
-#include <NatNetClient.h>
-#include <NatNetTypes.h>
+#	include <NatNetClient.h>
+#	include <NatNetTypes.h>
 
 namespace IHTA::Tracking
 {
@@ -109,3 +114,5 @@ namespace IHTA::Tracking
 	};
 } // namespace IHTA::Tracking
 #endif
+
+/// \endcond

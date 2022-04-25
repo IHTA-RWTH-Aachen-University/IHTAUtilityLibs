@@ -1,4 +1,9 @@
 /**
+ * \cond DEV
+ * \file profiler_key.h
+ * \brief Header containing the key data structure for the internal profiler data map.
+ * \author Pascal Palenda ppa@akustik.rwth-aachen.de
+ * \copyright
  * Copyright 2020-2022 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,10 +21,10 @@
  */
 
 #ifndef INCLUDE_WATCHER_IHTA_PROFILER_KEY
-#define INCLUDE_WATCHER_IHTA_PROFILER_KEY
+#	define INCLUDE_WATCHER_IHTA_PROFILER_KEY
 
 // std includes
-#include <thread>
+#	include <thread>
 
 namespace IHTA::Profiler
 {
@@ -58,3 +63,5 @@ namespace std
 } // namespace std
 
 #endif // INCLUDE_WATCHER_IHTA_PROFILER_KEY
+
+/// \endcond
