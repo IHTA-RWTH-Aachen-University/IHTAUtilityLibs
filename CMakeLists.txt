@@ -61,13 +61,13 @@ endif ()
 
 include (cmake/doxygen.cmake)
 
-set (DOXY_THEME ${CMAKE_SOURCE_DIR}/resources/landed.css)
+set (DOXY_THEME ${CMAKE_CURRENT_SOURCE_DIR}/resources/landed.css)
 if (DOXYGEN_FOUND)
 	option (DOXYGEN_RWTH_THEME "Use RWTH theme for doxygen doc" OFF)
 	option (DOXYGEN_ADD_DEV_DOC "Add the deveopment documentation to doxygen doc" OFF)
 
 	if (DOXYGEN_RWTH_THEME)
-		set (DOXY_THEME ${CMAKE_SOURCE_DIR}/resources/rwth.css)
+		set (DOXY_THEME ${CMAKE_CURRENT_SOURCE_DIR}/resources/rwth.css)
 	endif ()
 
 	doxygen (
