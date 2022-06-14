@@ -1,4 +1,4 @@
-find_package (Doxygen REQUIRED dot OPTIONAL_COMPONENTS mscgen dia)
+find_package (Doxygen COMPONENTS dot OPTIONAL_COMPONENTS mscgen dia)
 
 macro (doxygen)
 
