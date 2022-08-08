@@ -1,0 +1,66 @@
+cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
+
+project (
+	IHTATrackingPython
+	LANGUAGES CXX
+	VERSION 1.0.0
+)
+
+if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+	set (
+		CMAKE_INSTALL_PREFIX
+		${CMAKE_CURRENT_BINARY_DIR}/dist
+		CACHE PATH "Install root directory" FORCE
+	)
+	set (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT OFF)
+endif (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+
+if (NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY AND WIN32)
+	set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/bin)
+	set (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
+	set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/lib)
+endif ()
+
+if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+
+	set (BUILD_SHARED_LIBS OFF)
+
+	set (CPM_DOWNLOAD_VERSION 0.32.2)
+	set (CPM_DOWNLOAD_LOCATION "${CMAKE_BINARY_DIR}/cmake/CPM_${CPM_DOWNLOAD_VERSION}.cmake")
+
+	if (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
+		message (STATUS "Downloading CPM.cmake")
+		file (DOWNLOAD https://github.com/TheLartians/CPM.cmake/releases/download/v${CPM_DOWNLOAD_VERSION}/CPM.cmake
+			  ${CPM_DOWNLOAD_LOCATION}
+		)
+	else (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
+		message ("CPM already exists, do not need to download")
+	endif (NOT (EXISTS ${CPM_DOWNLOAD_LOCATION}))
+
+	include (${CPM_DOWNLOAD_LOCATION})
+
+	if (NOT TARGET IHTATracking)
+		CPMAddPackage (
+			NAME IHTAUtilityLibs
+			GIT_REPOSITORY https://git.rwth-aachen.de/ita/ihtautilitylibs
+			GIT_TAG develop
+			OPTIONS "WITH_IHTA_PROFILER OFF" "IHTATRACKING_APPS OFF"
+		)
+	endif ()
+endif ()
+
+CPMAddPackage (
+	NAME pybind11
+	GITHUB_REPOSITORY pybind/pybind11
+	VERSION 2.10.0
+)
+
+list (INSERT CMAKE_MODULE_PATH 0 "${IHTAUtilityLibs_SOURCE_DIR}/IHTATracking/external_libs")
+set (NatNetSDK_DIR "${CMAKE_SOURCE_DIR}/_deps/natnetsdk-src")
+find_package (NatNetSDK REQUIRED)
+
+pybind11_add_module (${PROJECT_NAME} binding.cpp)
+
+target_link_libraries (${PROJECT_NAME} PRIVATE IHTA::IHTATracking)
+
+target_compile_definitions (${PROJECT_NAME} PRIVATE PROJECT_NAME=${PROJECT_NAME})
