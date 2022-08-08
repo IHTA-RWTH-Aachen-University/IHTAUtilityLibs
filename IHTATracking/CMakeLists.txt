@@ -5,6 +5,7 @@ project (
 )
 
 option (DTRACK_EXAMPLES "Add the example executables for DTrackSDK" OFF)
+option (IHTATRACKING_APPS "Add the applications for the IHTATracking lib" ON)
 
 add_subdirectory (external_libs)
 
@@ -13,9 +14,8 @@ list (INSERT CMAKE_MODULE_PATH 0 ${CMAKE_CURRENT_SOURCE_DIR}/external_libs)
 find_package (NatNetSDK REQUIRED)
 
 add_library (
-	${PROJECT_NAME} include/IHTA/Tracking/tracking.h src/IHTA/Tracking/tracking.cpp src/IHTA/Tracking/ART_tracking.h
-					src/IHTA/Tracking/OptiTrack_tracking.h
-)
+	${PROJECT_NAME} include/IHTA/Tracking/tracking.h include/IHTA/Tracking/utils.h src/IHTA/Tracking/tracking.cpp src/IHTA/Tracking/ART_tracking.h
+					src/IHTA/Tracking/OptiTrack_tracking.h )
 add_library (IHTA::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
 target_include_directories (
@@ -65,4 +65,8 @@ if (WIN32)
 		DESTINATION ${CMAKE_INSTALL_BINDIR}
 		COMPONENT ${PROJECT_NAME}
 	)
+endif ()
+
+if (IHTATRACKING_APPS)
+	add_subdirectory (apps)
 endif ()
