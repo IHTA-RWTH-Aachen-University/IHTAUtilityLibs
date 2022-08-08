@@ -25,6 +25,7 @@
 #include <IHTA_tracking_export.h>
 #include <array>
 #include <functional>
+#include <iostream>
 
 ///
 /// \brief Namespace containing all classes and methods belonging to the IHTA Tracking library.
@@ -105,4 +106,5 @@ namespace IHTA::Tracking
 		static std::unique_ptr<ITrackingInterface> CreateTrackingClass( Types type );
 	};
 } // namespace IHTA::Tracking
+
 #endif
