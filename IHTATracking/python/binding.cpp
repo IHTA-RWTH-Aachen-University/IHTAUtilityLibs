@@ -1,6 +1,7 @@
 #include <IHTA/Tracking/tracking.h>
 #include <memory>
 #include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
 
 namespace py = pybind11;
 
@@ -29,4 +30,10 @@ PYBIND11_MODULE( PROJECT_NAME, m )
 	py::enum_<IHTA::Tracking::CTrackingFactory::Types>( tracker, "Type" )
 	    .value( "OptiTrack", IHTA::Tracking::CTrackingFactory::Types::Optitrack )
 	    .value( "ART", IHTA::Tracking::CTrackingFactory::Types::ART );
+
+	py::class_<IHTA::Tracking::ITrackingInterface::STrackingDataPoint>( m, "TrackingDataPoint" )
+	    .def( py::init<>( ) )
+	    .def_readwrite( "valid", &IHTA::Tracking::ITrackingInterface::STrackingDataPoint::bValid )
+	    .def_readwrite( "location", &IHTA::Tracking::ITrackingInterface::STrackingDataPoint::oLocation )
+	    .def_readwrite( "quaternion", &IHTA::Tracking::ITrackingInterface::STrackingDataPoint::oQuaternion );
 }
