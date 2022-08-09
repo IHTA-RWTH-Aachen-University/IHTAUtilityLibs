@@ -1,5 +1,6 @@
 #include <IHTA/Tracking/tracking.h>
 #include <memory>
+#include <pybind11/functional.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
@@ -17,6 +18,11 @@ struct Tracker
 		}
 	}
 
+	bool registerCallback( const std::function<void( const std::vector<IHTA::Tracking::ITrackingInterface::STrackingDataPoint>& oDataPoints )>& callback )
+	{
+		return tracker_->RegisterCallback( callback );
+	}
+
 	std::unique_ptr<IHTA::Tracking::ITrackingInterface> tracker_;
 };
 
@@ -25,7 +31,8 @@ PYBIND11_MODULE( PROJECT_NAME, m )
 	py::class_<Tracker> tracker( m, "Tracker" );
 
 	tracker.def( py::init<IHTA::Tracking::CTrackingFactory::Types, const std::string&>( ) )
-	    .def( py::init<IHTA::Tracking::CTrackingFactory::Types, const std::string&, int>( ) );
+	    .def( py::init<IHTA::Tracking::CTrackingFactory::Types, const std::string&, int>( ) )
+	    .def( "registerCallback", &Tracker::registerCallback );
 
 	py::enum_<IHTA::Tracking::CTrackingFactory::Types>( tracker, "Type" )
 	    .value( "OptiTrack", IHTA::Tracking::CTrackingFactory::Types::Optitrack )
