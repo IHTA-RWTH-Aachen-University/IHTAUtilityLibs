@@ -52,7 +52,7 @@ namespace IHTA::Threading
 		///
 		/// \brief Interface constructor
 		/// 
-		IIHTAThread( ) : m_bIsRunning( false ), m_bStarted( false ) { }
+		IIHTAThread( ) : m_bStarted( false ) { }
 
 		///
 		/// \brief Set thread execution priority
@@ -104,7 +104,6 @@ namespace IHTA::Threading
 		virtual void ThreadBody( ) = 0;
 
 	protected:
-		std::atomic<bool> m_bIsRunning;    // indicates, if ThreadBody( ) is being executed
 		bool m_bStarted;                   // indicates, if thread may started its execution. Use with m_cvStart
 		std::mutex m_mStart;               // locks the state of m_cvStart
 		std::condition_variable m_cvStart; // indicates if start condition is fulfilled

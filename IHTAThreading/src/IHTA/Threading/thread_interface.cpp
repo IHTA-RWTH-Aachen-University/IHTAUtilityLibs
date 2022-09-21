@@ -77,7 +77,7 @@ std::thread::id IHTA::Threading::IIHTAThread::GetCallingThreadIdentity( )
 
 bool IHTA::Threading::IIHTAThread::IsRunning( ) const
 {
-	return m_bIsRunning;
+	return m_bStarted && m_tThread.joinable( );
 }
 
 void IHTA::Threading::IIHTAThread::YieldThread() {

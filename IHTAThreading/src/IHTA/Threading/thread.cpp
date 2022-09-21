@@ -30,18 +30,14 @@ IHTA::Threading::CIHTAThread::CIHTAThread( )
 		std::unique_lock<std::mutex> lock( m_mStart );
 		m_cvStart.wait( lock, [=] { return m_bStarted; } );
 
-		m_bIsRunning = true;
-
 		ThreadBody( );
-
-		m_bIsRunning = false;
 	} );
 }
 
 bool IHTA::Threading::CIHTAThread::Run()
 {
 	// Thread is running, don't start again
-	if( m_bStarted || m_bIsRunning )
+	if( IsRunning( ) )
 		return false;
 
 	// scoped-lock m_bStarted, so m_tThread has to wait for unlocking after m_bStarted is changed
@@ -57,7 +53,7 @@ bool IHTA::Threading::CIHTAThread::Run()
 
 bool IHTA::Threading::CIHTAThread::Join()
 {
-	if( m_bIsRunning )
+	if( IsRunning( ) )
 	{
 		m_tThread.join( );
 		return true;
