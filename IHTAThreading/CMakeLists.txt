@@ -3,13 +3,13 @@ project (
 	LANGUAGES CXX
 	VERSION 0.0.1
 )
+
 add_subdirectory(test)
-# Add any external libraries
-# add_subdirectory (external_libs)
 
 # Add the library
 add_library (
 	${PROJECT_NAME}
+	include/IHTA/Threading/thread_interface.h src/IHTA/Threading/thread_interface.cpp
 	include/IHTA/Threading/thread.h src/IHTA/Threading/thread.cpp
 	include/IHTA/Threading/thread_loop.h src/IHTA/Threading/thread_loop.cpp
 	include/IHTA/Threading/thread_model.h
@@ -21,9 +21,6 @@ target_include_directories (
 	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
-
-# Linking
-#target_link_libraries (${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
 
 # Required compiler features
 target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
