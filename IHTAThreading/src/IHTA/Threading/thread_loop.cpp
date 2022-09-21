@@ -21,7 +21,23 @@
 
 #include "IHTA/Threading/thread_loop.h"
 
-IHTA::Threading::CIHTAThreadLoop::CIHTAThreadLoop( ) : CIHTAThread( ), m_bIsLooping( false ) {
+IHTA::Threading::CIHTAThreadLoop::CIHTAThreadLoop( )
+	: IIHTAThread( ), m_bDoLoop( false )
+{
+	m_tThread = std::thread( [=]( )
+	{
+		std::unique_lock<std::mutex> lock( m_mStart );
+		m_cvStart.wait( lock, [=] { return m_bStarted; } );
+
+		m_bIsRunning = true;
+
+		while( m_bDoLoop )
+		{
+			ThreadBody( );
+		}
+
+		m_bIsRunning = true;
+	} );
 }
 
 IHTA::Threading::CIHTAThreadLoop::~CIHTAThreadLoop() {
@@ -29,37 +45,32 @@ IHTA::Threading::CIHTAThreadLoop::~CIHTAThreadLoop() {
 	Join( );
 }
 
-void IHTA::Threading::CIHTAThreadLoop::InitializeThread() {
-	m_tThread = std::thread(
-	    [=]( )
-	    {
-		    std::unique_lock<std::mutex> lock( m_mStart );
-		    m_cvStart.wait( lock, [=] { return m_bStarted; } );
-
-		    m_bIsRunning = true;
-
-		    while( m_bIsLooping )
-		    {
-			    ThreadBody( );
-		    }
-	    } );
-}
-
-
-void IHTA::Threading::CIHTAThreadLoop::StartLoop( )
+bool IHTA::Threading::CIHTAThreadLoop::StartLoop( )
 {
-	m_bIsLooping = true;
-	Run( );
+	if( m_bStarted || m_bIsRunning )
+		return false;
+
+	// scoped-lock m_bStarted, so m_tThread has to wait for unlocking after m_bStarted is changed
+	{
+		std::lock_guard<std::mutex> guard( m_mStart );
+		m_bDoLoop  = true;
+		m_bStarted = true;
+	}
+	// notify m_tThread that m_bStarted has changed
+	m_cvStart.notify_all( );
+
+	return true;
 }
 
 void IHTA::Threading::CIHTAThreadLoop::StopLoop() {
-	m_bIsLooping = false;
+	m_bDoLoop = false;
 }
 
 bool IHTA::Threading::CIHTAThreadLoop::Join() {
-	if( m_bIsLooping || m_bIsRunning )
+	if( m_bDoLoop || m_bIsRunning )
 	{
 		StopLoop( );
+		m_tThread.join( );
 		return true;
 	}
 	return false;
