@@ -27,6 +27,7 @@ endif ()
 # Shared libs switch
 option (BUILD_SHARED_LIBS "Build shared librarys" ON)
 
+option (WITH_IHTA_THREADING "Add IHTA Threading library" ON)
 option (WITH_IHTA_TRACKING "Add IHTA Tracking library" ON)
 option (WITH_IHTA_PROFILER "Add IHTA Profiler library" ON)
 
@@ -46,6 +47,12 @@ set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "BuildProjectCollections")
 # Add sub directories ...
 
 set (doc_folder)
+
+if (WITH_IHTA_THREADING)
+	add_subdirectory (IHTAThreading)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTAThreading)
+	list (APPEND doc_folder IHTAThreading)
+endif ()
 
 if (WITH_IHTA_TRACKING)
 	add_subdirectory (IHTATracking)
