@@ -23,32 +23,16 @@
 #define INCLUDE_WATCHER_IHTA_THREAD
 
 #include <IHTA_threading_export.h>
-
-#include <thread>
-#include <mutex>
-#include <condition_variable>
-
-///
-/// \brief Namespace containing all classes and methods belonging to the IHTA Threading library
-/// 
+#include "IHTA/Threading/thread_interface.h"
+ 
 namespace IHTA::Threading
 {
 	///
-	/// \brief Wrapper class for std::thread providing an Interface similar to VistaThread
+	/// \brief Wrapper class using interface IIHTAThread
 	///
-	class IHTATHREADING_EXPORT CIHTAThread
+	class IHTATHREADING_EXPORT CIHTAThread : public IIHTAThread
 	{
 	public:
-		/// 
-		/// \brief Enum representing thread priority states
-		/// 
-		enum class EThreadPriority
-		{
-			IHTA_MIN_PRIORITY,
-			IHTA_MID_PRIORITY,
-			IHTA_MAX_PRIORITY
-		};
-
 		/// 
 		/// \brief Constructor initializing the thread
 		/// 
@@ -56,10 +40,7 @@ namespace IHTA::Threading
 		/// 
 		CIHTAThread( );
 
-		///
-		/// \brief Destructor for IHTAThread
-		/// 
-		virtual ~CIHTAThread( ) { };
+		virtual bool Join( ) override;
 
 		/// 
 		/// \brief Starts execution of thread
@@ -67,64 +48,6 @@ namespace IHTA::Threading
 		/// \return true, if thread execution was started
 		/// 
 		virtual bool Run( );
-
-		///
-		/// \brief Gets thread execution state
-		///
-		/// \return true, if thread is running
-		/// 
-		bool IsRunning( ) const;
-
-		///
-		/// \brief Wait for thread execution to finish
-		///
-		/// \return true, when thread execution is finished
-		/// 
-		virtual bool Join( );
-
-		///
-		/// \brief Set thread execution priority
-		/// \remark Must be called before Run( ) on Windows to take effect
-		/// 
-		void SetPriority( const EThreadPriority& oPrio );
-
-		///
-		/// \brief Get thread execution priority
-		/// \return Thread priority
-		/// 
-		EThreadPriority GetPriority( );
-
-		///
-		/// \brief Thread execution function
-		/// \remark must be overriden by derived class
-		/// 
-		virtual void ThreadBody( ) = 0;
-
-		///
-		/// \brief Suspend thread execution function to allow OS to re-schedule threads
-		///
-		void YieldThread( );
-		
-		///
-		/// \brief Get ID of thread that executes ThreadBody( )
-		/// \return thread ID
-		///
-		std::thread::id GetThreadIdentity( ) const;
-		///
-		/// \brief Get ID of the thread that holds IHTAThread object
-		/// \return thread ID
-		///
-		static std::thread::id GetCallingThreadIdentity( );
-
-	protected:
-
-		virtual void InitializeThread( );
-
-		std::atomic<bool> m_bIsRunning;
-		bool m_bStarted;
-		std::mutex m_mStart;
-		std::condition_variable m_cvStart;
-		std::thread m_tThread;
 	};
 } // namespace IHTA::Threading
 

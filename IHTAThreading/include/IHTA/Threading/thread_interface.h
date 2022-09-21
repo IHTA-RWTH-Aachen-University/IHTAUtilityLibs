@@ -95,7 +95,7 @@ namespace IHTA::Threading
 		///
 		/// \return true, when thread execution is finished
 		/// 
-		virtual bool Join( ) const = 0;
+		virtual bool Join( ) = 0;
 
 		///
 		/// \brief Thread execution function
