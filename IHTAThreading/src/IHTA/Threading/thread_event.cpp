@@ -21,13 +21,21 @@
 
 #include "IHTA/Threading/thread_event.h"
 
-void IHTA::Threading::CIHTAThreadEvent::SignalEvent() {
-	// lock trigger
-	{
+void IHTA::Threading::CIHTAThreadEvent::SignalEvent( ENotificationBehavior eBehavior) {
+	{ // lock trigger, set signal
 		std::lock_guard<std::mutex> guard( m_mTriggerLock );
 		m_bTrigger = true;
 	}
-	m_cvTrigger.notify_all( );
+
+	switch( eBehavior )
+	{
+		case ENotificationBehavior::AllThreads:
+			m_cvTrigger.notify_all( );
+			return;
+		case ENotificationBehavior::NextScheduledThread:
+			m_cvTrigger.notify_one( );
+			return;
+	}
 }
 
 void IHTA::Threading::CIHTAThreadEvent::WaitForEvent( ) {

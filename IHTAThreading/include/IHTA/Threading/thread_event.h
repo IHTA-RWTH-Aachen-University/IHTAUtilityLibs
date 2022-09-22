@@ -31,13 +31,42 @@ namespace IHTA::Threading
 	class IHTATHREADING_EXPORT CIHTAThreadEvent
 	{
 	public:
-		void SignalEvent( );
+		///
+		/// \brief Enum class to signify wether all threads or only the next scheduled thread schould be notified
+		/// 
+		enum class ENotificationBehavior
+		{
+			NextScheduledThread,
+			AllThreads
+		};
+
+		///
+		/// \brief Constructor for CIHTAThreadEvent
+		/// 
+		CIHTAThreadEvent( ) : m_bTrigger( false ) { };
+
+		/// 
+		/// \brief Trigger event and notify thread(s)
+		/// \param eBehavior specifiy notification behavior
+		/// 
+		void SignalEvent( ENotificationBehavior eBehavior = ENotificationBehavior::AllThreads );
+
+		///
+		/// \brief Make current thread wait for SignalEvent( ) to be called
+		/// \remark Currently only implements blocking wait behavior
+		/// 
 		void WaitForEvent( );
+
+		///
+		/// \brief Resets trigger from signaled state to non-signaled state
+		/// \note Currently, the signaled state is ?not? reset automatically
+		/// 
 		void ResetThisEvent( );
+
 	private:
-		std::mutex m_mTriggerLock;
-		bool m_bTrigger;
-		std::condition_variable m_cvTrigger;
+		std::mutex m_mTriggerLock;			 // mutex protecting access to m_bTrigger
+		bool m_bTrigger;					 // trigger state memory
+		std::condition_variable m_cvTrigger; // thread notification handling
 	};
 }
 
