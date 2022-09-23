@@ -29,10 +29,18 @@ IHTA::Threading::CIHTAThreadLoop::CIHTAThreadLoop( )
 		std::unique_lock<std::mutex> lock( m_mStart );
 		m_cvStart.wait( lock, [=] { return m_bStarted; } );
 
+		if( !m_bDoLoop )
+			return;
+
+		PreLoop( );
+
 		while( m_bDoLoop )
 		{
 			ThreadBody( );
 		}
+
+		PostLoop( );
+
 	} );
 }
 
@@ -59,15 +67,18 @@ bool IHTA::Threading::CIHTAThreadLoop::StartLoop( )
 }
 
 void IHTA::Threading::CIHTAThreadLoop::StopLoop() {
-	m_bDoLoop = false;
+	if( IsRunning() )
+		m_bDoLoop = false;
+	else
+	{ // allow thread to stop waiting, even if StartLoop was not called
+		std::lock_guard<std::mutex> guard( m_mStart );
+		m_bDoLoop  = false;
+		m_bStarted = true;
+	}
 }
 
 bool IHTA::Threading::CIHTAThreadLoop::Join() {
-	if( IsRunning( ) )
-	{
-		StopLoop( );
-		m_tThread.join( );
-		return true;
-	}
-	return false;
+	StopLoop( );
+	m_tThread.join( );
+	return true;
 }

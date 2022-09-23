@@ -48,6 +48,9 @@ namespace IHTA::Threading
 		bool Join( ) override;
 
 	protected:
+		virtual void PreLoop( ) { }
+		virtual void PostLoop( ) { }
+
 		std::atomic<bool> m_bDoLoop;
 	};
 } // namespace IHTA::Threading
