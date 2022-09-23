@@ -89,7 +89,7 @@ namespace IHTA::Threading
 		///
 		void YieldThread( );
 
-		/* Abstracts */
+		/* Abstract */
 		///
 		/// \brief Wait for thread execution to finish
 		///
@@ -97,13 +97,14 @@ namespace IHTA::Threading
 		/// 
 		virtual bool Join( ) = 0;
 
+	protected:
+		/* Abstract */
 		///
 		/// \brief Thread execution function
 		/// \remark must be overriden by derived class
 		/// 
 		virtual void ThreadBody( ) = 0;
 
-	protected:
 		bool m_bStarted;                   // indicates, if thread may started its execution. Use with m_cvStart
 		std::mutex m_mStart;               // locks the state of m_cvStart
 		std::condition_variable m_cvStart; // indicates if start condition is fulfilled
