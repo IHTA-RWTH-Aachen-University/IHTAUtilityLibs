@@ -1,6 +1,6 @@
 /**
  * \file thread_loop.h
- * \brief Header file for the IHTA Thread Implementation.
+ * \brief IHTAThreadLoop header file for the IHTA Thread Implementation.
  * \author Lukas Vollmer lvo@akustik.rwth-aachen.de
  * \copyright
  * Copyright 2021-2022 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
