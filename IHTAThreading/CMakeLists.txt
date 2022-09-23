@@ -13,6 +13,7 @@ add_library (
 	include/IHTA/Threading/thread.h src/IHTA/Threading/thread.cpp
 	include/IHTA/Threading/thread_loop.h src/IHTA/Threading/thread_loop.cpp
 	include/IHTA/Threading/thread_event.h src/IHTA/Threading/thread_event.cpp
+	include/IHTA/Threading/ticker.h src/IHTA/Threading/ticker.cpp
 	include/IHTA/Threading/thread_event_trigger.h src/IHTA/Threading/thread_event_trigger.cpp
 	include/IHTA/Threading/thread_model.h
 )
