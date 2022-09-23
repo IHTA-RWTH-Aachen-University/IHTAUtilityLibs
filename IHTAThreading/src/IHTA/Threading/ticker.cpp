@@ -20,7 +20,6 @@
  */
 
 #include "IHTA/Threading/ticker.h"
-#include <iostream>
  
 IHTA::Threading::CIHTATicker::CIHTATicker(unsigned int iGranularity, unsigned int iStartDelay)
 	: CIHTAThreadLoop()
@@ -36,11 +35,10 @@ void IHTA::Threading::CIHTATicker::PreLoop( ) {
 
 void IHTA::Threading::CIHTATicker::ThreadBody( )
 {
-	//std::cout << "ticking";
 	if( m_vpTriggers.empty( ) )
 		return;
 
-	{ // lock trigger vector from being changed during trigger loop
+	{ // lock trigger vector from being changed during trigger activation loop
 		std::lock_guard<std::mutex> guard( m_mTriggers );
 		auto currentTrigger = m_vpTriggers.begin( );
 		for( int i = 0; i < m_vpTriggers.size( ); ++i, ++currentTrigger )

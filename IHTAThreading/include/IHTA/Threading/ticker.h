@@ -42,10 +42,20 @@ namespace IHTA::Threading
 		///
 		/// \brief Constructor for IHTATicker
 		/// \param iGranularity ticker granularity in ms
+		/// \param iStartDelay ticker start-up delay in ms until first trigger activation
 		/// 
 		CIHTATicker( unsigned int iGranularity, unsigned int iStartDelay = 0 );
 
+		///
+		/// \brief add a trigger to the list of activated triggers (at iGranularity time resolution)
+		/// \param pTrigger shared pointer to trigger implementing the IIHTAThreadEventTrigger Interface
+		///
 		bool RegisterTrigger( std::shared_ptr<IIHTAThreadEventTrigger> pTrigger );
+
+		///
+		/// \brief remove a trigger to the list of activated triggers
+		/// \param pTrigger shared pointer to trigger implementing the IIHTAThreadEventTrigger Interface
+		///
 		bool UnregisterTrigger( std::shared_ptr<IIHTAThreadEventTrigger> pTrigger );
 
 	protected:
@@ -53,11 +63,11 @@ namespace IHTA::Threading
 		virtual void ThreadBody( ) override;
 
 	private:
-		const std::chrono::milliseconds m_iStartDelay;
-		const std::chrono::milliseconds m_iGranularity;
-		std::mutex m_mTriggers;
-		std::vector<std::shared_ptr<IIHTAThreadEventTrigger>> m_vpTriggers;
+		const std::chrono::milliseconds m_iStartDelay;						// delay before ticker starts activating triggers
+		const std::chrono::milliseconds m_iGranularity;                     // temporal precision of trigger activations
+		std::mutex m_mTriggers;												// mutex protecting trigger vector edits
+		std::vector<std::shared_ptr<IIHTAThreadEventTrigger>> m_vpTriggers; // vector of triggers to be activated
 	};
 } // namespace IHTA::Threading
 
-#endif // INCLUDE_WATCHER_IHTA_THREAD
+#endif // INCLUDE_WATCHER_IHTA_TICKER
