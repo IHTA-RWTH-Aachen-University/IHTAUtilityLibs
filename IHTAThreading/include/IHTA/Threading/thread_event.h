@@ -28,6 +28,13 @@
 
 namespace IHTA::Threading
 {
+	/// 
+	/// \brief Event class to control event based thread execution
+	/// \note Event must be manually reseted after call to WaitForEvent(). Having multiple
+	/// threads waiting for the same event will cause race conditions.
+	/// \remark To let multiple threads wait for the same event, we need a registry of listeners,
+	/// e.g. their thread IDs, that can handle selective event deactivation
+	/// 
 	class IHTATHREADING_EXPORT CIHTAThreadEvent
 	{
 	public:
@@ -65,7 +72,7 @@ namespace IHTA::Threading
 
 	private:
 		std::mutex m_mTriggerLock;			 // mutex protecting access to m_bTrigger
-		bool m_bTrigger;					 // trigger state memory
+		bool m_bTrigger;					 // trigger state memory, acts as a safeguard against spurious wake-ups
 		std::condition_variable m_cvTrigger; // thread notification handling
 	};
 }
