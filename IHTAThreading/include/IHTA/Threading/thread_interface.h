@@ -79,7 +79,6 @@ namespace IHTA::Threading
 
 		///
 		/// \brief Gets thread execution state
-		///
 		/// \return true, if thread is running
 		/// 
 		bool IsRunning( ) const;
@@ -92,7 +91,6 @@ namespace IHTA::Threading
 		/* Abstract */
 		///
 		/// \brief Wait for thread execution to finish
-		///
 		/// \return true, when thread execution is finished
 		/// 
 		virtual bool Join( ) = 0;
@@ -102,7 +100,7 @@ namespace IHTA::Threading
 		///
 		/// \brief Thread execution function
 		/// \remark must be overriden by derived class
-		/// 
+		///
 		virtual void ThreadBody( ) = 0;
 
 		bool m_bStarted;                   // indicates, if thread may started its execution. Use with m_cvStart

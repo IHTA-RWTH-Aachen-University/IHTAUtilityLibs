@@ -31,10 +31,12 @@
 #endif
 
 /* Declare helpers */
+
 int EThreadPriorityToSystemPriority( const IHTA::Threading::IIHTAThread::EThreadPriority& oPrio );
 IHTA::Threading::IIHTAThread::EThreadPriority SystemPriorityToEThreadPriority( const int sysPrio );
 
 /* Priority handling */
+
 void IHTA::Threading::IIHTAThread::SetPriority( const EThreadPriority& oPrio )
 {
 	int prio = EThreadPriorityToSystemPriority( oPrio );
@@ -65,6 +67,7 @@ IHTA::Threading::IIHTAThread::EThreadPriority IHTA::Threading::IIHTAThread::GetP
 }
 
 /* Thread state & execution requests */
+
 std::thread::id IHTA::Threading::IIHTAThread::GetThreadIdentity( ) const
 {
 	return m_tThread.get_id( );
