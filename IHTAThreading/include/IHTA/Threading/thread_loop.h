@@ -1,5 +1,5 @@
 /**
- * \file thread_implementation.h
+ * \file thread_loop.h
  * \brief Header file for the IHTA Thread Implementation.
  * \author Lukas Vollmer lvo@akustik.rwth-aachen.de
  * \copyright
@@ -27,13 +27,15 @@
 
 namespace IHTA::Threading
 {
+	/// 
+	/// \brief Base class providing the framework to repeatedly execute code on the same thread
+	/// \note Derive from this class and override ThreadBody[, PreLoop, PostLoop]
+	/// 
 	class IHTATHREADING_EXPORT CIHTAThreadLoop : public IIHTAThread
 	{
 	public:
 		///
 		/// \brief Constructor initializing the thread loop
-		///
-		/// Constructs the thread that will repeatedly execute ThreadBody( ) on call to StartLoop( ).
 		/// 
 		CIHTAThreadLoop( );
 
@@ -55,4 +57,4 @@ namespace IHTA::Threading
 	};
 } // namespace IHTA::Threading
 
-#endif // !INCLUDE_WATCHER_IHTA_THREAD_IMPLEMENTATION
+#endif // !INCLUDE_WATCHER_IHTA_THREAD_LOOP

@@ -1,6 +1,6 @@
 /**
- * \file thread.cpp
- * \brief Main source file for the IHTA Threading library.
+ * \file thread_loop.cpp
+ * \brief IHTAThreadLoop source file for the IHTA Threading library.
  * \author Lukas Vollmer lvo@akustik.rwth-aachen.de
  * \copyright
  * Copyright 2021-2022 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
