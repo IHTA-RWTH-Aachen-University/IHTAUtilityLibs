@@ -45,8 +45,6 @@ void IHTA::Threading::CIHTAThreadEvent::WaitForEvent( ) {
 
 void IHTA::Threading::CIHTAThreadEvent::ResetThisEvent() {
 	// lock trigger
-	{
-		std::lock_guard<std::mutex> guard( m_mTriggerLock );
-		m_bTrigger = false;
-	}
+	std::lock_guard<std::mutex> guard( m_mTriggerLock );
+	m_bTrigger = false;
 }
