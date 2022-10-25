@@ -12,7 +12,7 @@ CPMAddPackage (
 	DOWNLOAD_ONLY ON
 )
 
-add_executable (IHTAThreadingUnitTest test_utils.h)
+add_executable (IHTAThreadingUnitTest ihta_threading_unit_test_thread_interface.cpp test_utils.h)
 
 target_include_directories (IHTAThreadingUnitTest PRIVATE ${FakeIt_SOURCE_DIR}/single_header/catch)
 
