@@ -4,7 +4,7 @@ project (
 	VERSION 0.0.1
 )
 
-add_subdirectory(test)
+option (IHTATHREADING_UNIT_TESTS "Add unit tests for IHTATracking" OFF)
 
 # Add the library
 add_library (
@@ -54,3 +54,7 @@ packageProject (
 	VERSION_HEADER "IHTA_threading_version.h"
 	EXPORT_HEADER "IHTA_threading_export.h"
 )
+
+if (IHTATHREADING_UNIT_TESTS)
+	add_subdirectory (test)
+endif ()
