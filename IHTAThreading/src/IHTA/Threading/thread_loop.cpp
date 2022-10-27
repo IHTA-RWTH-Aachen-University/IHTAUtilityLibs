@@ -46,7 +46,10 @@ IHTA::Threading::CIHTAThreadLoop::CIHTAThreadLoop( )
 
 IHTA::Threading::CIHTAThreadLoop::~CIHTAThreadLoop() {
 	// fail save - if ThreadLoop is destroyed, stop the thread loop
-	Join( );
+	if (m_tThread.joinable())
+	{
+		Join( );
+	}
 }
 
 bool IHTA::Threading::CIHTAThreadLoop::StartLoop( )
