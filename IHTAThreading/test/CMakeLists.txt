@@ -13,8 +13,9 @@ CPMAddPackage (
 )
 
 add_executable (
-	IHTAThreadingUnitTest ihta_threading_unit_test_thread_interface.cpp ihta_threading_unit_test_thread.cpp
-						  ihta_threading_unit_test_thread_loop.cpp test_utils.h
+	IHTAThreadingUnitTest
+	ihta_threading_unit_test_thread_interface.cpp ihta_threading_unit_test_thread.cpp
+	ihta_threading_unit_test_thread_loop.cpp ihta_threading_unit_test_thread_event.cpp test_utils.h
 )
 
 target_include_directories (IHTAThreadingUnitTest PRIVATE ${FakeIt_SOURCE_DIR}/single_header/catch)
