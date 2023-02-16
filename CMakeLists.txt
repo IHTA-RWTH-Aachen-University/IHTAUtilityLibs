@@ -47,27 +47,19 @@ if (WITH_IHTA_PROFILER)
 	list (APPEND doc_folder IHTAProfiler)
 endif ()
 
-include (cmake/doxygen.cmake)
-
-set (DOXY_THEME ${CMAKE_CURRENT_SOURCE_DIR}/resources/landed.css)
+set (DOXY_THEME ${IHTA_CMAKE_COMMON_DOCSTYLE_LANDED})
 if (DOXYGEN_FOUND)
 	option (DOXYGEN_RWTH_THEME "Use RWTH theme for doxygen doc" OFF)
 	option (DOXYGEN_ADD_DEV_DOC "Add the deveopment documentation to doxygen doc" OFF)
 
 	if (DOXYGEN_RWTH_THEME)
-		set (DOXY_THEME ${CMAKE_CURRENT_SOURCE_DIR}/resources/rwth.css)
+		set (DOXY_THEME ${IHTA_CMAKE_COMMON_DOCSTYLE_RWTH})
 	endif ()
 
-	doxygen (
-		ADD_DEV
-		${DOXYGEN_ADD_DEV_DOC}
-		README_MAINPAGE
-		${CMAKE_CURRENT_SOURCE_DIR}/README.md
-		LOGO
-		${CMAKE_CURRENT_SOURCE_DIR}/resources/ihta.svg
-		COLOR_STYLE
-		${DOXY_THEME}
-		SOURCES
-		${doc_folder}
+	build_doc (
+		ADD_DEV_SECTION ${DOXYGEN_ADD_DEV_DOC}
+		README_MAINPAGE ${CMAKE_CURRENT_SOURCE_DIR}/README.md
+		COLOR_STYLE ${DOXY_THEME}
+		SOURCES ${doc_folder}
 	)
 endif ()
