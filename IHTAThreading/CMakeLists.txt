@@ -7,38 +7,28 @@ project (
 option (IHTATHREADING_UNIT_TESTS "Add unit tests for IHTATracking" OFF)
 
 # Add the library
-add_library (
-	${PROJECT_NAME}
-	include/IHTA/Threading/thread_interface.h
-	src/IHTA/Threading/thread_interface.cpp
-	include/IHTA/Threading/thread.h
-	src/IHTA/Threading/thread.cpp
-	include/IHTA/Threading/thread_loop.h
-	src/IHTA/Threading/thread_loop.cpp
-	include/IHTA/Threading/thread_event.h
-	src/IHTA/Threading/thread_event.cpp
-	include/IHTA/Threading/ticker.h
-	src/IHTA/Threading/ticker.cpp
-	include/IHTA/Threading/thread_event_trigger.h
-	src/IHTA/Threading/thread_event_trigger.cpp
-	include/IHTA/Threading/thread_model.h
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES include/IHTA/Threading/thread_interface.h
+			src/IHTA/Threading/thread_interface.cpp
+			include/IHTA/Threading/thread.h
+			src/IHTA/Threading/thread.cpp
+			include/IHTA/Threading/thread_loop.h
+			src/IHTA/Threading/thread_loop.cpp
+			include/IHTA/Threading/thread_event.h
+			src/IHTA/Threading/thread_event.cpp
+			include/IHTA/Threading/ticker.h
+			src/IHTA/Threading/ticker.cpp
+			include/IHTA/Threading/thread_event_trigger.h
+			src/IHTA/Threading/thread_event_trigger.cpp
+			include/IHTA/Threading/thread_model.h
+	NAMESPACE IHTA
+	IDE_FOLDER IHTAUtilityLibs
+	OUT_LIB LIB_TARGET
+	OUT_TEST TEST_TARGET
+	TEST_SOURCES test/ihta_threading_unit_test_thread_interface.cpp test/ihta_threading_unit_test_thread.cpp
+				 test/ihta_threading_unit_test_thread_loop.cpp test/test_utils.h
 )
-add_library (IHTA::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
-
-# Set include directory for library
-target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
-)
-
-# Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
-
-# Collect the libs in an folder in the IDEs
-set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "IHTAUtilityLibs")
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
 
 # Install & export
 packageProject (
@@ -55,6 +45,6 @@ packageProject (
 	EXPORT_HEADER "IHTA_threading_export.h"
 )
 
-if (IHTATHREADING_UNIT_TESTS)
-	add_subdirectory (test)
-endif ()
+# Needed so the object library knows the location of the generated headers from packageProject.
+target_include_directories (${LIB_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
+target_include_directories (${TEST_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
