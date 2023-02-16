@@ -10,7 +10,7 @@ FetchContent_MakeAvailable (IHTACMakeCommon)
 
 project (IHTAUtilityLibs LANGUAGES CXX C)
 
-init_project()
+init_project ()
 
 # ---Options---
 
