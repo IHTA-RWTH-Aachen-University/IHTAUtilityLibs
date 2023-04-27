@@ -28,6 +28,7 @@ ihta_add_library (
 	OUT_TEST TEST_TARGET
 	TEST_SOURCES test/ihta_threading_unit_test_thread_interface.cpp test/ihta_threading_unit_test_thread.cpp
 				 test/ihta_threading_unit_test_thread_loop.cpp test/test_utils.h
+	ADD_UNIT_TEST ${IHTATHREADING_UNIT_TESTS}
 )
 
 # Install & export
@@ -47,4 +48,7 @@ packageProject (
 
 # Needed so the object library knows the location of the generated headers from packageProject.
 target_include_directories (${LIB_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
-target_include_directories (${TEST_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
+
+if (IHTATHREADING_UNIT_TESTS)
+	target_include_directories (${TEST_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
+endif ()
