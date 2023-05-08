@@ -1,0 +1,101 @@
+include_guard ()
+
+#[=======================================================================[.rst:
+..command:: target_add_instrumentation
+
+	Function to add instrumentation to a given target.
+
+	- Links to IHTAInstrumentation
+	- Generates a custom instrumentation header with target specific instrumentation.
+	- Add option to specify target specific compilation log level.
+
+	::
+
+		target_add_instrumentation(
+			TARGET_LIBRARY
+			[LOGGER_NAME foo]
+		)
+
+	.. variables:: LOGGER_NAME
+
+		Name of the logger.
+		If not specified, target name will be used.
+
+	.. variables:: MACRO_PREFIX
+
+		Prefix for the macros.
+		If not specified, capitalized target name will be used.
+
+	.. variables:: INSTRUMENTATION_HEADER
+
+		Name for the instrumentation header.
+		If not specified, `${TARGET_LIBRARY}_instrumentation.h` will be used.
+
+#]=======================================================================]
+function (target_add_instrumentation TARGET_LIBRARY)
+	set (options)
+	set (oneValueArgs LOGGER_NAME MACRO_PREFIX INSTRUMENTATION_HEADER)
+	set (multiValueArgs)
+
+	cmake_parse_arguments (TAI "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
+
+	# get_filename_component (TAI_MODULE_DIR "${CMAKE_CURRENT_LIST_FILE}" PATH)
+	get_directory_property (LISTFILE_STACK LISTFILE_STACK)
+	list (POP_BACK LISTFILE_STACK _LIST_FILE)
+	cmake_path (GET _LIST_FILE PARENT_PATH TAI_MODULE_DIR)
+
+	if (NOT TAI_LOGGER_NAME)
+		set (TAI_LOGGER_NAME ${TARGET_LIBRARY})
+	endif ()
+
+	if (NOT TAI_MACRO_PREFIX)
+		string (TOUPPER ${TARGET_LIBRARY} TAI_MACRO_PREFIX)
+	endif ()
+
+	if (NOT TAI_INSTRUMENTATION_HEADER)
+		set (TAI_INSTRUMENTATION_HEADER ${TARGET_LIBRARY}_instrumentation.h)
+	endif ()
+
+	set (TAI_DIR ${PROJECT_BINARY_DIR}/Instrumentation/${TARGET_LIBRARY})
+
+	set (MACRO_PREFIX ${TAI_MACRO_PREFIX})
+	set (LOGGER_NAME ${TAI_LOGGER_NAME})
+	configure_file (${TAI_MODULE_DIR}/instrumentation.in ${TAI_DIR}/${TAI_INSTRUMENTATION_HEADER} @ONLY)
+
+	get_property (
+		type
+		TARGET ${TARGET_LIBRARY}
+		PROPERTY TYPE
+	)
+
+	set (
+		${TAI_MACRO_PREFIX}_LOG_LEVEL
+		"2"
+		CACHE STRING "Logger level between 0 (Trace) and 6 (Off)"
+	)
+	set_property (
+		CACHE ${TAI_MACRO_PREFIX}_LOG_LEVEL
+		PROPERTY STRINGS
+				 "0"
+				 "1"
+				 "2"
+				 "3"
+				 "4"
+				 "5"
+				 "6"
+	)
+
+	if (${type} STREQUAL "INTERFACE_LIBRARY")
+		target_include_directories (${TARGET_LIBRARY} INTERFACE ${TAI_DIR})
+		target_link_libraries (${TARGET_LIBRARY} INTERFACE IHTA::IHTAInstrumentation)
+		target_compile_definitions (
+			${TARGET_LIBRARY} INTERFACE "${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_MACRO_PREFIX}_LOG_LEVEL}"
+		)
+	else ()
+		target_include_directories (${TARGET_LIBRARY} PUBLIC ${TAI_DIR})
+		target_link_libraries (${TARGET_LIBRARY} PUBLIC IHTA::IHTAInstrumentation)
+		target_compile_definitions (
+			${TARGET_LIBRARY} PUBLIC "${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_MACRO_PREFIX}_LOG_LEVEL}"
+		)
+	endif ()
+endfunction ()

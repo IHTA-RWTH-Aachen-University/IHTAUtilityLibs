@@ -17,6 +17,8 @@ ihta_add_library (
 
 target_link_libraries (${LIB_TARGET} PUBLIC spdlog::spdlog_header_only)
 
+include (cmake/add_instrumentation.cmake)
+
 packageProject (
 	NAME ${PROJECT_NAME}
 	VERSION ${PROJECT_VERSION}
