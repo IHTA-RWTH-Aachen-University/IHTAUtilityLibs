@@ -23,13 +23,54 @@
 #define INCLUDE_WATCHER_IHTA_INSTRUMENTATION
 
 #include <IHTA_instrumentation_export.h>
+#include <memory>
+#include <spdlog/spdlog.h>
+#include <string>
+#include <vector>
 
 ///
 /// \brief Namespace containing all classes and methods belonging to the IHTA Instrumentation library.
 ///
 namespace IHTA::Instrumentation
 {
+	///
+	/// \brief Registry to hold all loggers and sinks of the library.
+	///
+	/// spdlog cannot share loggers over library/executable boundaries.
+	/// By using this registry the loggers of all modules are contained in one library and can be adapted all together.
+	/// \see https://github.com/gabime/spdlog/wiki/How-to-use-spdlog-in-DLLs
+	///
+	class IHTAINSTRUMENTATION_EXPORT LoggerRegistry
+	{
+	public:
+		///
+		/// \brief Create a new logger with the given name.
+		///
+		/// Sinks in #sink_registry will be added to the created logger.
+		/// \param t_logger_name the name of the new logger.
+		/// \return std::shared_ptr<spdlog::logger> created shared pointer logger instance.
+		///
+		static std::shared_ptr<spdlog::logger> create_logger( std::string t_logger_name );
 
+		///
+		/// \brief Get a logger via its name.
+		///
+		/// If the logger with the requested name does not exist, this method creates a new logger via #create_logger.
+		/// \param t_logger_name the name of the logger to get.
+		/// \return std::shared_ptr<spdlog::logger> requested shared pointer logger instance.
+		///
+		static std::shared_ptr<spdlog::logger> get_logger( std::string t_logger_name );
+
+	private:
+		static std::vector<std::shared_ptr<spdlog::logger>> logger_registry; //< Registry of all loggers created with this class.
+
+		///
+		/// \brief Registry of all sinks known by the registry.
+		///
+		/// All sinks known by the registry will be added to loggers created with #create_logger.
+		///
+		static std::vector<spdlog::sink_ptr> sink_registry;
+	};
 } // namespace IHTA::Instrumentation
 
 #endif

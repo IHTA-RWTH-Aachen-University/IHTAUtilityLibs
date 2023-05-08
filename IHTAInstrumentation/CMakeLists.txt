@@ -15,6 +15,8 @@ ihta_add_library (
 	OUT_LIB LIB_TARGET
 )
 
+target_link_libraries (${LIB_TARGET} PUBLIC spdlog::spdlog_header_only)
+
 packageProject (
 	NAME ${PROJECT_NAME}
 	VERSION ${PROJECT_VERSION}

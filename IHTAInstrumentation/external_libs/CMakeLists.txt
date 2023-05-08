@@ -1,1 +1,6 @@
-
+CPMAddPackage (
+	NAME spdlog
+	GITHUB_REPOSITORY gabime/spdlog
+	VERSION 1.11.0
+	OPTIONS "SPDLOG_INSTALL ON"
+)
