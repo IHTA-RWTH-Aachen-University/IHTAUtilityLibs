@@ -44,6 +44,13 @@ namespace IHTA::Instrumentation
 	{
 	public:
 		///
+		/// \brief Create default sinks in the registry.
+		///
+		/// \param t_log_file_name file name for the log file, if empty, no file logger will be created.
+		///
+		static void create_default_sinks( std::string t_log_file_name = "" );
+
+		///
 		/// \brief Create a new logger with the given name.
 		///
 		/// Sinks in #sink_registry will be added to the created logger.

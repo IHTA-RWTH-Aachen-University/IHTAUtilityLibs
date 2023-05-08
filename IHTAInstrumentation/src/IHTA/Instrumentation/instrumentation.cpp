@@ -1,8 +1,33 @@
 #include "IHTA/Instrumentation/instrumentation.h"
 
+#include <spdlog/sinks/basic_file_sink.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
+
 std::vector<std::shared_ptr<spdlog::logger>> IHTA::Instrumentation::LoggerRegistry::logger_registry = { };
 std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry                  = { };
 
+
+void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_log_file_name )
+{
+	if( !t_log_file_name.empty( ) )
+	{
+		auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>( t_log_file_name );
+		fileSink->set_level( spdlog::level::level_enum::info );
+
+		add_sink( fileSink );
+	}
+
+	auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>( );
+#ifdef _WIN32
+	consoleSink->set_color( spdlog::level::info, FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE );
+#else
+	consoleSink->set_color( spdlog::level::level_enum::info, consoleSink->white );
+#endif
+	consoleSink->set_level( spdlog::level::level_enum::info );
+	consoleSink->set_pattern( "%^%v%$" );
+
+	add_sink( consoleSink );
+}
 
 std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_logger( std::string t_logger_name )
 {
