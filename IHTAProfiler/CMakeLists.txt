@@ -7,31 +7,18 @@ project (
 # Add any external libraries
 add_subdirectory (external_libs)
 
-# Add the library
-add_library (
-	${PROJECT_NAME}
-	include/IHTA/Profiler/profiler.h include/IHTA/Profiler/profiler_types.h src/IHTA/Profiler/profiler.cpp
-	src/IHTA/Profiler/profiler_data.h src/IHTA/Profiler/profiler_key.h src/IHTA/Profiler/profiler_thread_storage.h
-)
-add_library (IHTA::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
-
-# Set include directory for library
-target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES include/IHTA/Profiler/profiler.h include/IHTA/Profiler/profiler_types.h src/IHTA/Profiler/profiler.cpp
+			src/IHTA/Profiler/profiler_data.h src/IHTA/Profiler/profiler_key.h
+			src/IHTA/Profiler/profiler_thread_storage.h
+	NAMESPACE IHTA
+	IDE_FOLDER IHTAUtilityLibs
+	OUT_LIB LIB_TARGET
 )
 
 # Linking
-target_link_libraries (${PROJECT_NAME} PRIVATE nlohmann_json::nlohmann_json)
-
-# Required compiler features
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
-
-# Collect the libs in an folder in the IDEs
-set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "IHTAUtilityLibs")
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
+target_link_libraries (${LIB_TARGET} PRIVATE nlohmann_json::nlohmann_json)
 
 # Install & export
 packageProject (
@@ -47,3 +34,6 @@ packageProject (
 	VERSION_HEADER "IHTA_profiler_version.h"
 	EXPORT_HEADER "IHTA_profiler_export.h"
 )
+
+# Needed so the object library knows the location of the generated headers from packageProject.
+target_include_directories (${LIB_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
