@@ -1,0 +1,33 @@
+project (
+	IHTAInstrumentation
+	LANGUAGES CXX
+	VERSION 1.0.0
+)
+
+add_subdirectory (external_libs)
+
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	LIBRARY_TYPE SHARED
+	SOURCES src/IHTA/Instrumentation/instrumentation.cpp
+	NAMESPACE IHTA
+	IDE_FOLDER IHTAUtilityLibs
+	OUT_LIB LIB_TARGET
+)
+
+packageProject (
+	NAME ${PROJECT_NAME}
+	VERSION ${PROJECT_VERSION}
+	BINARY_DIR ${PROJECT_BINARY_DIR}
+	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
+	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+	DEPENDENCIES ""
+	COMPATIBILITY ExactVersion
+	NAMESPACE IHTA
+	DISABLE_VERSION_SUFFIX YES
+	VERSION_HEADER "IHTA_instrumentation_version.h"
+	EXPORT_HEADER "IHTA_instrumentation_export.h"
+)
+
+# Needed so the object library knows the location of the generated headers from packageProject.
+target_include_directories (${LIB_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
