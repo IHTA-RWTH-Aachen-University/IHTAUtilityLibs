@@ -38,3 +38,26 @@ std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::get_logge
 
 	return logger;
 }
+
+const std::vector<std::shared_ptr<spdlog::logger>>& IHTA::Instrumentation::LoggerRegistry::get_all_loggers( )
+{
+	return logger_registry;
+}
+
+void IHTA::Instrumentation::LoggerRegistry::add_sink( spdlog::sink_ptr t_sink )
+{
+	sink_registry.push_back( t_sink );
+}
+
+void IHTA::Instrumentation::LoggerRegistry::set_sinks_on_loggers( std::vector<spdlog::sink_ptr> t_sinks )
+{
+	for( auto&& logger: logger_registry )
+	{
+		for( auto&& sink: t_sinks )
+		{
+			auto& logger_sinks = logger->sinks( );
+			if( std::find( logger_sinks.begin( ), logger_sinks.end( ), sink ) == logger_sinks.end( ) )
+				logger->sinks( ).push_back( sink );
+		}
+	}
+}
