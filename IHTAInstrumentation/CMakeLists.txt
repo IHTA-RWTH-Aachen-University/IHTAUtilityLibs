@@ -9,7 +9,7 @@ add_subdirectory (external_libs)
 ihta_add_library (
 	NAME ${PROJECT_NAME}
 	LIBRARY_TYPE SHARED
-	SOURCES src/IHTA/Instrumentation/instrumentation.cpp
+	SOURCES src/IHTA/Instrumentation/instrumentation.cpp include/IHTA/Instrumentation/instrumentation.h
 	NAMESPACE IHTA
 	IDE_FOLDER IHTAUtilityLibs
 	OUT_LIB LIB_TARGET
