@@ -71,13 +71,6 @@ namespace IHTA::Instrumentation
 		static std::shared_ptr<spdlog::logger> get_logger( std::string t_logger_name, bool t_developer_mode );
 
 		///
-		/// \brief Get the all loggers of the registry.
-		///
-		/// \return const std::vector<std::shared_ptr<spdlog::logger>>& vector of registered loggers
-		///
-		static const std::vector<std::shared_ptr<spdlog::logger>>& get_all_loggers( );
-
-		///
 		/// \brief Add a sink to the sink registry.
 		///
 		/// \param t_sink sink to add to the registry.
@@ -92,8 +85,6 @@ namespace IHTA::Instrumentation
 		static void set_sinks_on_loggers( std::vector<spdlog::sink_ptr> t_sinks );
 
 	private:
-		static std::vector<std::shared_ptr<spdlog::logger>> logger_registry; //< Registry of all loggers created with this class.
-
 		///
 		/// \brief Registry of all sinks known by the registry.
 		///

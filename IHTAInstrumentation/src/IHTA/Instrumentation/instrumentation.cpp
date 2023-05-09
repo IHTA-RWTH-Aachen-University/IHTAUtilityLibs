@@ -1,10 +1,10 @@
 #include "IHTA/Instrumentation/instrumentation.h"
 
+#include <spdlog/details/registry.h>
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-std::vector<std::shared_ptr<spdlog::logger>> IHTA::Instrumentation::LoggerRegistry::logger_registry = { };
-std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry                  = { };
+std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry = { };
 
 
 void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_log_file_name )
@@ -50,8 +50,6 @@ std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_lo
 		{
 			logger->set_level( spdlog::level::level_enum::trace );
 		}
-
-		logger_registry.push_back( logger );
 	}
 
 	return logger;
@@ -69,11 +67,6 @@ std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::get_logge
 	return logger;
 }
 
-const std::vector<std::shared_ptr<spdlog::logger>>& IHTA::Instrumentation::LoggerRegistry::get_all_loggers( )
-{
-	return logger_registry;
-}
-
 void IHTA::Instrumentation::LoggerRegistry::add_sink( spdlog::sink_ptr t_sink )
 {
 	sink_registry.push_back( t_sink );
@@ -81,13 +74,14 @@ void IHTA::Instrumentation::LoggerRegistry::add_sink( spdlog::sink_ptr t_sink )
 
 void IHTA::Instrumentation::LoggerRegistry::set_sinks_on_loggers( std::vector<spdlog::sink_ptr> t_sinks )
 {
-	for( auto&& logger: logger_registry )
-	{
-		for( auto&& sink: t_sinks )
-		{
-			auto& logger_sinks = logger->sinks( );
-			if( std::find( logger_sinks.begin( ), logger_sinks.end( ), sink ) == logger_sinks.end( ) )
-				logger->sinks( ).push_back( sink );
-		}
-	}
+	spdlog::details::registry::instance( ).apply_all(
+	    [&]( const std::shared_ptr<spdlog::logger> logger )
+	    {
+		    auto& logger_sinks = logger->sinks( );
+		    for( auto&& sink: t_sinks )
+		    {
+			    if( std::find( logger_sinks.begin( ), logger_sinks.end( ), sink ) == logger_sinks.end( ) )
+				    logger->sinks( ).push_back( sink );
+		    }
+	    } );
 }
