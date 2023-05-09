@@ -55,18 +55,20 @@ namespace IHTA::Instrumentation
 		///
 		/// Sinks in #sink_registry will be added to the created logger.
 		/// \param t_logger_name the name of the new logger.
+		/// \param t_developer_mode specifies if the logger should be in developer mode i.e. trace.
 		/// \return std::shared_ptr<spdlog::logger> created shared pointer logger instance.
 		///
-		static std::shared_ptr<spdlog::logger> create_logger( std::string t_logger_name );
+		static std::shared_ptr<spdlog::logger> create_logger( std::string t_logger_name, bool t_developer_mode );
 
 		///
 		/// \brief Get a logger via its name.
 		///
 		/// If the logger with the requested name does not exist, this method creates a new logger via #create_logger.
 		/// \param t_logger_name the name of the logger to get.
+		/// \param t_developer_mode specifies if the logger should be in developer mode i.e. trace.
 		/// \return std::shared_ptr<spdlog::logger> requested shared pointer logger instance.
 		///
-		static std::shared_ptr<spdlog::logger> get_logger( std::string t_logger_name );
+		static std::shared_ptr<spdlog::logger> get_logger( std::string t_logger_name, bool t_developer_mode );
 
 		///
 		/// \brief Get the all loggers of the registry.

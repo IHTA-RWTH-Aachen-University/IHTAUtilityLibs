@@ -18,6 +18,8 @@ int main( )
 
 	TEST_INFO( "Bar" );                                                        // Log with warning level
 
+	TEST_TRACE( "trace" );                                                     // Test trace log (if enabled)
+
 	lib::func( );        // Only if the developer mode is active for the example lib, this function will add profiler blocks.
 
 	lib::header_func( ); // As this function is defined in the header, this function will add profiler blocks depending on the settings for the executable target.

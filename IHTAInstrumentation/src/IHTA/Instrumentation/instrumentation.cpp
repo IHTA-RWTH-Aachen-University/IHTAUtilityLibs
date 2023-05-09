@@ -29,7 +29,7 @@ void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_
 	add_sink( consoleSink );
 }
 
-std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_logger( std::string t_logger_name )
+std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_logger( std::string t_logger_name, bool t_developer_mode )
 {
 	auto logger = spdlog::get( t_logger_name );
 
@@ -46,19 +46,24 @@ std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_lo
 			spdlog::register_logger( logger );
 		}
 
+		if( t_developer_mode )
+		{
+			logger->set_level( spdlog::level::level_enum::trace );
+		}
+
 		logger_registry.push_back( logger );
 	}
 
 	return logger;
 }
 
-std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::get_logger( std::string t_logger_name )
+std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::get_logger( std::string t_logger_name, bool t_developer_mode )
 {
 	auto logger = spdlog::get( t_logger_name );
 
 	if( !logger )
 	{
-		return create_logger( t_logger_name );
+		return create_logger( t_logger_name, t_developer_mode );
 	}
 
 	return logger;

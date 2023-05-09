@@ -6,6 +6,7 @@ void lib::func( )
 
 	LIB_ERROR( "error" );
 	localSleep( );
+	LIB_TRACE( "trace" );
 }
 
 void lib::localSleep( uint64_t magic )

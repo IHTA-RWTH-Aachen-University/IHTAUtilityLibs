@@ -11,6 +11,8 @@ include_guard ()
 	- Add option for per target development mode.
 	  Default value for this is the value for `DEVELOPER_MODE`, which can be set globally.
 	  If the development mode is active, the profiler will be activated for the target.
+	  Also `${MACRO_PREFIX}_DEVELOPER_MODE` will be set as a compile option to `1` or `0` accordingly.
+	  As a result of this, the logger for the target will be set to the trace level, disregarding any previously set log level.
 
 	::
 
@@ -94,14 +96,19 @@ function (target_add_instrumentation TARGET_LIBRARY)
 		target_include_directories (${TARGET_LIBRARY} INTERFACE ${TAI_DIR})
 		target_link_libraries (${TARGET_LIBRARY} INTERFACE IHTA::IHTAInstrumentation easy_profiler)
 		target_compile_definitions (
-			${TARGET_LIBRARY} INTERFACE "${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_MACRO_PREFIX}_LOG_LEVEL}"
+			${TARGET_LIBRARY}
+			INTERFACE
+				"${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_MACRO_PREFIX}_LOG_LEVEL}"
+				"$<IF:$<BOOL:${${TAI_MACRO_PREFIX}_DEVELOPER_MODE}>,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1>"
 		)
 	else ()
 		target_include_directories (${TARGET_LIBRARY} PUBLIC ${TAI_DIR})
 		target_link_libraries (${TARGET_LIBRARY} PUBLIC IHTA::IHTAInstrumentation easy_profiler)
 		target_compile_definitions (
 			${TARGET_LIBRARY}
-			PUBLIC "${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_MACRO_PREFIX}_LOG_LEVEL}"
+			PUBLIC
+				"${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_MACRO_PREFIX}_LOG_LEVEL}"
+				"$<IF:$<BOOL:${${TAI_MACRO_PREFIX}_DEVELOPER_MODE}>,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1>"
 			PRIVATE "$<$<NOT:$<BOOL:${${TAI_MACRO_PREFIX}_DEVELOPER_MODE}>>:DISABLE_EASY_PROFILER>"
 		)
 	endif ()
