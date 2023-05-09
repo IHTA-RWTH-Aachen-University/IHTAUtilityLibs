@@ -8,15 +8,15 @@ int main( )
 	EASY_PROFILER_ENABLE;
 	EASY_MAIN_THREAD;
 
-	EASY_FUNCTION( );            // Start an easy profiler block for this function.
+	EASY_FUNCTION( );                                                          // Start an easy profiler block for this function.
 
-	EASY_TEXT( "Name", "text" ); // Add a string to the profile
+	EASY_TEXT( "Name", "text" );                                               // Add a string to the profile
 
-	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( "test.log" );
+	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( "test.log" ); // Create default sinks for the logger registry.
 
-	TEST_WARN( "Foo" );
+	TEST_WARN( "Foo" );                                                        // Log with warning level
 
-	TEST_INFO( "Bar" );
+	TEST_INFO( "Bar" );                                                        // Log with warning level
 
 	lib::func( );        // Only if the developer mode is active for the example lib, this function will add profiler blocks.
 
