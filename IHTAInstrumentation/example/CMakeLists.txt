@@ -1,7 +1,7 @@
-add_executable (instrumentation_test_exe test_executable/test_exe.cpp)
+add_executable (instrumentation_example_exe example_exe/example_exe.cpp)
 
 target_add_instrumentation (
-	instrumentation_test_exe
+	instrumentation_example_exe
 	LOGGER_NAME
 	Logger
 	MACRO_PREFIX

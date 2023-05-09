@@ -4,7 +4,7 @@ project (
 	VERSION 1.0.0
 )
 
-option (IHTAINSTRUMENTATION_TESTS "Add tests for IHTAInstrumentation" OFF)
+option (IHTAINSTRUMENTATION_EXAMPLES "Add examples for IHTAInstrumentation" OFF)
 
 add_subdirectory (external_libs)
 
@@ -38,6 +38,6 @@ packageProject (
 # Needed so the object library knows the location of the generated headers from packageProject.
 target_include_directories (${LIB_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
 
-if (IHTAINSTRUMENTATION_TESTS)
-	add_subdirectory (test)
+if (IHTAINSTRUMENTATION_EXAMPLES)
+	add_subdirectory (example)
 endif ()
