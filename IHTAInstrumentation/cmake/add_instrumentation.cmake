@@ -19,6 +19,8 @@ include_guard ()
 		target_add_instrumentation(
 			TARGET_LIBRARY
 			[LOGGER_NAME foo]
+			[MACRO_PREFIX PRE]
+			[INSTRUMENTATION_HEADER instrumentation.h]
 		)
 
 	.. variables:: LOGGER_NAME
