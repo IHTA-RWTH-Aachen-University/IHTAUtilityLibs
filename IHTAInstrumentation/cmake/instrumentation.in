@@ -1,6 +1,8 @@
 # pragma once
 
 #include <IHTA/Instrumentation/instrumentation.h>
+#include <easy/profiler.h>
+#include <easy/arbitrary_value.h>
 
 #if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_TRACE
 #define @MACRO_PREFIX@_TRACE( ... ) SPDLOG_LOGGER_CALL ( IHTA::Instrumentation::LoggerRegistry::get_logger( "@LOGGER_NAME@" ), spdlog::level::trace, __VA_ARGS__ )
