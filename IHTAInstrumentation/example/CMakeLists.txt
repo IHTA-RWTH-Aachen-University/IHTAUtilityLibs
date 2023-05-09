@@ -24,3 +24,7 @@ target_add_instrumentation (
 )
 
 target_link_libraries (instrumentation_example_exe PUBLIC instrumentation_lib_example)
+
+set_target_properties (
+	instrumentation_lib_example instrumentation_example_exe PROPERTIES FOLDER "examples/IHTAInstrumentation"
+)

@@ -5,6 +5,8 @@ CPMAddPackage (
 	OPTIONS "SPDLOG_INSTALL ON"
 )
 
+set_target_properties (spdlog PROPERTIES FOLDER "external_libs")
+
 CPMAddPackage (
 	NAME easy_profiler
 	GITHUB_REPOSITORY yse/easy_profiler
