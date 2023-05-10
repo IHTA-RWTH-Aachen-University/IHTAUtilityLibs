@@ -133,6 +133,12 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumenta
 
 	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( file_sink );
 
+	if( GENERATE( true, false ) )
+	{
+		// call the function twice, this should not create more sinks.
+		IHTA::Instrumentation::LoggerRegistry::create_default_sinks( file_sink );
+	}
+
 	auto logger = IHTA::Instrumentation::LoggerRegistry::get_logger( "WithDefaultSinks" + file_sink );
 
 	REQUIRE_THAT( logger->sinks( ),
