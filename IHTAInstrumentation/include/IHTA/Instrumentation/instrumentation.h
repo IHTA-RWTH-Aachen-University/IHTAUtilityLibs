@@ -84,6 +84,11 @@ namespace IHTA::Instrumentation
 		///
 		static void set_sinks_on_loggers( std::vector<spdlog::sink_ptr> t_sinks );
 
+		///
+		/// \brief Drop all sinks that are registered.
+		///
+		static void drop_all_registered_sinks( );
+
 	private:
 		///
 		/// \brief Registry of all sinks known by the registry.

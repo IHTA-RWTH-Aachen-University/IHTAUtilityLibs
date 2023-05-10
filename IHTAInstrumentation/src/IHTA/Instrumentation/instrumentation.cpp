@@ -85,3 +85,8 @@ void IHTA::Instrumentation::LoggerRegistry::set_sinks_on_loggers( std::vector<sp
 		    }
 	    } );
 }
+
+void IHTA::Instrumentation::LoggerRegistry::drop_all_registered_sinks( )
+{
+	sink_registry.clear( );
+}
