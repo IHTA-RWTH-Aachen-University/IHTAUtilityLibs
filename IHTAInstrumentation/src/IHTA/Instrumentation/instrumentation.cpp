@@ -69,7 +69,10 @@ std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::get_logge
 
 void IHTA::Instrumentation::LoggerRegistry::add_sink( spdlog::sink_ptr t_sink )
 {
-	sink_registry.push_back( t_sink );
+	if( std::find( sink_registry.begin( ), sink_registry.end( ), t_sink ) == sink_registry.end( ) )
+	{
+		sink_registry.push_back( t_sink );
+	}
 }
 
 void IHTA::Instrumentation::LoggerRegistry::set_sinks_on_loggers( std::vector<spdlog::sink_ptr> t_sinks )
