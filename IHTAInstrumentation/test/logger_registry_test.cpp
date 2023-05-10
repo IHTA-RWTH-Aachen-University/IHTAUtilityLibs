@@ -48,3 +48,28 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/LoggerCreation", "[IHTAInstrumen
 		}
 	}
 }
+
+TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkHandling", "[IHTAInstrumentation][SinkHandling][PrioHigh]" )
+{
+	IHTA::Instrumentation::LoggerRegistry::drop_all_registered_sinks( );
+
+	auto sink = std::make_shared<spdlog::sinks::null_sink_mt>( );
+
+	IHTA::Instrumentation::LoggerRegistry::add_sink( sink );
+
+	auto logger1 = IHTA::Instrumentation::LoggerRegistry::create_logger( "SinkHandling1", false );
+
+	IHTA::Instrumentation::LoggerRegistry::add_sink( sink );
+
+	auto logger2 = IHTA::Instrumentation::LoggerRegistry::create_logger( "SinkHandling2", false );
+
+	REQUIRE( logger1->sinks( ).size( ) == 1 );
+	REQUIRE( logger2->sinks( ).size( ) == 1 );
+
+	auto sink2 = std::make_shared<spdlog::sinks::null_sink_mt>( );
+
+	IHTA::Instrumentation::LoggerRegistry::set_sinks_on_loggers( { sink, sink2 } );
+
+	REQUIRE( logger1->sinks( ).size( ) == 2 );
+	REQUIRE( logger2->sinks( ).size( ) == 2 );
+}
