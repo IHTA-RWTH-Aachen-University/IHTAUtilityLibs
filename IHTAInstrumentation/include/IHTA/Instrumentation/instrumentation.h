@@ -44,6 +44,28 @@ namespace IHTA::Instrumentation
 	{
 	public:
 		///
+		/// \brief Instantiate the logging.
+		///
+		/// This should be called once at the beginning of an executable which uses the logging.
+		/// Environment settings will be overwritten by command line arguments if available.
+		/// Command line arguments will be overwritten by programmatic settings, for example \c t_developer_mode of #create_logger will set all loggers to trace.
+		/// \see https://github.com/gabime/spdlog#load-log-levels-from-the-env-variable-or-argv
+		///
+		static void init_logging( );
+
+		///
+		/// \copydoc init_logging()
+		/// \param argc command line argument count.
+		/// \param argv command line argument vector.
+		///
+		static void init_logging( int argc, char **argv );
+
+		///
+		/// \copydoc init_logging(int, char**)
+		///
+		static void init_logging( int argc, const char **argv );
+
+		///
 		/// \brief Create default sinks in the registry.
 		///
 		/// \param t_log_file_name file name for the log file, if empty, no file logger will be created.

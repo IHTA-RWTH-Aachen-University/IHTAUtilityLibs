@@ -1,11 +1,29 @@
 #include "IHTA/Instrumentation/instrumentation.h"
 
+#include <spdlog/cfg/argv.h>
+#include <spdlog/cfg/env.h>
 #include <spdlog/details/registry.h>
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
 std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry = { };
 
+
+void IHTA::Instrumentation::LoggerRegistry::init_logging( )
+{
+	init_logging( 0, const_cast<const char**>( nullptr ) );
+}
+
+void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, char** argv )
+{
+	init_logging( argc, const_cast<const char**>( argv ) );
+}
+
+void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, const char** argv )
+{
+	spdlog::cfg::load_env_levels( );
+	spdlog::cfg::load_argv_levels( argc, argv );
+}
 
 void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_log_file_name )
 {
@@ -48,12 +66,12 @@ std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_lo
 		if( sink_registry.empty( ) )
 		{
 			logger = std::make_shared<spdlog::logger>( t_logger_name );
-			spdlog::register_logger( logger );
+			spdlog::initialize_logger( logger );
 		}
 		else
 		{
 			logger = std::make_shared<spdlog::logger>( t_logger_name, std::begin( sink_registry ), std::end( sink_registry ) );
-			spdlog::register_logger( logger );
+			spdlog::initialize_logger( logger );
 		}
 
 		if( t_developer_mode )
