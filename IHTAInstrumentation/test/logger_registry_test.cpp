@@ -1,8 +1,10 @@
 #include <IHTA/Instrumentation/instrumentation.h>
 #include <catch2/catch_all.hpp>
 #include <regex>
+#include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/null_sink.h>
 #include <spdlog/sinks/ostream_sink.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
 
 #define GENERATE_RANDOM_STRING( length ) \
 	GENERATE( map( []( const std::vector<int>& i ) { return std::string( i.begin( ), i.end( ) ); }, chunk( length, take( length, random( 32, 122 ) ) ) ) )
@@ -121,4 +123,33 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/RegexReplace", "[IHTAInstrumenta
 {
 	auto input = GENERATE( as<std::string> { }, "\\", "^", "$", "*", "+", "?", ".", "(", ")", "|", "{", "}", "[", "]" );
 	REQUIRE_THAT( escape_for_regex( input ), Catch::Matchers::Equals( "\\" + input ) );
+}
+
+TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumentation][SinkCreation][PrioHigh]" )
+{
+	auto file_sink = GENERATE( as<std::string> { }, "", "file.log" );
+
+	IHTA::Instrumentation::LoggerRegistry::drop_all_registered_sinks( );
+
+	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( file_sink );
+
+	auto logger = IHTA::Instrumentation::LoggerRegistry::get_logger( "WithDefaultSinks" + file_sink );
+
+	REQUIRE_THAT( logger->sinks( ),
+	              Catch::Matchers::AnyMatch( Catch::Matchers::Predicate<spdlog::sink_ptr>(
+	                  []( spdlog::sink_ptr ptr ) -> bool { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); },
+	                  "Loggers sinks does not contain `stdout_color_sink_mt`" ) ) );
+
+	if( file_sink.empty( ) )
+	{
+		REQUIRE( logger->sinks( ).size( ) == 1 );
+	}
+	else
+	{
+		REQUIRE( logger->sinks( ).size( ) == 2 );
+		REQUIRE_THAT( logger->sinks( ),
+		              Catch::Matchers::AnyMatch( Catch::Matchers::Predicate<spdlog::sink_ptr>(
+		                  []( spdlog::sink_ptr ptr ) -> bool { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); },
+		                  "Loggers sinks does not contain `stdout_color_sink_mt`" ) ) );
+	}
 }
