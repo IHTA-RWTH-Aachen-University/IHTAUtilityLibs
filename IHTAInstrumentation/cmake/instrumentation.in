@@ -9,37 +9,37 @@ namespace @NAMESPACE@
     static constexpr std::string_view logger_name = "@LOGGER_NAME@";
 }
 
-#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_TRACE || defined(@MACRO_PREFIX@_DEVELOPER_MODE)
+#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_TRACE || @MACRO_PREFIX@_DEVELOPER_MODE
 #define @MACRO_PREFIX@_TRACE( ... ) SPDLOG_LOGGER_CALL ( IHTA::Instrumentation::LoggerRegistry::get_logger( "@LOGGER_NAME@", @MACRO_PREFIX@_DEVELOPER_MODE ), spdlog::level::trace, __VA_ARGS__ )
 #else
 #define @MACRO_PREFIX@_TRACE( ... ) (void) 0
 #endif
 
-#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_DEBUG || defined(@MACRO_PREFIX@_DEVELOPER_MODE)
+#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_DEBUG || @MACRO_PREFIX@_DEVELOPER_MODE
 #define @MACRO_PREFIX@_DEBUG( ... ) SPDLOG_LOGGER_CALL ( IHTA::Instrumentation::LoggerRegistry::get_logger( "@LOGGER_NAME@", @MACRO_PREFIX@_DEVELOPER_MODE ), spdlog::level::debug, __VA_ARGS__ )
 #else
 #define @MACRO_PREFIX@_DEBUG( ... ) (void) 0
 #endif
 
-#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_INFO || defined(@MACRO_PREFIX@_DEVELOPER_MODE)
+#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_INFO || @MACRO_PREFIX@_DEVELOPER_MODE
 #define @MACRO_PREFIX@_INFO( ... ) SPDLOG_LOGGER_CALL ( IHTA::Instrumentation::LoggerRegistry::get_logger( "@LOGGER_NAME@", @MACRO_PREFIX@_DEVELOPER_MODE ), spdlog::level::info, __VA_ARGS__ )
 #else
 #define @MACRO_PREFIX@_INFO( ... ) (void) 0
 #endif
 
-#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_WARN || defined(@MACRO_PREFIX@_DEVELOPER_MODE)
+#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_WARN || @MACRO_PREFIX@_DEVELOPER_MODE
 #define @MACRO_PREFIX@_WARN( ... ) SPDLOG_LOGGER_CALL ( IHTA::Instrumentation::LoggerRegistry::get_logger( "@LOGGER_NAME@", @MACRO_PREFIX@_DEVELOPER_MODE ), spdlog::level::warn, __VA_ARGS__ )
 #else
 #define @MACRO_PREFIX@_WARN( ... ) (void) 0
 #endif
 
-#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_ERROR || defined(@MACRO_PREFIX@_DEVELOPER_MODE)
+#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_ERROR || @MACRO_PREFIX@_DEVELOPER_MODE
 #define @MACRO_PREFIX@_ERROR( ... ) SPDLOG_LOGGER_CALL ( IHTA::Instrumentation::LoggerRegistry::get_logger( "@LOGGER_NAME@", @MACRO_PREFIX@_DEVELOPER_MODE ), spdlog::level::err, __VA_ARGS__ )
 #else
 #define @MACRO_PREFIX@_ERROR( ... ) (void) 0
 #endif
 
-#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_CRITICAL || defined(@MACRO_PREFIX@_DEVELOPER_MODE)
+#if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_CRITICAL || @MACRO_PREFIX@_DEVELOPER_MODE
 #define @MACRO_PREFIX@_CRITICAL( ... ) SPDLOG_LOGGER_CALL ( IHTA::Instrumentation::LoggerRegistry::get_logger( "@LOGGER_NAME@", @MACRO_PREFIX@_DEVELOPER_MODE ), spdlog::level::critical, __VA_ARGS__ )
 #else
 #define @MACRO_PREFIX@_CRITICAL( ... ) (void) 0
