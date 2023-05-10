@@ -1,6 +1,17 @@
 #include <IHTA/Instrumentation/instrumentation.h>
 #include <catch2/catch_all.hpp>
+#include <regex>
 #include <spdlog/sinks/null_sink.h>
+#include <spdlog/sinks/ostream_sink.h>
+
+#define GENERATE_RANDOM_STRING( length ) \
+	GENERATE( map( []( const std::vector<int>& i ) { return std::string( i.begin( ), i.end( ) ); }, chunk( length, take( length, random( 32, 122 ) ) ) ) )
+
+std::string escape_for_regex( const std::string& s )
+{
+	std::regex re( R"(\\|\^|\$|\*|\+|\?|\.|\(|\)|\||\{|\}|\[|\])" );
+	return std::regex_replace( s, re, "\\$&" );
+};
 
 TEST_CASE( "IHTAInstrumentation::LoggerRegistry/LoggerCreation", "[IHTAInstrumentation][LoggerCreation][PrioHigh]" )
 {
@@ -72,4 +83,42 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkHandling", "[IHTAInstrumenta
 
 	REQUIRE( logger1->sinks( ).size( ) == 2 );
 	REQUIRE( logger2->sinks( ).size( ) == 2 );
+}
+
+TEST_CASE( "IHTAInstrumentation::LoggerRegistry/Logging", "[IHTAInstrumentation][Logging][PrioHigh]" )
+{
+	IHTA::Instrumentation::LoggerRegistry::drop_all_registered_sinks( );
+
+	std::ostringstream oss;
+	IHTA::Instrumentation::LoggerRegistry::add_sink( std::make_shared<spdlog::sinks::ostream_sink_mt>( oss ) );
+
+	auto logger_name = GENERATE_RANDOM_STRING( 5 );
+	auto logger_msg  = GENERATE_RANDOM_STRING( 5 );
+	auto log_level   = GENERATE( table<std::string, spdlog::level::level_enum, bool>( { { "trace", spdlog::level::level_enum::trace, false },
+	                                                                                    { "debug", spdlog::level::level_enum::debug, false },
+	                                                                                    { "info", spdlog::level::level_enum::info, true },
+	                                                                                    { "warning", spdlog::level::level_enum::warn, true },
+	                                                                                    { "error", spdlog::level::level_enum::err, true },
+	                                                                                    { "critical", spdlog::level::level_enum::critical, true } } ) );
+
+	auto logger = IHTA::Instrumentation::LoggerRegistry::get_logger( logger_name );
+
+	logger->log( std::get<1>( log_level ), logger_msg );
+
+	std::smatch base_match;
+	const auto log_result = oss.str( );
+	const std::string regex_str( R"(^\[\d{4}-\d{2}-\d{2} \d+:\d+:\d+.\d+\] \[)" + escape_for_regex( logger_name ) + "\\] \\[" + std::get<0>( log_level ) + "\\] " +
+	                             escape_for_regex( logger_msg ) );
+	std::regex log_regex( regex_str );
+
+	INFO( log_result );
+	INFO( regex_str );
+
+	REQUIRE( std::regex_search( log_result, log_regex ) == std::get<2>( log_level ) );
+}
+
+TEST_CASE( "IHTAInstrumentation::LoggerRegistry/RegexReplace", "[IHTAInstrumentation][RegexReplace][PrioLow]" )
+{
+	auto input = GENERATE( as<std::string> { }, "\\", "^", "$", "*", "+", "?", ".", "(", ")", "|", "{", "}", "[", "]" );
+	REQUIRE_THAT( escape_for_regex( input ), Catch::Matchers::Equals( "\\" + input ) );
 }
