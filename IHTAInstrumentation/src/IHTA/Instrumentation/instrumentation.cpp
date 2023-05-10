@@ -37,7 +37,7 @@ void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_
 	if( !t_log_file_name.empty( ) && !file_sink_exists )
 	{
 		auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>( t_log_file_name );
-		fileSink->set_level( spdlog::level::level_enum::info );
+		fileSink->set_level( spdlog::level::level_enum::trace );
 
 		add_sink( fileSink );
 	}

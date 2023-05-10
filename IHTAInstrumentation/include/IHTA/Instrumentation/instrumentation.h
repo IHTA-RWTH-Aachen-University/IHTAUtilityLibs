@@ -68,6 +68,8 @@ namespace IHTA::Instrumentation
 		///
 		/// \brief Create default sinks in the registry.
 		///
+		/// This means a spdlog::sinks::stdout_color_sink_mt and if requested a spdlog::sinks::basic_file_sink_mt.
+		/// The file sink will be set to trace level and the stdout sink to info.
 		/// \param t_log_file_name file name for the log file, if empty, no file logger will be created.
 		///
 		static void create_default_sinks( std::string t_log_file_name = "" );
