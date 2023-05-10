@@ -9,7 +9,14 @@ std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_regist
 
 void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_log_file_name )
 {
-	if( !t_log_file_name.empty( ) )
+	bool console_sink_exists =
+	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
+	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); } );
+	bool file_sink_exists =
+	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
+	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); } );
+
+	if( !t_log_file_name.empty( ) && !file_sink_exists )
 	{
 		auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>( t_log_file_name );
 		fileSink->set_level( spdlog::level::level_enum::info );
@@ -17,16 +24,19 @@ void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_
 		add_sink( fileSink );
 	}
 
-	auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>( );
+	if( !console_sink_exists )
+	{
+		auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>( );
 #ifdef _WIN32
-	consoleSink->set_color( spdlog::level::info, FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE );
+		consoleSink->set_color( spdlog::level::info, FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE );
 #else
-	consoleSink->set_color( spdlog::level::level_enum::info, consoleSink->white );
+		consoleSink->set_color( spdlog::level::level_enum::info, consoleSink->white );
 #endif
-	consoleSink->set_level( spdlog::level::level_enum::info );
-	consoleSink->set_pattern( "%^%v%$" );
+		consoleSink->set_level( spdlog::level::level_enum::info );
+		consoleSink->set_pattern( "%^%v%$" );
 
-	add_sink( consoleSink );
+		add_sink( consoleSink );
+	}
 }
 
 std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_logger( std::string t_logger_name, bool t_developer_mode )
