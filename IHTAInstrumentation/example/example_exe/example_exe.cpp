@@ -3,26 +3,28 @@
 
 #include <iostream>
 
-int main( )
+int main( int argc, const char** argv )
 {
-	EASY_PROFILER_ENABLE;
-	EASY_MAIN_THREAD;
-
-	EASY_FUNCTION( );                                                          // Start an easy profiler block for this function.
-
-	EASY_TEXT( "Name", "text" );                                               // Add a string to the profile
+	IHTA::Instrumentation::LoggerRegistry::init_logging( argc, argv );         // Initiate the logging
 
 	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( "test.log" ); // Create default sinks for the logger registry.
 
-	TEST_WARN( "Foo" );                                                        // Log with warning level
+	EASY_PROFILER_ENABLE;
+	EASY_MAIN_THREAD;
 
-	TEST_INFO( "Bar" );                                                        // Log with warning level
+	EASY_FUNCTION( );            // Start an easy profiler block for this function.
 
-	TEST_TRACE( "trace" );                                                     // Test trace log (if enabled)
+	EASY_TEXT( "Name", "text" ); // Add a string to the profile
 
-	lib::func( );        // Only if the developer mode is active for the example lib, this function will add profiler blocks.
+	TEST_WARN( "Foo" );          // Log with warning level
 
-	lib::header_func( ); // As this function is defined in the header, this function will add profiler blocks depending on the settings for the executable target.
+	TEST_INFO( "Bar" );          // Log with warning level
+
+	TEST_TRACE( "trace" );       // Test trace log (if enabled)
+
+	lib::func( );                // Only if the developer mode is active for the example lib, this function will add profiler blocks.
+
+	lib::header_func( );         // As this function is defined in the header, this function will add profiler blocks depending on the settings for the executable target.
 
 	EASY_END_BLOCK; // Here we end the main function block. This is necessary since `profiler::dumpBlocksToFile( "test_profile.prof" )` does not end any opened blocks.
 
