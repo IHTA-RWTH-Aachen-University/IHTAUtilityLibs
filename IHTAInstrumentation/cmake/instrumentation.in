@@ -4,6 +4,11 @@
 #include <easy/profiler.h>
 #include <easy/arbitrary_value.h>
 
+namespace @NAMESPACE@
+{
+    static constexpr std::string_view logger_name = "@LOGGER_NAME@";
+}
+
 #if @MACRO_PREFIX@_LOG_LEVEL <= SPDLOG_LEVEL_TRACE || defined(@MACRO_PREFIX@_DEVELOPER_MODE)
 #define @MACRO_PREFIX@_TRACE( ... ) SPDLOG_LOGGER_CALL ( IHTA::Instrumentation::LoggerRegistry::get_logger( "@LOGGER_NAME@", @MACRO_PREFIX@_DEVELOPER_MODE ), spdlog::level::trace, __VA_ARGS__ )
 #else

@@ -21,6 +21,7 @@ include_guard ()
 			[LOGGER_NAME foo]
 			[MACRO_PREFIX PRE]
 			[INSTRUMENTATION_HEADER instrumentation.h]
+			[NAMESPACE IHTA::Instrumentation]
 		)
 
 	.. variables:: LOGGER_NAME
@@ -38,10 +39,16 @@ include_guard ()
 		Name for the instrumentation header.
 		If not specified, `${TARGET_LIBRARY}_instrumentation.h` will be used.
 
+	.. variables:: NAMESPACE
+
+		Namespace in the instrumentation header.
+		Used to define the logger name as `static constexpr std::string_view logger_name` inside it.
+		If not specified, `IHTA::${TARGET_LIBRARY}` will be used.
+
 #]=======================================================================]
 function (target_add_instrumentation TARGET_LIBRARY)
 	set (options)
-	set (oneValueArgs LOGGER_NAME MACRO_PREFIX INSTRUMENTATION_HEADER)
+	set (oneValueArgs LOGGER_NAME MACRO_PREFIX INSTRUMENTATION_HEADER NAMESPACE)
 	set (multiValueArgs)
 
 	cmake_parse_arguments (TAI "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -63,11 +70,19 @@ function (target_add_instrumentation TARGET_LIBRARY)
 		set (TAI_INSTRUMENTATION_HEADER ${TARGET_LIBRARY}_instrumentation.h)
 	endif ()
 
+	if (NOT TAI_NAMESPACE)
+		set (TAI_NAMESPACE IHTA::${TARGET_LIBRARY})
+	endif ()
+
 	set (TAI_DIR ${PROJECT_BINARY_DIR}/Instrumentation/${TARGET_LIBRARY})
 
 	set (MACRO_PREFIX ${TAI_MACRO_PREFIX})
 	set (LOGGER_NAME ${TAI_LOGGER_NAME})
+	set (NAMESPACE ${TAI_NAMESPACE})
 	configure_file (${TAI_MODULE_DIR}/instrumentation.in ${TAI_DIR}/${TAI_INSTRUMENTATION_HEADER} @ONLY)
+	unset (MACRO_PREFIX)
+	unset (LOGGER_NAME)
+	unset (NAMESPACE)
 
 	get_property (
 		type
