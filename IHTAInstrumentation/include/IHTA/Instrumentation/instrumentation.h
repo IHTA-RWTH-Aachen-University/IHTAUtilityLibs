@@ -58,7 +58,7 @@ namespace IHTA::Instrumentation
 		/// \param t_developer_mode specifies if the logger should be in developer mode i.e. trace.
 		/// \return std::shared_ptr<spdlog::logger> created shared pointer logger instance.
 		///
-		static std::shared_ptr<spdlog::logger> create_logger( std::string t_logger_name, bool t_developer_mode );
+		static std::shared_ptr<spdlog::logger> create_logger( std::string t_logger_name, bool t_developer_mode = false );
 
 		///
 		/// \brief Get a logger via its name.
@@ -68,7 +68,7 @@ namespace IHTA::Instrumentation
 		/// \param t_developer_mode specifies if the logger should be in developer mode i.e. trace.
 		/// \return std::shared_ptr<spdlog::logger> requested shared pointer logger instance.
 		///
-		static std::shared_ptr<spdlog::logger> get_logger( std::string t_logger_name, bool t_developer_mode );
+		static std::shared_ptr<spdlog::logger> get_logger( std::string t_logger_name, bool t_developer_mode = false );
 
 		///
 		/// \brief Add a sink to the sink registry.
