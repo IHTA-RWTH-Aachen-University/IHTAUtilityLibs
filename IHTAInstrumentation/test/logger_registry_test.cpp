@@ -159,3 +159,19 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumenta
 		                  "Loggers sinks does not contain `stdout_color_sink_mt`" ) ) );
 	}
 }
+
+TEST_CASE( "IHTAInstrumentation::LoggerRegistry/Initiation", "[IHTAInstrumentation][Initiation][PrioHigh]" )
+{
+	auto log_level = GENERATE( as<std::string> { }, "trace", "debug", "info", "warning", "error", "critical" );
+
+	IHTA::Instrumentation::LoggerRegistry::drop_all_registered_sinks( );
+
+	auto spdlog_argument = std::string( "SPDLOG_LEVEL=InitLog=" ) + log_level;
+
+	std::array<const char*, 2> argv( { "", spdlog_argument.c_str( ) } );
+	IHTA::Instrumentation::LoggerRegistry::init_logging( 2, argv.data( ) );
+
+	auto logger = IHTA::Instrumentation::LoggerRegistry::get_logger( "InitLog" );
+
+	REQUIRE( logger->level( ) == spdlog::level::from_str( log_level ) );
+}
