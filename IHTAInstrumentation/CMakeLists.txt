@@ -4,6 +4,7 @@ project (
 	VERSION 1.0.0
 )
 
+option (IHTAINSTRUMENTATION_TESTS "Add unit test for IHTAInstrumentation" OFF)
 option (IHTAINSTRUMENTATION_EXAMPLES "Add examples for IHTAInstrumentation" OFF)
 
 add_subdirectory (external_libs)
@@ -15,6 +16,8 @@ ihta_add_library (
 	NAMESPACE IHTA
 	IDE_FOLDER IHTAUtilityLibs
 	OUT_LIB LIB_TARGET
+	TEST_SOURCES test/logger_registry_test.cpp
+	ADD_UNIT_TEST ${IHTAINSTRUMENTATION_TESTS}
 )
 
 target_link_libraries (${LIB_TARGET} PUBLIC spdlog::spdlog_header_only)
