@@ -116,8 +116,13 @@ function (target_add_instrumentation TARGET_LIBRARY)
 
 	option (${TAI_MACRO_PREFIX}_DEVELOPER_MODE "Enable developer mode for ${TARGET_LIBRARY}" ${DEVELOPER_MODE})
 
+	set (TAI_INSTALL_INCLUDE_DIR Instrumentation/${TARGET_LIBRARY})
+
 	if (${type} STREQUAL "INTERFACE_LIBRARY")
-		target_include_directories (${TARGET_LIBRARY} INTERFACE ${TAI_DIR})
+		target_include_directories (
+			${TARGET_LIBRARY} INTERFACE $<BUILD_INTERFACE:${TAI_DIR}>
+										$<INSTALL_INTERFACE:include/${TAI_INSTALL_INCLUDE_DIR}>
+		)
 		target_link_libraries (${TARGET_LIBRARY} INTERFACE IHTA::IHTAInstrumentation easy_profiler)
 		target_compile_definitions (
 			${TARGET_LIBRARY}
@@ -126,7 +131,10 @@ function (target_add_instrumentation TARGET_LIBRARY)
 				"$<IF:$<AND:$<BOOL:${${TAI_MACRO_PREFIX}_DEVELOPER_MODE}>,$<BOOL:${DEVELOPER_MODE_OVERWRITE}>>,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=0>"
 		)
 	else ()
-		target_include_directories (${TARGET_LIBRARY} PUBLIC ${TAI_DIR})
+		target_include_directories (
+			${TARGET_LIBRARY} PUBLIC $<BUILD_INTERFACE:${TAI_DIR}>
+									 $<INSTALL_INTERFACE:include/${TAI_INSTALL_INCLUDE_DIR}>
+		)
 		target_link_libraries (${TARGET_LIBRARY} PUBLIC IHTA::IHTAInstrumentation easy_profiler)
 		target_compile_definitions (
 			${TARGET_LIBRARY}
@@ -136,4 +144,10 @@ function (target_add_instrumentation TARGET_LIBRARY)
 			PRIVATE "$<$<NOT:$<BOOL:${${TAI_MACRO_PREFIX}_DEVELOPER_MODE}>>:DISABLE_EASY_PROFILER>"
 		)
 	endif ()
+
+	install (
+		DIRECTORY ${TAI_DIR}/
+		DESTINATION include/${TAI_INSTALL_INCLUDE_DIR}
+		COMPONENT "${TARGET_LIBRARY}_Development"
+	)
 endfunction ()
