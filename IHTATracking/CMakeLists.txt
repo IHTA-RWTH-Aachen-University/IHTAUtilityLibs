@@ -22,6 +22,8 @@ ihta_add_library (
 	OUT_LIB LIB_TARGET
 )
 
+target_link_libraries (${LIB_TARGET} PRIVATE ART::DTrackSDK)
+
 if (WIN32)
 	target_link_libraries (${LIB_TARGET} PRIVATE NatNetSDK::NatNetSDK)
 endif ()
