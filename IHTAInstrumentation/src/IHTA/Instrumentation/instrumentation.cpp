@@ -25,7 +25,7 @@ void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, const char**
 	spdlog::cfg::load_argv_levels( argc, argv );
 }
 
-void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_log_file_name )
+void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( const DefaultSinksConfig& t_config )
 {
 	bool console_sink_exists =
 	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
@@ -34,10 +34,11 @@ void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_
 	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
 	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); } );
 
-	if( !t_log_file_name.empty( ) && !file_sink_exists )
+	if( !t_config.log_file_name.empty( ) && !file_sink_exists )
 	{
-		auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>( t_log_file_name );
-		fileSink->set_level( spdlog::level::level_enum::trace );
+		auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>( t_config.log_file_name );
+		fileSink->set_level( t_config.file_sink_level );
+		fileSink->set_pattern( t_config.file_sink_format );
 
 		add_sink( fileSink );
 	}
@@ -50,8 +51,8 @@ void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_
 #else
 		consoleSink->set_color( spdlog::level::level_enum::info, consoleSink->white );
 #endif
-		consoleSink->set_level( spdlog::level::level_enum::info );
-		consoleSink->set_pattern( "%^%v%$" );
+		consoleSink->set_level( t_config.console_sink_level );
+		consoleSink->set_pattern( t_config.console_sink_format );
 
 		add_sink( consoleSink );
 	}
