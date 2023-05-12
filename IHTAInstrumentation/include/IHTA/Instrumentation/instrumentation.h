@@ -80,13 +80,23 @@ namespace IHTA::Instrumentation
 		};
 
 		///
+		/// \brief Container for sinks created by #create_default_sinks.
+		///
+		struct SinkContainer
+		{
+			spdlog::sink_ptr console_sink;
+			spdlog::sink_ptr file_sink;
+		};
+
+		///
 		/// \brief Create default sinks in the registry.
 		///
 		/// This means a spdlog::sinks::stdout_color_sink_mt and if requested a spdlog::sinks::basic_file_sink_mt.
 		/// If file name for the log file is empty, no file logger will be created.
 		/// \param t_config config for the sinks.
+		/// \returns container with created sink pointers.
 		///
-		static void create_default_sinks( const DefaultSinksConfig &t_config = { } );
+		static SinkContainer create_default_sinks( const DefaultSinksConfig &t_config = { } );
 
 		///
 		/// \brief Create a new logger with the given name.
