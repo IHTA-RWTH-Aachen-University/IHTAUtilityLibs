@@ -70,15 +70,12 @@ std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_lo
 
 	if( !logger )
 	{
-		if( sink_registry.empty( ) )
+		logger = std::make_shared<spdlog::logger>( t_logger_name );
+		spdlog::initialize_logger( logger );
+
+		if( !sink_registry.empty( ) )
 		{
-			logger = std::make_shared<spdlog::logger>( t_logger_name );
-			spdlog::initialize_logger( logger );
-		}
-		else
-		{
-			logger = std::make_shared<spdlog::logger>( t_logger_name, std::begin( sink_registry ), std::end( sink_registry ) );
-			spdlog::initialize_logger( logger );
+			logger->sinks( ).insert( logger->sinks( ).end( ), std::begin( sink_registry ), std::end( sink_registry ) );
 		}
 
 		if( t_developer_mode )
