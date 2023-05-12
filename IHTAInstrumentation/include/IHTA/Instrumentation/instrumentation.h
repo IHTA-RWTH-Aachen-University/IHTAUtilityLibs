@@ -22,6 +22,8 @@
 #ifndef INCLUDE_WATCHER_IHTA_INSTRUMENTATION
 #define INCLUDE_WATCHER_IHTA_INSTRUMENTATION
 
+#include "log_format.h"
+
 #include <IHTA_instrumentation_export.h>
 #include <memory>
 #include <spdlog/spdlog.h>
