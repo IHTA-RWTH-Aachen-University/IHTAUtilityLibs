@@ -13,6 +13,7 @@ ihta_add_library (
 	NAME ${PROJECT_NAME}
 	LIBRARY_TYPE SHARED
 	SOURCES src/IHTA/Instrumentation/instrumentation.cpp include/IHTA/Instrumentation/instrumentation.h
+			include/IHTA/Instrumentation/log_format.h
 	NAMESPACE IHTA
 	IDE_FOLDER IHTAUtilityLibs
 	OUT_LIB LIB_TARGET
