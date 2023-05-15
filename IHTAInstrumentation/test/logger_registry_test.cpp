@@ -127,26 +127,27 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/RegexReplace", "[IHTAInstrumenta
 
 TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumentation][SinkCreation][PrioHigh]" )
 {
-	auto file_sink = GENERATE( as<std::string> { }, "", "file.log" );
+	IHTA::Instrumentation::LoggerRegistry::DefaultSinksConfig config;
+	config.log_file_name = GENERATE( as<std::string> { }, "", "file.log" );
 
 	IHTA::Instrumentation::LoggerRegistry::drop_all_registered_sinks( );
 
-	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( file_sink );
+	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( config );
 
 	if( GENERATE( true, false ) )
 	{
 		// call the function twice, this should not create more sinks.
-		IHTA::Instrumentation::LoggerRegistry::create_default_sinks( file_sink );
+		IHTA::Instrumentation::LoggerRegistry::create_default_sinks( config );
 	}
 
-	auto logger = IHTA::Instrumentation::LoggerRegistry::get_logger( "WithDefaultSinks" + file_sink );
+	auto logger = IHTA::Instrumentation::LoggerRegistry::get_logger( "WithDefaultSinks" + config.log_file_name );
 
 	REQUIRE_THAT( logger->sinks( ),
 	              Catch::Matchers::AnyMatch( Catch::Matchers::Predicate<spdlog::sink_ptr>(
 	                  []( spdlog::sink_ptr ptr ) -> bool { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); },
 	                  "Loggers sinks does not contain `stdout_color_sink_mt`" ) ) );
 
-	if( file_sink.empty( ) )
+	if( config.log_file_name.empty( ) )
 	{
 		REQUIRE( logger->sinks( ).size( ) == 1 );
 	}
