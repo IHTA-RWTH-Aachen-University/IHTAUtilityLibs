@@ -128,11 +128,23 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/RegexReplace", "[IHTAInstrumenta
 TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumentation][SinkCreation][PrioHigh]" )
 {
 	IHTA::Instrumentation::LoggerRegistry::DefaultSinksConfig config;
-	config.log_file_name = GENERATE( as<std::string> { }, "", "file.log" );
+	config.log_file_name      = GENERATE( as<std::string> { }, "", "file.log" );
+	config.console_sink_level = GENERATE( spdlog::level::level_enum::trace, spdlog::level::level_enum::debug, spdlog::level::level_enum::info,
+	                                      spdlog::level::level_enum::warn, spdlog::level::level_enum::err, spdlog::level::level_enum::critical );
+	config.file_sink_level    = GENERATE( spdlog::level::level_enum::trace, spdlog::level::level_enum::debug, spdlog::level::level_enum::info,
+	                                      spdlog::level::level_enum::warn, spdlog::level::level_enum::err, spdlog::level::level_enum::critical );
+
+	// Format can only be tested implicitly by writing to the sink. This is not done yet.
+	// config.console_sink_format =
+	//     GENERATE( IHTA::Instrumentation::LogFormat::only_message, IHTA::Instrumentation::LogFormat::level_logger_message, IHTA::Instrumentation::LogFormat::va_like,
+	//               IHTA::Instrumentation::LogFormat::spdlog_default, IHTA::Instrumentation::LogFormat::full_detail );
+	// config.file_sink_format =
+	//     GENERATE( IHTA::Instrumentation::LogFormat::only_message, IHTA::Instrumentation::LogFormat::level_logger_message, IHTA::Instrumentation::LogFormat::va_like,
+	//               IHTA::Instrumentation::LogFormat::spdlog_default, IHTA::Instrumentation::LogFormat::full_detail );
 
 	IHTA::Instrumentation::LoggerRegistry::drop_all_registered_sinks( );
 
-	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( config );
+	auto sinks = IHTA::Instrumentation::LoggerRegistry::create_default_sinks( config );
 
 	if( GENERATE( true, false ) )
 	{
@@ -147,9 +159,12 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumenta
 	                  []( spdlog::sink_ptr ptr ) -> bool { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); },
 	                  "Loggers sinks does not contain `stdout_color_sink_mt`" ) ) );
 
+	REQUIRE( sinks.console_sink->level( ) == config.console_sink_level );
+
 	if( config.log_file_name.empty( ) )
 	{
 		REQUIRE( logger->sinks( ).size( ) == 1 );
+		REQUIRE( sinks.file_sink == nullptr );
 	}
 	else
 	{
@@ -158,6 +173,8 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumenta
 		              Catch::Matchers::AnyMatch( Catch::Matchers::Predicate<spdlog::sink_ptr>(
 		                  []( spdlog::sink_ptr ptr ) -> bool { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); },
 		                  "Loggers sinks does not contain `stdout_color_sink_mt`" ) ) );
+		REQUIRE( sinks.file_sink != nullptr );
+		REQUIRE( sinks.file_sink->level( ) == config.file_sink_level );
 	}
 }
 
