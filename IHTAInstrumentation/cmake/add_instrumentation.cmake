@@ -41,6 +41,11 @@ mark_as_advanced (DEVELOPER_MODE_OVERWRITE)
 		Prefix for the macros.
 		If not specified, capitalized target name will be used.
 
+	.. variables:: CMAKE_PREFIX
+
+		Prefix for the cmake variables.
+		If not specified, capitalized target name will be used.
+
 	.. variables:: INSTRUMENTATION_HEADER
 
 		Name for the instrumentation header.
@@ -55,7 +60,7 @@ mark_as_advanced (DEVELOPER_MODE_OVERWRITE)
 #]=======================================================================]
 function (target_add_instrumentation TARGET_LIBRARY)
 	set (options)
-	set (oneValueArgs LOGGER_NAME MACRO_PREFIX INSTRUMENTATION_HEADER NAMESPACE)
+	set (oneValueArgs LOGGER_NAME MACRO_PREFIX CMAKE_PREFIX INSTRUMENTATION_HEADER NAMESPACE)
 	set (multiValueArgs)
 
 	cmake_parse_arguments (TAI "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -69,8 +74,14 @@ function (target_add_instrumentation TARGET_LIBRARY)
 		set (TAI_LOGGER_NAME ${TARGET_LIBRARY})
 	endif ()
 
+	string (TOUPPER ${TARGET_LIBRARY} TARGET_LIBRARY_UPPER)
+
 	if (NOT TAI_MACRO_PREFIX)
-		string (TOUPPER ${TARGET_LIBRARY} TAI_MACRO_PREFIX)
+		set (TAI_MACRO_PREFIX ${TARGET_LIBRARY_UPPER})
+	endif ()
+
+	if (NOT TAI_CMAKE_PREFIX)
+		set (TAI_CMAKE_PREFIX ${TARGET_LIBRARY_UPPER})
 	endif ()
 
 	if (NOT TAI_INSTRUMENTATION_HEADER)
@@ -98,12 +109,12 @@ function (target_add_instrumentation TARGET_LIBRARY)
 	)
 
 	set (
-		${TAI_MACRO_PREFIX}_LOG_LEVEL
+		${TAI_CMAKE_PREFIX}_LOG_LEVEL
 		"2"
 		CACHE STRING "Logger level between 0 (Trace) and 6 (Off)"
 	)
 	set_property (
-		CACHE ${TAI_MACRO_PREFIX}_LOG_LEVEL
+		CACHE ${TAI_CMAKE_PREFIX}_LOG_LEVEL
 		PROPERTY STRINGS
 				 "0"
 				 "1"
@@ -114,26 +125,40 @@ function (target_add_instrumentation TARGET_LIBRARY)
 				 "6"
 	)
 
-	option (${TAI_MACRO_PREFIX}_DEVELOPER_MODE "Enable developer mode for ${TARGET_LIBRARY}" ${DEVELOPER_MODE})
+	option (${TAI_CMAKE_PREFIX}_DEVELOPER_MODE "Enable developer mode for ${TARGET_LIBRARY}" ${DEVELOPER_MODE})
+
+	set (TAI_INSTALL_INCLUDE_DIR Instrumentation/${TARGET_LIBRARY})
 
 	if (${type} STREQUAL "INTERFACE_LIBRARY")
-		target_include_directories (${TARGET_LIBRARY} INTERFACE ${TAI_DIR})
+		target_include_directories (
+			${TARGET_LIBRARY} INTERFACE $<BUILD_INTERFACE:${TAI_DIR}>
+										$<INSTALL_INTERFACE:include/${TAI_INSTALL_INCLUDE_DIR}>
+		)
 		target_link_libraries (${TARGET_LIBRARY} INTERFACE IHTA::IHTAInstrumentation easy_profiler)
 		target_compile_definitions (
 			${TARGET_LIBRARY}
 			INTERFACE
-				"${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_MACRO_PREFIX}_LOG_LEVEL}"
-				"$<IF:$<AND:$<BOOL:${${TAI_MACRO_PREFIX}_DEVELOPER_MODE}>,$<BOOL:${DEVELOPER_MODE_OVERWRITE}>>,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=0>"
+				"${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_CMAKE_PREFIX}_LOG_LEVEL}"
+				"$<IF:$<AND:$<BOOL:${${TAI_CMAKE_PREFIX}_DEVELOPER_MODE}>,$<BOOL:${DEVELOPER_MODE_OVERWRITE}>>,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=0>"
 		)
 	else ()
-		target_include_directories (${TARGET_LIBRARY} PUBLIC ${TAI_DIR})
+		target_include_directories (
+			${TARGET_LIBRARY} PUBLIC $<BUILD_INTERFACE:${TAI_DIR}>
+									 $<INSTALL_INTERFACE:include/${TAI_INSTALL_INCLUDE_DIR}>
+		)
 		target_link_libraries (${TARGET_LIBRARY} PUBLIC IHTA::IHTAInstrumentation easy_profiler)
 		target_compile_definitions (
 			${TARGET_LIBRARY}
 			PUBLIC
-				"${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_MACRO_PREFIX}_LOG_LEVEL}"
-				"$<IF:$<AND:$<BOOL:${${TAI_MACRO_PREFIX}_DEVELOPER_MODE}>,$<BOOL:${DEVELOPER_MODE_OVERWRITE}>>,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=0>"
-			PRIVATE "$<$<NOT:$<BOOL:${${TAI_MACRO_PREFIX}_DEVELOPER_MODE}>>:DISABLE_EASY_PROFILER>"
+				"${TAI_MACRO_PREFIX}_LOG_LEVEL=${${TAI_CMAKE_PREFIX}_LOG_LEVEL}"
+				"$<IF:$<AND:$<BOOL:${${TAI_CMAKE_PREFIX}_DEVELOPER_MODE}>,$<BOOL:${DEVELOPER_MODE_OVERWRITE}>>,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=1,${TAI_MACRO_PREFIX}_DEVELOPER_MODE=0>"
+			PRIVATE "$<$<NOT:$<BOOL:${${TAI_CMAKE_PREFIX}_DEVELOPER_MODE}>>:DISABLE_EASY_PROFILER>"
 		)
 	endif ()
+
+	install (
+		DIRECTORY ${TAI_DIR}/
+		DESTINATION include/${TAI_INSTALL_INCLUDE_DIR}
+		COMPONENT "${TARGET_LIBRARY}_Development"
+	)
 endfunction ()

@@ -22,6 +22,8 @@
 #ifndef INCLUDE_WATCHER_IHTA_INSTRUMENTATION
 #define INCLUDE_WATCHER_IHTA_INSTRUMENTATION
 
+#include "log_format.h"
+
 #include <IHTA_instrumentation_export.h>
 #include <memory>
 #include <spdlog/spdlog.h>
@@ -66,13 +68,35 @@ namespace IHTA::Instrumentation
 		static void init_logging( int argc, const char **argv );
 
 		///
+		/// \brief Configuration for creating default sinks using #create_default_sinks.
+		///
+		struct DefaultSinksConfig
+		{
+			std::string log_file_name                    = "";
+			std::string file_sink_format                 = LogFormat::full_detail;
+			spdlog::level::level_enum file_sink_level    = spdlog::level::level_enum::trace;
+			std::string console_sink_format              = LogFormat::level_logger_message;
+			spdlog::level::level_enum console_sink_level = spdlog::level::level_enum::info;
+		};
+
+		///
+		/// \brief Container for sinks created by #create_default_sinks.
+		///
+		struct SinkContainer
+		{
+			spdlog::sink_ptr console_sink;
+			spdlog::sink_ptr file_sink;
+		};
+
+		///
 		/// \brief Create default sinks in the registry.
 		///
 		/// This means a spdlog::sinks::stdout_color_sink_mt and if requested a spdlog::sinks::basic_file_sink_mt.
-		/// The file sink will be set to trace level and the stdout sink to info.
-		/// \param t_log_file_name file name for the log file, if empty, no file logger will be created.
+		/// If file name for the log file is empty, no file logger will be created.
+		/// \param t_config config for the sinks.
+		/// \returns container with created sink pointers.
 		///
-		static void create_default_sinks( std::string t_log_file_name = "" );
+		static SinkContainer create_default_sinks( const DefaultSinksConfig &t_config = { } );
 
 		///
 		/// \brief Create a new logger with the given name.

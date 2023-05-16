@@ -25,8 +25,10 @@ void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, const char**
 	spdlog::cfg::load_argv_levels( argc, argv );
 }
 
-void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_log_file_name )
+IHTA::Instrumentation::LoggerRegistry::SinkContainer IHTA::Instrumentation::LoggerRegistry::create_default_sinks( const DefaultSinksConfig& t_config )
 {
+	SinkContainer return_container;
+
 	bool console_sink_exists =
 	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
 	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); } );
@@ -34,11 +36,13 @@ void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_
 	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
 	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); } );
 
-	if( !t_log_file_name.empty( ) && !file_sink_exists )
+	if( !t_config.log_file_name.empty( ) && !file_sink_exists )
 	{
-		auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>( t_log_file_name );
-		fileSink->set_level( spdlog::level::level_enum::trace );
+		auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>( t_config.log_file_name );
+		fileSink->set_level( t_config.file_sink_level );
+		fileSink->set_pattern( t_config.file_sink_format );
 
+		return_container.file_sink = fileSink;
 		add_sink( fileSink );
 	}
 
@@ -50,11 +54,14 @@ void IHTA::Instrumentation::LoggerRegistry::create_default_sinks( std::string t_
 #else
 		consoleSink->set_color( spdlog::level::level_enum::info, consoleSink->white );
 #endif
-		consoleSink->set_level( spdlog::level::level_enum::info );
-		consoleSink->set_pattern( "%^%v%$" );
+		consoleSink->set_level( t_config.console_sink_level );
+		consoleSink->set_pattern( t_config.console_sink_format );
 
+		return_container.console_sink = consoleSink;
 		add_sink( consoleSink );
 	}
+
+	return return_container;
 }
 
 std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_logger( std::string t_logger_name, bool t_developer_mode )
@@ -63,15 +70,12 @@ std::shared_ptr<spdlog::logger> IHTA::Instrumentation::LoggerRegistry::create_lo
 
 	if( !logger )
 	{
-		if( sink_registry.empty( ) )
+		logger = std::make_shared<spdlog::logger>( t_logger_name );
+		spdlog::initialize_logger( logger );
+
+		if( !sink_registry.empty( ) )
 		{
-			logger = std::make_shared<spdlog::logger>( t_logger_name );
-			spdlog::initialize_logger( logger );
-		}
-		else
-		{
-			logger = std::make_shared<spdlog::logger>( t_logger_name, std::begin( sink_registry ), std::end( sink_registry ) );
-			spdlog::initialize_logger( logger );
+			logger->sinks( ).insert( logger->sinks( ).end( ), std::begin( sink_registry ), std::end( sink_registry ) );
 		}
 
 		if( t_developer_mode )
