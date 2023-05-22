@@ -30,7 +30,7 @@ namespace IHTA::Instrumentation::LogFormat
 	static const std::string level_logger_message = "[%^%l%$][%n] %v";
 	static const std::string va_like              = "[ %^%-8l%$ ][ %-8n]%v";
 	static const std::string spdlog_default       = "%+";
-	static const std::string full_detail          = "[%Y-%m-%dT%H:%M:%S.%e] [%^%l%$] [%n] [%!] [%@] %v";
+	static const std::string full_detail          = "[%Y-%m-%dT%H:%M:%S.%e] [%^%-8l%$] [%-10n] %-100v [%!] [%@]";
 } // namespace IHTA::Instrumentation::LogFormat
 
 
