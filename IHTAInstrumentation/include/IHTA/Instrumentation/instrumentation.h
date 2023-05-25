@@ -30,6 +30,10 @@
 #include <string>
 #include <vector>
 
+// clang-format off
+#include <spdlog/fmt/bundled/ostream.h>
+// clang-format on
+
 ///
 /// \brief Namespace containing all classes and methods belonging to the IHTA Instrumentation library.
 ///
