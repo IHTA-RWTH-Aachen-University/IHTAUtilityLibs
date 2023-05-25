@@ -5,9 +5,9 @@
 
 int main( int argc, const char** argv )
 {
-	IHTA::Instrumentation::LoggerRegistry::init_logging( argc, argv );         // Initiate the logging
+	IHTA::Instrumentation::LoggerRegistry::init_logging( argc, argv ); // Initiate the logging
 
-	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( "test.log" ); // Create default sinks for the logger registry.
+	IHTA::Instrumentation::LoggerRegistry::create_default_sinks( );    // Create default sinks for the logger registry.
 
 	EASY_PROFILER_ENABLE;
 	EASY_MAIN_THREAD;
