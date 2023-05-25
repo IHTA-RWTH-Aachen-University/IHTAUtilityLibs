@@ -92,12 +92,14 @@ function (target_add_instrumentation TARGET_LIBRARY)
 		set (TAI_NAMESPACE IHTA::${TARGET_LIBRARY})
 	endif ()
 
-	set (TAI_DIR ${PROJECT_BINARY_DIR}/Instrumentation/${TARGET_LIBRARY})
+	set (TAI_HEADER_REL Instrumentation/${TARGET_LIBRARY}/${TAI_INSTRUMENTATION_HEADER})
+	cmake_path (NORMAL_PATH TAI_HEADER_REL)
+	cmake_path (GET TAI_HEADER_REL PARENT_PATH TAI_HEADER_REL_PATH)
 
 	set (MACRO_PREFIX ${TAI_MACRO_PREFIX})
 	set (LOGGER_NAME ${TAI_LOGGER_NAME})
 	set (NAMESPACE ${TAI_NAMESPACE})
-	configure_file (${TAI_MODULE_DIR}/instrumentation.in ${TAI_DIR}/${TAI_INSTRUMENTATION_HEADER} @ONLY)
+	configure_file (${TAI_MODULE_DIR}/instrumentation.in ${PROJECT_BINARY_DIR}/${TAI_HEADER_REL} @ONLY)
 	unset (MACRO_PREFIX)
 	unset (LOGGER_NAME)
 	unset (NAMESPACE)
@@ -131,8 +133,8 @@ function (target_add_instrumentation TARGET_LIBRARY)
 
 	if (${type} STREQUAL "INTERFACE_LIBRARY")
 		target_include_directories (
-			${TARGET_LIBRARY} INTERFACE $<BUILD_INTERFACE:${TAI_DIR}>
-										$<INSTALL_INTERFACE:include/${TAI_INSTALL_INCLUDE_DIR}>
+			${TARGET_LIBRARY} INTERFACE $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/${TAI_HEADER_REL_PATH}>
+										$<INSTALL_INTERFACE:include/${TAI_HEADER_REL_PATH}>
 		)
 		target_link_libraries (${TARGET_LIBRARY} INTERFACE IHTA::IHTAInstrumentation easy_profiler)
 		target_compile_definitions (
@@ -143,8 +145,8 @@ function (target_add_instrumentation TARGET_LIBRARY)
 		)
 	else ()
 		target_include_directories (
-			${TARGET_LIBRARY} PUBLIC $<BUILD_INTERFACE:${TAI_DIR}>
-									 $<INSTALL_INTERFACE:include/${TAI_INSTALL_INCLUDE_DIR}>
+			${TARGET_LIBRARY} PUBLIC $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/${TAI_HEADER_REL_PATH}>
+									 $<INSTALL_INTERFACE:include/${TAI_HEADER_REL_PATH}>
 		)
 		target_link_libraries (${TARGET_LIBRARY} PUBLIC IHTA::IHTAInstrumentation easy_profiler)
 		target_compile_definitions (
@@ -157,8 +159,8 @@ function (target_add_instrumentation TARGET_LIBRARY)
 	endif ()
 
 	install (
-		DIRECTORY ${TAI_DIR}/
-		DESTINATION include/${TAI_INSTALL_INCLUDE_DIR}
+		DIRECTORY ${PROJECT_BINARY_DIR}/${TAI_HEADER_REL_PATH}/
+		DESTINATION include/${TAI_HEADER_REL_PATH}
 		COMPONENT "${TARGET_LIBRARY}_Development"
 	)
 endfunction ()
