@@ -13,37 +13,26 @@ add_subdirectory (external_libs)
 list (INSERT CMAKE_MODULE_PATH 0 ${CMAKE_CURRENT_SOURCE_DIR}/external_libs)
 find_package (NatNetSDK REQUIRED)
 
-add_library (
-	${PROJECT_NAME} include/IHTA/Tracking/tracking.h include/IHTA/Tracking/utils.h src/IHTA/Tracking/tracking.cpp src/IHTA/Tracking/ART_tracking.h
-					src/IHTA/Tracking/OptiTrack_tracking.h )
-add_library (IHTA::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
-
-target_include_directories (
-	${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-						   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+ihta_add_library (
+	NAME ${PROJECT_NAME}
+	SOURCES include/IHTA/Tracking/tracking.h include/IHTA/Tracking/utils.h src/IHTA/Tracking/tracking.cpp
+			src/IHTA/Tracking/ART_tracking.h src/IHTA/Tracking/OptiTrack_tracking.h
+	NAMESPACE IHTA
+	IDE_FOLDER IHTAUtilityLibs
+	OUT_LIB LIB_TARGET
 )
 
-target_link_libraries (${PROJECT_NAME} PRIVATE ART::DTrackSDK)
+target_link_libraries (${LIB_TARGET} PRIVATE ART::DTrackSDK)
 
 if (WIN32)
-	target_link_libraries (${PROJECT_NAME} PRIVATE NatNetSDK::NatNetSDK)
+	target_link_libraries (${LIB_TARGET} PRIVATE NatNetSDK::NatNetSDK)
 endif ()
 
 add_custom_command (
-	TARGET ${PROJECT_NAME}
+	TARGET ${LIB_TARGET}
 	POST_BUILD
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different ${NatNetSDK_BINARIES} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
 )
-
-target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_17)
-
-# If build out of ITACoreLibs project, add parent folder "ITACoreLibs"
-if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	set_property (TARGET ${PROJECT_NAME} PROPERTY FOLDER "IHTAUtilityLibs")
-endif ()
-
-# Organize sources in folders
-GroupSourcesByFolder (${PROJECT_NAME})
 
 packageProject (
 	NAME ${PROJECT_NAME}
@@ -58,6 +47,9 @@ packageProject (
 	VERSION_HEADER "IHTA_tracking_version.h"
 	EXPORT_HEADER "IHTA_tracking_export.h"
 )
+
+# Needed so the object library knows the location of the generated headers from packageProject.
+target_include_directories (${LIB_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
 
 if (WIN32)
 	install (
