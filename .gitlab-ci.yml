@@ -80,6 +80,10 @@ IHTA-instrumentation-unit-test:
     name: test-artifacts
     untracked: false
     when: always
+    paths:
+      - out/build/$CONFIG_PRESET/coverage.xml
+      - out/build/$CONFIG_PRESET/coverage_trim.xml
+      - result-junit.xml
     reports:
       junit: result-junit.xml
       coverage_report:
