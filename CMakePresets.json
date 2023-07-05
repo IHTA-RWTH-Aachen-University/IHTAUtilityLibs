@@ -129,7 +129,7 @@
         {
             "name": "full-release-ninja-dev",
             "description": "Release build type with developer mode",
-            "configuration": "Release",
+            "configuration": "RelWithDebInfo",
             "configurePreset": "full-win-ninja-msvc-dev"
         },
         {

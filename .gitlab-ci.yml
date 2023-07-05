@@ -67,7 +67,7 @@ IHTA-instrumentation-unit-test:
     - OpenCppCoverage.exe
      --export_type=cobertura:out/build/$CONFIG_PRESET/coverage.xml
      --excluded_sources=*out*
-     --sources=*
+     --sources=$CI_PROJECT_DIR
      --
      out/build/$CONFIG_PRESET/Release/bin/IHTAInstrumentationUnitTest.exe -r junit::out=result-junit.xml
     - $sCoverage = Select-Xml -Path out/build/$CONFIG_PRESET/coverage.xml -XPath /coverage | ForEach-Object { $_.Node."line-rate" }
