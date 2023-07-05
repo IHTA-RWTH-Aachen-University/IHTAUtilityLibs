@@ -69,7 +69,7 @@ IHTA-instrumentation-unit-test:
      --excluded_sources=*out*
      --sources=$CI_PROJECT_DIR
      --
-     out/build/$CONFIG_PRESET/Release/bin/IHTAInstrumentationUnitTest.exe -r junit::out=result-junit.xml
+     out/build/$CONFIG_PRESET/RelWithDebInfo/bin/IHTAInstrumentationUnitTest.exe -r junit::out=result-junit.xml
     - $sCoverage = Select-Xml -Path out/build/$CONFIG_PRESET/coverage.xml -XPath /coverage | ForEach-Object { $_.Node."line-rate" }
     - $dCoverage = $sCoverage -as [double]
     - ($dCoverage * 100).ToString('COV 0.00', [System.Globalization.CultureInfo]::InvariantCulture)
