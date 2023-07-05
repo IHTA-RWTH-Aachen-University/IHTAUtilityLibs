@@ -84,7 +84,7 @@ IHTA-instrumentation-unit-test:
       junit: result-junit.xml
       coverage_report:
         coverage_format: cobertura
-        path: out/build/$CONFIGPRESET/coverage_trim.xml
+        path: out/build/$CONFIG_PRESET/coverage_trim.xml
   except:
     - pipelines
   needs: [cmake-build]
