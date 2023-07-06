@@ -20,16 +20,17 @@
  */
 
 #include "IHTA/Threading/ticker.h"
- 
-IHTA::Threading::CIHTATicker::CIHTATicker(unsigned int iGranularity, unsigned int iStartDelay)
-	: CIHTAThreadLoop()
+
+IHTA::Threading::CIHTATicker::CIHTATicker( unsigned int iGranularity, unsigned int iStartDelay )
+    : CIHTAThreadLoop( )
     , m_iStartDelay( iStartDelay )
-	, m_iGranularity(iGranularity)
+    , m_iGranularity( iGranularity )
 {
 	StartLoop( );
 }
 
-void IHTA::Threading::CIHTATicker::PreLoop( ) {
+void IHTA::Threading::CIHTATicker::PreLoop( )
+{
 	std::this_thread::sleep_for( m_iStartDelay );
 }
 
@@ -68,5 +69,4 @@ bool IHTA::Threading::CIHTATicker::UnregisterTrigger( std::shared_ptr<IIHTAThrea
 	}
 	m_vpTriggers.erase( it );
 	return true;
-		
 }

@@ -22,15 +22,15 @@
 #ifndef INCLUDE_WATCHER_IHTA_TICKER
 #define INCLUDE_WATCHER_IHTA_TICKER
 
-#include <IHTA_threading_export.h>
-#include "IHTA/Threading/thread_loop.h"
 #include "IHTA/Threading/thread_event_trigger.h"
+#include "IHTA/Threading/thread_loop.h"
 
+#include <IHTA_threading_export.h>
 #include <chrono>
 #include <memory>
 #include <mutex>
 #include <vector>
- 
+
 namespace IHTA::Threading
 {
 	///
@@ -43,7 +43,7 @@ namespace IHTA::Threading
 		/// \brief Constructor for IHTATicker
 		/// \param iGranularity ticker granularity in ms
 		/// \param iStartDelay ticker start-up delay in ms until first trigger activation
-		/// 
+		///
 		CIHTATicker( unsigned int iGranularity, unsigned int iStartDelay = 0 );
 
 		///
@@ -63,9 +63,9 @@ namespace IHTA::Threading
 		virtual void ThreadBody( ) override;
 
 	private:
-		const std::chrono::milliseconds m_iStartDelay;						// delay before ticker starts activating triggers
+		const std::chrono::milliseconds m_iStartDelay;                      // delay before ticker starts activating triggers
 		const std::chrono::milliseconds m_iGranularity;                     // temporal precision of trigger activations
-		std::mutex m_mTriggers;												// mutex protecting trigger vector edits
+		std::mutex m_mTriggers;                                             // mutex protecting trigger vector edits
 		std::vector<std::shared_ptr<IIHTAThreadEventTrigger>> m_vpTriggers; // vector of triggers to be activated
 	};
 } // namespace IHTA::Threading

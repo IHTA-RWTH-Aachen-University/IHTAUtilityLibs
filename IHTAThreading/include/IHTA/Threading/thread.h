@@ -22,9 +22,10 @@
 #ifndef INCLUDE_WATCHER_IHTA_THREAD
 #define INCLUDE_WATCHER_IHTA_THREAD
 
-#include <IHTA_threading_export.h>
 #include "IHTA/Threading/thread_interface.h"
- 
+
+#include <IHTA_threading_export.h>
+
 namespace IHTA::Threading
 {
 	///
@@ -33,20 +34,20 @@ namespace IHTA::Threading
 	class IHTATHREADING_EXPORT CIHTAThread : public IIHTAThread
 	{
 	public:
-		/// 
+		///
 		/// \brief Constructor initializing the thread
-		/// 
+		///
 		/// Constructs the thread that will execute ThreadBody( ) on call to Run( ).
-		/// 
+		///
 		CIHTAThread( );
 
 		virtual bool Join( ) override;
 
-		/// 
+		///
 		/// \brief Starts execution of thread
-		/// 
+		///
 		/// \return true, if thread execution was started
-		/// 
+		///
 		virtual bool Run( );
 	};
 } // namespace IHTA::Threading

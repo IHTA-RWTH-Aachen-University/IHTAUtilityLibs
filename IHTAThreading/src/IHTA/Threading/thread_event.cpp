@@ -21,7 +21,8 @@
 
 #include "IHTA/Threading/thread_event.h"
 
-void IHTA::Threading::CIHTAThreadEvent::SignalEvent( ENotificationBehavior eBehavior) {
+void IHTA::Threading::CIHTAThreadEvent::SignalEvent( ENotificationBehavior eBehavior )
+{
 	{ // lock trigger, set signal
 		std::lock_guard<std::mutex> guard( m_mTriggerLock );
 		m_bTrigger = true;
@@ -38,12 +39,14 @@ void IHTA::Threading::CIHTAThreadEvent::SignalEvent( ENotificationBehavior eBeha
 	}
 }
 
-void IHTA::Threading::CIHTAThreadEvent::WaitForEvent( ) {
+void IHTA::Threading::CIHTAThreadEvent::WaitForEvent( )
+{
 	std::unique_lock<std::mutex> lock( m_mTriggerLock );
 	m_cvTrigger.wait( lock, [=]( ) { return m_bTrigger; } );
 }
 
-void IHTA::Threading::CIHTAThreadEvent::ResetThisEvent() {
+void IHTA::Threading::CIHTAThreadEvent::ResetThisEvent( )
+{
 	// lock trigger
 	std::lock_guard<std::mutex> guard( m_mTriggerLock );
 	m_bTrigger = false;

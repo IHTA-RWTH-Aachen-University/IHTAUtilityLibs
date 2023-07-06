@@ -21,20 +21,20 @@
 
 #include "IHTA/Threading/thread.h"
 
-IHTA::Threading::CIHTAThread::CIHTAThread( )
-	: IIHTAThread( )
+IHTA::Threading::CIHTAThread::CIHTAThread( ) : IIHTAThread( )
 {
-	m_tThread = std::thread( [=] ( )
-	{
-		// defer locking until m_bStarted is true
-		std::unique_lock<std::mutex> lock( m_mStart );
-		m_cvStart.wait( lock, [=] { return m_bStarted; } );
+	m_tThread = std::thread(
+	    [=]( )
+	    {
+		    // defer locking until m_bStarted is true
+		    std::unique_lock<std::mutex> lock( m_mStart );
+		    m_cvStart.wait( lock, [=] { return m_bStarted; } );
 
-		ThreadBody( );
-	} );
+		    ThreadBody( );
+	    } );
 }
 
-bool IHTA::Threading::CIHTAThread::Run()
+bool IHTA::Threading::CIHTAThread::Run( )
 {
 	// Thread is running, don't start again
 	if( IsRunning( ) )
@@ -51,7 +51,7 @@ bool IHTA::Threading::CIHTAThread::Run()
 	return true;
 }
 
-bool IHTA::Threading::CIHTAThread::Join()
+bool IHTA::Threading::CIHTAThread::Join( )
 {
 	if( IsRunning( ) )
 	{

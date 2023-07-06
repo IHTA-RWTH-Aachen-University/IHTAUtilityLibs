@@ -29,7 +29,7 @@ void IHTA::Threading::IIHTAThreadEventTrigger::Reset( )
 	m_pThreadEvent->ResetThisEvent( );
 }
 
-void IHTA::Threading::CIHTAThreadEventTriggerSingleshot::TriggerEvent(CIHTAThreadEvent::ENotificationBehavior eBehavior)
+void IHTA::Threading::CIHTAThreadEventTriggerSingleshot::TriggerEvent( CIHTAThreadEvent::ENotificationBehavior eBehavior )
 {
 	m_pThreadEvent->SignalEvent( eBehavior );
 }

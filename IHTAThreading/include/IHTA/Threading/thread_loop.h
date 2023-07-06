@@ -22,26 +22,27 @@
 #ifndef INCLUDE_WATCHER_IHTA_THREAD_LOOP
 #define INCLUDE_WATCHER_IHTA_THREAD_LOOP
 
-#include <IHTA_threading_export.h>
 #include "IHTA/Threading/thread_interface.h"
+
+#include <IHTA_threading_export.h>
 
 namespace IHTA::Threading
 {
-	/// 
+	///
 	/// \brief Base class providing the framework to repeatedly execute code on the same thread
 	/// \note Derive from this class and override ThreadBody[, PreLoop, PostLoop]
-	/// 
+	///
 	class IHTATHREADING_EXPORT CIHTAThreadLoop : public IIHTAThread
 	{
 	public:
 		///
 		/// \brief Constructor initializing the thread loop
-		/// 
+		///
 		CIHTAThreadLoop( );
 
 		///
 		/// \brief Fail-save destructor stopping loop execution when object is destroyed
-		/// 
+		///
 		virtual ~CIHTAThreadLoop( );
 
 		virtual bool StartLoop( );
@@ -50,8 +51,8 @@ namespace IHTA::Threading
 		bool Join( ) override;
 
 	protected:
-		virtual void PreLoop( ) { }
-		virtual void PostLoop( ) { }
+		virtual void PreLoop( ) {}
+		virtual void PostLoop( ) {}
 
 		std::atomic<bool> m_bDoLoop;
 	};

@@ -22,8 +22,9 @@
 #ifndef INCLUDE_WATCHER_IHTA_TRIGGER
 #define INCLUDE_WATCHER_IHTA_TRIGGER
 
-#include <IHTA_threading_export.h>
 #include "IHTA/Threading/thread_event.h"
+
+#include <IHTA_threading_export.h>
 #include <memory>
 
 namespace IHTA::Threading
@@ -33,7 +34,7 @@ namespace IHTA::Threading
 	///
 	class IHTATHREADING_EXPORT IIHTAThreadEventTrigger
 	{
-	public: 
+	public:
 		IIHTAThreadEventTrigger( std::shared_ptr<CIHTAThreadEvent> pThreadEvent, unsigned int iStartDelay = 0 )
 		    : m_pThreadEvent( pThreadEvent )
 		    , m_iStartDelay( iStartDelay )
@@ -55,7 +56,9 @@ namespace IHTA::Threading
 	{
 	public:
 		CIHTAThreadEventTriggerSingleshot( std::shared_ptr<CIHTAThreadEvent> pThreadEvent, unsigned int iStartDelay = 0 )
-		    : IIHTAThreadEventTrigger( pThreadEvent, iStartDelay ) { }
+		    : IIHTAThreadEventTrigger( pThreadEvent, iStartDelay )
+		{
+		}
 
 	private:
 		virtual void TriggerEvent( CIHTAThreadEvent::ENotificationBehavior eBehavior );
@@ -70,7 +73,7 @@ namespace IHTA::Threading
 		CIHTAThreadEventTriggerRepeated( std::shared_ptr<CIHTAThreadEvent> pThreadEvent, unsigned int iTimeout, unsigned int iStartDelay = 0 )
 		    : IIHTAThreadEventTrigger( pThreadEvent, iStartDelay )
 		    , m_iTimeout( iTimeout )
-		    , m_tpLastExecution( std::chrono::steady_clock::now() )
+		    , m_tpLastExecution( std::chrono::steady_clock::now( ) )
 		{
 		}
 

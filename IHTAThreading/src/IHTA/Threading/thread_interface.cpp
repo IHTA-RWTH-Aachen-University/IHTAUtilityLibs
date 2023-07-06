@@ -27,7 +27,7 @@
 #		include <Windows.h>
 #	endif
 #elif defined( IHTA_THREADING_POSIX )
-#include <pthread.h>
+#	include <pthread.h>
 #endif
 
 /* Declare helpers */
@@ -83,17 +83,18 @@ bool IHTA::Threading::IIHTAThread::IsRunning( ) const
 	return m_bStarted && m_tThread.joinable( );
 }
 
-void IHTA::Threading::IIHTAThread::YieldThread() {
+void IHTA::Threading::IIHTAThread::YieldThread( )
+{
 	// todo: no idea if this is the correct behavior
 	std::this_thread::yield( );
 }
 
 /* Helper implementations*/
 
-/// 
+///
 /// \brief EThreadPriority to System Priority conversion
 /// \remark implementation dependent
-/// 
+///
 int EThreadPriorityToSystemPriority( const IHTA::Threading::IIHTAThread::EThreadPriority& oPrio )
 {
 	int low, high;

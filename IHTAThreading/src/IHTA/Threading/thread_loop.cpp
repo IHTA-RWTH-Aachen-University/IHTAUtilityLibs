@@ -21,32 +21,32 @@
 
 #include "IHTA/Threading/thread_loop.h"
 
-IHTA::Threading::CIHTAThreadLoop::CIHTAThreadLoop( )
-	: IIHTAThread( ), m_bDoLoop( false )
+IHTA::Threading::CIHTAThreadLoop::CIHTAThreadLoop( ) : IIHTAThread( ), m_bDoLoop( false )
 {
-	m_tThread = std::thread( [=]( )
-	{
-		std::unique_lock<std::mutex> lock( m_mStart );
-		m_cvStart.wait( lock, [=] { return m_bStarted; } );
+	m_tThread = std::thread(
+	    [=]( )
+	    {
+		    std::unique_lock<std::mutex> lock( m_mStart );
+		    m_cvStart.wait( lock, [=] { return m_bStarted; } );
 
-		if( !m_bDoLoop )
-			return;
+		    if( !m_bDoLoop )
+			    return;
 
-		PreLoop( );
+		    PreLoop( );
 
-		while( m_bDoLoop )
-		{
-			ThreadBody( );
-		}
+		    while( m_bDoLoop )
+		    {
+			    ThreadBody( );
+		    }
 
-		PostLoop( );
-
-	} );
+		    PostLoop( );
+	    } );
 }
 
-IHTA::Threading::CIHTAThreadLoop::~CIHTAThreadLoop() {
+IHTA::Threading::CIHTAThreadLoop::~CIHTAThreadLoop( )
+{
 	// fail save - if ThreadLoop is destroyed, stop the thread loop
-	if (m_tThread.joinable())
+	if( m_tThread.joinable( ) )
 	{
 		Join( );
 	}
@@ -69,8 +69,9 @@ bool IHTA::Threading::CIHTAThreadLoop::StartLoop( )
 	return true;
 }
 
-void IHTA::Threading::CIHTAThreadLoop::StopLoop() {
-	if( IsRunning() )
+void IHTA::Threading::CIHTAThreadLoop::StopLoop( )
+{
+	if( IsRunning( ) )
 		m_bDoLoop = false;
 	else
 	{ // allow thread to stop waiting, even if StartLoop was not called
@@ -80,7 +81,8 @@ void IHTA::Threading::CIHTAThreadLoop::StopLoop() {
 	}
 }
 
-bool IHTA::Threading::CIHTAThreadLoop::Join() {
+bool IHTA::Threading::CIHTAThreadLoop::Join( )
+{
 	StopLoop( );
 	m_tThread.join( );
 	return true;

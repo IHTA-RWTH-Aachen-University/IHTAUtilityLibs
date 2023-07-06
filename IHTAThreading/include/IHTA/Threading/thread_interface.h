@@ -23,14 +23,13 @@
 #define INCLUDE_WATCHER_IHTA_THREAD_INTERFACE
 
 #include <IHTA_threading_export.h>
-
-#include <thread>
-#include <mutex>
 #include <condition_variable>
+#include <mutex>
+#include <thread>
 
 ///
 /// \brief Namespace containing all classes and methods belonging to the IHTA Threading library
-/// 
+///
 namespace IHTA::Threading
 {
 	///
@@ -39,9 +38,9 @@ namespace IHTA::Threading
 	class IHTATHREADING_EXPORT IIHTAThread
 	{
 	public:
-		/// 
+		///
 		/// \brief Enum representing thread priority states
-		/// 
+		///
 		enum class EThreadPriority
 		{
 			IHTA_MIN_PRIORITY,
@@ -51,8 +50,8 @@ namespace IHTA::Threading
 
 		///
 		/// \brief Interface constructor
-		/// 
-		IIHTAThread( ) : m_bStarted( false ) { }
+		///
+		IIHTAThread( ) : m_bStarted( false ) {}
 
 		///
 		/// \brief Set thread execution priority
@@ -80,7 +79,7 @@ namespace IHTA::Threading
 		///
 		/// \brief Gets thread execution state
 		/// \return true, if thread is running
-		/// 
+		///
 		bool IsRunning( ) const;
 
 		///
@@ -92,7 +91,7 @@ namespace IHTA::Threading
 		///
 		/// \brief Wait for thread execution to finish
 		/// \return true, when thread execution is finished
-		/// 
+		///
 		virtual bool Join( ) = 0;
 
 	protected:
