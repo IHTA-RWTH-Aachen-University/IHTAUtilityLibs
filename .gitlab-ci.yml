@@ -65,7 +65,7 @@ cmake-configure:
     - cmake --preset $CONFIG_PRESET .
   artifacts:
     paths:
-      - out/build/$CONFIG_PRESET
+      - $BUILD_DIR
     untracked: false
     when: on_success
     expire_in: "5 mins"
@@ -82,7 +82,7 @@ cmake-build:
   artifacts:
     name: build
     paths:
-      - out/build/$CONFIG_PRESET
+      - $BUILD_DIR
     untracked: false
     when: on_success
   except:
