@@ -9,6 +9,7 @@ workflow:
 variables:
   CONFIG_PRESET: full-win-ninja-msvc-dev
   BUILD_PRESET: full-release-ninja-dev
+  BUILD_DIR: out/build/$CONFIG_PRESET
 
 stages:
    - pretest
@@ -60,35 +61,32 @@ cmake-build:
   needs: [cmake-configure]
 
 IHTA-instrumentation-unit-test:
+  variables:
+    TARGET: IHTAInstrumentation
   stage: test
   tags:
     - win
   script:
-    - OpenCppCoverage.exe
-     --export_type=cobertura:out/build/$CONFIG_PRESET/coverage.xml
-     --excluded_sources=*out*
-     --sources=$CI_PROJECT_DIR
-     --
-     out/build/$CONFIG_PRESET/RelWithDebInfo/bin/IHTAInstrumentationUnitTest.exe -r junit::out/build/$CONFIG_PRESET/out=result-junit.xml
-    - $sCoverage = Select-Xml -Path out/build/$CONFIG_PRESET/coverage.xml -XPath /coverage | ForEach-Object { $_.Node."line-rate" }
+    - ctest --test-dir $BUILD_DIR -R ".*$TARGET.*\." -C RelWithDebInfo
+    - $sCoverage = Select-Xml -Path $BUILD_DIR/$TARGET/coverage.xml -XPath /coverage | ForEach-Object { $_.Node."line-rate" }
     - $dCoverage = $sCoverage -as [double]
     - ($dCoverage * 100).ToString('COV 0.00', [System.Globalization.CultureInfo]::InvariantCulture)
     - $PROJ_DIR_TRIMMED = $CI_PROJECT_DIR.Remove(0,3)
-    - (Get-Content out/build/$CONFIG_PRESET/coverage.xml) -replace "filename=""$([regex]::escape($PROJ_DIR_TRIMMED))\\(.*?)""", 'filename="$1"' | Out-File out/build/$CONFIG_PRESET/coverage_trim.xml
+    - (Get-Content $BUILD_DIR/$TARGET/coverage.xml) -replace "filename=""$([regex]::escape($PROJ_DIR_TRIMMED))\\(.*?)""", 'filename="$1"' | Out-File $BUILD_DIR/$TARGET/coverage_trim.xml
   coverage: '/COV \d+\.\d+/'
   artifacts:
     name: test-artifacts
     untracked: false
     when: always
     paths:
-      - out/build/$CONFIG_PRESET/coverage.xml
-      - out/build/$CONFIG_PRESET/coverage_trim.xml
-      - out/build/$CONFIG_PRESET/result-junit.xml
+      - $BUILD_DIR/$TARGET/coverage.xml
+      - $BUILD_DIR/$TARGET/coverage_trim.xml
+      - $BUILD_DIR/$TARGET/result-junit.xml
     reports:
       junit: result-junit.xml
       coverage_report:
         coverage_format: cobertura
-        path: out/build/$CONFIG_PRESET/coverage_trim.xml
+        path: $BUILD_DIR/$TARGET/coverage_trim.xml
   except:
     - pipelines
   needs: [cmake-build]
