@@ -83,7 +83,7 @@ IHTA-instrumentation-unit-test:
       - $BUILD_DIR/$TARGET/coverage_trim.xml
       - $BUILD_DIR/$TARGET/result-junit.xml
     reports:
-      junit: result-junit.xml
+      junit: $BUILD_DIR/$TARGET/result-junit.xml
       coverage_report:
         coverage_format: cobertura
         path: $BUILD_DIR/$TARGET/coverage_trim.xml
