@@ -94,3 +94,7 @@ IHTA-instrumentation-unit-test:
     TARGET: IHTAInstrumentation
   extends: [.test-base]
 
+IHTA-threading-unit-test:
+  variables:
+    TARGET: IHTAThreading
+  extends: [.test-base]
