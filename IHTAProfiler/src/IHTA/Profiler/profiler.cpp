@@ -525,11 +525,20 @@ namespace IHTA::Profiler
 #endif
 	}
 
-	void CSection::Start( ) { m_dBegin = std::chrono::high_resolution_clock::now( ); }
+	void CSection::Start( )
+	{
+		m_dBegin = std::chrono::high_resolution_clock::now( );
+	}
 
-	void CSection::End( ) { m_dEnd = std::chrono::high_resolution_clock::now( ); }
+	void CSection::End( )
+	{
+		m_dEnd = std::chrono::high_resolution_clock::now( );
+	}
 
-	bool CSection::Finished( ) const { return m_dEnd >= m_dBegin; }
+	bool CSection::Finished( ) const
+	{
+		return m_dEnd >= m_dBegin;
+	}
 
 	CSection::~CSection( )
 	{
@@ -542,9 +551,15 @@ namespace IHTA::Profiler
 		CProfiler::GetInstance( ).StartSection( oSection, sName, sFunctionName, sFile );
 	}
 
-	void EndSection( ) { CProfiler::GetInstance( ).EndSection( ); }
+	void EndSection( )
+	{
+		CProfiler::GetInstance( ).EndSection( );
+	}
 
-	void EndAllSections( ) { CProfiler::GetInstance( ).EndAllSections( ); }
+	void EndAllSections( )
+	{
+		CProfiler::GetInstance( ).EndAllSections( );
+	}
 
 	void AddEventCount( const std::string& sName, const std::string& sFunctionName, const std::string& sFile )
 	{
@@ -556,9 +571,15 @@ namespace IHTA::Profiler
 		CProfiler::GetInstance( ).AddValue( sName, valueData, sFunctionName, sFile );
 	}
 
-	void NameThread( const std::string& sName ) { CProfiler::GetInstance( ).NameThread( sName ); }
+	void NameThread( const std::string& sName )
+	{
+		CProfiler::GetInstance( ).NameThread( sName );
+	}
 
-	std::stringstream ProfilerToJson( ) { return CProfiler::GetInstance( ).ProfilerToJSON( ); }
+	std::stringstream ProfilerToJson( )
+	{
+		return CProfiler::GetInstance( ).ProfilerToJSON( );
+	}
 
 } // namespace IHTA::Profiler
 
