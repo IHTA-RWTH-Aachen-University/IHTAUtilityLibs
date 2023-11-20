@@ -1,0 +1,6 @@
+///
+/// \namespace IHTA
+/// \brief Base namespace for all IHTA utility libraries.
+///
+/// This namespace contains all sub namespaces for the IHTA utility libraries.
+///
