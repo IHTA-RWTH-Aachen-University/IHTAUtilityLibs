@@ -20,6 +20,7 @@ option (BUILD_SHARED_LIBS "Build shared librarys" ON)
 option (WITH_IHTA_TRACKING "Add IHTA Tracking library" ON)
 option (WITH_IHTA_PROFILER "Add IHTA Profiler library" ON)
 option (WITH_IHTA_INSTRUMENTATION "Add IHTA Instrumentation library" ON)
+option (WITH_IHTA_3D_MATH "Add IHTA 3D math library" ON)
 
 # ---End: Options---
 
@@ -52,6 +53,12 @@ if (WITH_IHTA_INSTRUMENTATION)
 	add_subdirectory (IHTAInstrumentation)
 	add_dependencies (${PROJECT_NAME} IHTA::IHTAInstrumentation)
 	list (APPEND doc_folder IHTAInstrumentation)
+endif ()
+
+if (WITH_IHTA_3D_MATH)
+	add_subdirectory (IHTA3DMath)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTA3DMath)
+	list (APPEND doc_folder IHTA3DMath)
 endif ()
 
 set (DOXY_THEME ${IHTA_CMAKE_COMMON_DOCSTYLE_LANDED})

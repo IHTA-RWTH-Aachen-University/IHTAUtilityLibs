@@ -94,3 +94,8 @@ IHTA-instrumentation-unit-test:
     TARGET: IHTAInstrumentation
   extends: [.test-base]
 
+IHTA-3d-math-unit-test:
+  variables:
+    TARGET: IHTA3DMath
+  extends: [.test-base]
+
