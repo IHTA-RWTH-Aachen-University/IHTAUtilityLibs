@@ -39,3 +39,18 @@ TEST_CASE( "Thread", "[IHTAUtilityLibs][IHTAThreading][Thread]" )
 	REQUIRE( thread.Join( ) );
 	REQUIRE_FALSE( thread.IsRunning( ) );
 }
+
+TEST_CASE( "Thread Interface::Priority", "[IHTAUtilityLibs][IHTAThreading][Thread_Interface]" )
+{
+	TestThread thread;
+
+	auto currentPriority = GENERATE( IHTA::Threading::IIHTAThread::EThreadPriority::IHTA_MIN_PRIORITY, IHTA::Threading::IIHTAThread::EThreadPriority::IHTA_MID_PRIORITY,
+	                                 IHTA::Threading::IIHTAThread::EThreadPriority::IHTA_MAX_PRIORITY );
+
+	REQUIRE_NOTHROW( thread.SetPriority( currentPriority ) );
+
+	REQUIRE( thread.GetPriority( ) == currentPriority );
+
+	thread.Run( );
+	thread.Join( );
+}
