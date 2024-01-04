@@ -22,11 +22,13 @@ TEST_CASE( "Thread", "[IHTAUtilityLibs][IHTAThreading][Thread]" )
 
 	REQUIRE_FALSE( thread.threadWasExecuted );
 	REQUIRE_FALSE( thread.IsRunning( ) );
+	REQUIRE_FALSE( thread.Join( ) );
 
 	{
 		std::lock_guard guard { thread.helperMutex };
 
-		thread.Run( );
+		REQUIRE( thread.Run( ) );
+		REQUIRE_FALSE( thread.Run( ) );
 		REQUIRE_FALSE( thread.threadWasExecuted );
 		REQUIRE( thread.IsRunning( ) );
 	}
