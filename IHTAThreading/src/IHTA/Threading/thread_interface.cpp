@@ -85,8 +85,11 @@ bool IHTA::Threading::IIHTAThread::IsRunning( ) const
 
 void IHTA::Threading::IIHTAThread::YieldThread( )
 {
-	// todo: no idea if this is the correct behavior
-	std::this_thread::yield( );
+	// Only yield the thread if it's the contained thread, not the calling one.
+	if( m_tThread.get_id( ) == std::this_thread::get_id( ) )
+	{
+		std::this_thread::yield( );
+	}
 }
 
 /* Helper implementations*/
