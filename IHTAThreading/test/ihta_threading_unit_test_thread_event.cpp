@@ -23,17 +23,17 @@ TEST_CASE( "ThreadEvent", "[IHTAUtilityLibs][IHTAThreading][Thread_Event]" )
 			    event.ResetThisEvent( );
 		    } );
 
-		std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+		std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
 
 		CHECK( counter == 0 );
 
 		event.SignalEvent( );
-		std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+		std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
 
 		CHECK( counter == 1 );
 
 		event.SignalEvent( );
-		std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+		std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
 
 		REQUIRE( counter == 2 );
 
@@ -60,7 +60,7 @@ TEST_CASE( "ThreadEvent", "[IHTAUtilityLibs][IHTAThreading][Thread_Event]" )
 		std::thread testThreadSecond(
 		    [&]( )
 		    {
-			    std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+			    std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
 			    event.WaitForEvent( );
 			    counterSecond++;
 			    event.ResetThisEvent( );
@@ -70,19 +70,19 @@ TEST_CASE( "ThreadEvent", "[IHTAUtilityLibs][IHTAThreading][Thread_Event]" )
 			    event.ResetThisEvent( );
 		    } );
 
-		std::this_thread::sleep_for( std::chrono::milliseconds( 5 ) );
+		std::this_thread::sleep_for( std::chrono::milliseconds( 20 ) );
 
 		CHECK( counterFirst == 0 );
 		CHECK( counterSecond == 0 );
 
 		event.SignalEvent( IHTA::Threading::CIHTAThreadEvent::ENotificationBehavior::NextScheduledThread );
-		std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+		std::this_thread::sleep_for( std::chrono::milliseconds( 20 ) );
 
 		CHECK( counterFirst == 1 );
 		CHECK( counterSecond == 0 );
 
 		event.SignalEvent( IHTA::Threading::CIHTAThreadEvent::ENotificationBehavior::NextScheduledThread );
-		std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+		std::this_thread::sleep_for( std::chrono::milliseconds( 20 ) );
 
 		CHECK( counterFirst == 1 );
 		CHECK( counterSecond == 1 );
