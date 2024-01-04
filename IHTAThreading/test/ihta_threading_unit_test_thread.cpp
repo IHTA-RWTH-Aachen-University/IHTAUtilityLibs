@@ -22,24 +22,31 @@ TEST_CASE( "Thread", "[IHTAUtilityLibs][IHTAThreading][Thread]" )
 
 	REQUIRE_FALSE( thread.threadWasExecuted );
 	REQUIRE_FALSE( thread.IsRunning( ) );
-	REQUIRE_FALSE( thread.Join( ) );
 
+	SECTION( "Not started thread" )
 	{
-		std::lock_guard guard { thread.helperMutex };
-
-		REQUIRE( thread.Run( ) );
-		REQUIRE_FALSE( thread.Run( ) );
-		REQUIRE_FALSE( thread.threadWasExecuted );
-		REQUIRE( thread.IsRunning( ) );
+		REQUIRE( thread.Join( ) );
 	}
 
-	std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+	SECTION( "Started thread" )
+	{
+		{
+			std::lock_guard guard { thread.helperMutex };
 
-	REQUIRE( thread.threadWasExecuted );
-	REQUIRE( thread.IsRunning( ) );
+			REQUIRE( thread.Run( ) );
+			REQUIRE_FALSE( thread.Run( ) );
+			REQUIRE_FALSE( thread.threadWasExecuted );
+			REQUIRE( thread.IsRunning( ) );
+		}
 
-	REQUIRE( thread.Join( ) );
-	REQUIRE_FALSE( thread.IsRunning( ) );
+		std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+
+		REQUIRE( thread.threadWasExecuted );
+		REQUIRE( thread.IsRunning( ) );
+
+		REQUIRE( thread.Join( ) );
+		REQUIRE_FALSE( thread.IsRunning( ) );
+	}
 }
 
 TEST_CASE( "Thread Interface::Priority", "[IHTAUtilityLibs][IHTAThreading][Thread_Interface]" )
@@ -55,4 +62,11 @@ TEST_CASE( "Thread Interface::Priority", "[IHTAUtilityLibs][IHTAThreading][Threa
 
 	thread.Run( );
 	thread.Join( );
+}
+
+TEST_CASE( "Thread Interface::Auto join", "[IHTAUtilityLibs][IHTAThreading][Thread]" )
+{
+	auto thread = std::make_unique<TestThread>( );
+
+	REQUIRE_NOTHROW( thread.reset( ) );
 }
