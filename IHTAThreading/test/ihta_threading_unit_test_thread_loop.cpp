@@ -100,3 +100,10 @@ TEST_CASE( "ThreadLoop", "[IHTAUtilityLibs][IHTAThreading][Thread_Loop]" )
 
 	REQUIRE( true );
 }
+
+TEST_CASE( "ThreadLoop/correct destruction", "[IHTAUtilityLibs][IHTAThreading][Thread_Loop]" )
+{
+	auto thread = std::make_unique<TestThreadLoop>( );
+
+	REQUIRE_NOTHROW( thread.reset( ) );
+}
