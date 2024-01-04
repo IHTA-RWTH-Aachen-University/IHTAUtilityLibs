@@ -26,8 +26,9 @@ ihta_add_library (
 	IDE_FOLDER IHTAUtilityLibs
 	OUT_LIB LIB_TARGET
 	OUT_TEST TEST_TARGET
-	TEST_SOURCES test/ihta_threading_unit_test_thread_interface.cpp test/ihta_threading_unit_test_thread.cpp
-				 test/ihta_threading_unit_test_thread_loop.cpp test/test_utils.h
+	TEST_SOURCES
+		test/ihta_threading_unit_test_thread_interface.cpp test/ihta_threading_unit_test_thread.cpp
+		test/ihta_threading_unit_test_thread_loop.cpp test/ihta_threading_unit_test_thread_event.cpp test/test_utils.h
 	ADD_UNIT_TEST ${IHTATHREADING_UNIT_TESTS}
 )
 
