@@ -30,8 +30,22 @@ IHTA::Threading::CIHTAThread::CIHTAThread( ) : IIHTAThread( )
 		    std::unique_lock<std::mutex> lock( m_mStart );
 		    m_cvStart.wait( lock, [=] { return m_bStarted; } );
 
+		    if( !m_bDoRun )
+		    {
+			    return;
+		    }
+
 		    ThreadBody( );
 	    } );
+}
+
+IHTA::Threading::CIHTAThread::~CIHTAThread( )
+{
+	// fail save - if Thread is destroyed, join the thread
+	if( m_tThread.joinable( ) )
+	{
+		Join( );
+	}
 }
 
 bool IHTA::Threading::CIHTAThread::Run( )
@@ -43,6 +57,7 @@ bool IHTA::Threading::CIHTAThread::Run( )
 	// scoped-lock m_bStarted, so m_tThread has to wait for unlocking after m_bStarted is changed
 	{
 		std::lock_guard<std::mutex> guard( m_mStart );
+		m_bDoRun   = true;
 		m_bStarted = true;
 	}
 	// notify m_tThread that m_bStarted has changed
@@ -53,11 +68,13 @@ bool IHTA::Threading::CIHTAThread::Run( )
 
 bool IHTA::Threading::CIHTAThread::Join( )
 {
-	if( IsRunning( ) )
-	{
-		m_tThread.join( );
-		return true;
+	if( !IsRunning( ) )
+	{ // allow thread to stop waiting, even if Run was not called
+		std::lock_guard<std::mutex> guard( m_mStart );
+		m_bDoRun   = false;
+		m_bStarted = true;
 	}
-
-	return false;
+	m_cvStart.notify_all( );
+	m_tThread.join( );
+	return true;
 }

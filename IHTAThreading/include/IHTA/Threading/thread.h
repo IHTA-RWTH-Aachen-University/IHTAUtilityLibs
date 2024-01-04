@@ -41,6 +41,13 @@ namespace IHTA::Threading
 		///
 		CIHTAThread( );
 
+		///
+		/// \brief Destroy the CIHTAThread object.
+		///
+		/// Joins the thread even when it was not run yet.
+		///
+		~CIHTAThread( );
+
 		virtual bool Join( ) override;
 
 		///
@@ -49,6 +56,9 @@ namespace IHTA::Threading
 		/// \return true, if thread execution was started
 		///
 		virtual bool Run( );
+
+	private:
+		std::atomic<bool> m_bDoRun { false };
 	};
 } // namespace IHTA::Threading
 
