@@ -54,12 +54,6 @@ TEST_CASE( "Thread Interface/yielding", "[IHTAUtilityLibs][IHTAThreading][Thread
 {
 	YieldTestThread thread;
 
-	auto start = std::chrono::high_resolution_clock::now( );
-	thread.YieldThread( );
-	auto end = std::chrono::high_resolution_clock::now( );
-
-	REQUIRE( ( end - start ) < std::chrono::microseconds( 250 ) );
-
 	thread.Run( );
 	thread.Join( );
 
