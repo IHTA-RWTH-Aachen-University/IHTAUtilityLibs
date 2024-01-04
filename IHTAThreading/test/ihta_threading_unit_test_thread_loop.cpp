@@ -14,8 +14,16 @@ struct TestThreadLoop : public IHTA::Threading::CIHTAThreadLoop
 		threadBodyExecutions++;
 	}
 
-	void PreLoop( ) override { PreLoopExecutions++; }
-	void PostLoop( ) override { PostLoopExecutions++; }
+	void PreLoop( ) override
+	{
+		CIHTAThreadLoop::PreLoop( );
+		PreLoopExecutions++;
+	}
+	void PostLoop( ) override
+	{
+		CIHTAThreadLoop::PostLoop( );
+		PostLoopExecutions++;
+	}
 
 	std::atomic_int threadBodyExecutions { 0 };
 	std::atomic_int PreLoopExecutions { 0 };
