@@ -7,12 +7,14 @@
 TEST_CASE( "ThreadEventTicker", "[IHTAUtilityLibs][IHTAThreading][EventTrigger][EventTicker]" )
 {
 	using namespace std::chrono_literals;
+	auto start_delay = 5;
+	auto granularity = GENERATE( 5, 10 );
 
 	IHTA::Threading::CIHTAThreadEvent overwrite_event;
 	auto event          = std::make_shared<IHTA::Threading::CIHTAThreadEvent>( );
 	auto single_shot    = std::make_shared<IHTA::Threading::CIHTAThreadEventTriggerSingleshot>( event );
-	auto repeated_quick = std::make_shared<IHTA::Threading::CIHTAThreadEventTriggerRepeated>( event, 1 );
-	auto repeated_slow  = std::make_shared<IHTA::Threading::CIHTAThreadEventTriggerRepeated>( event, 10 );
+	auto repeated_quick = std::make_shared<IHTA::Threading::CIHTAThreadEventTriggerRepeated>( event, 0.6 * granularity );
+	auto repeated_slow  = std::make_shared<IHTA::Threading::CIHTAThreadEventTriggerRepeated>( event, 2 * granularity );
 
 	std::atomic_int counter { 0 };
 	std::atomic_bool running { true };
@@ -42,9 +44,6 @@ TEST_CASE( "ThreadEventTicker", "[IHTAUtilityLibs][IHTAThreading][EventTrigger][
 		    }
 	    } );
 
-	auto start_delay = 5;
-	auto granularity = 2;
-
 	auto ticker = std::make_unique<IHTA::Threading::CIHTATicker>( granularity, start_delay );
 	REQUIRE( ticker->RegisterTrigger( single_shot ) );
 
@@ -72,9 +71,10 @@ TEST_CASE( "ThreadEventTicker", "[IHTAUtilityLibs][IHTAThreading][EventTrigger][
 	// Now the loop should not be triggered.
 	REQUIRE_FALSE( durations.empty( ) );
 	auto mean_duration = std::reduce( durations.begin( ), durations.end( ) ) / durations.size( );
-	REQUIRE( mean_duration > 1ms );
-	REQUIRE( mean_duration > 0.8 * granularity * 1ms );
-	REQUIRE( mean_duration < 1.2 * granularity * 1ms );
+	REQUIRE( mean_duration > ( 0.6 * granularity * 1ms ) );
+	const auto deviation = 0.2;
+	REQUIRE( mean_duration > ( 1 - deviation ) * granularity * 1ms );
+	REQUIRE( mean_duration < ( 1 + deviation ) * granularity * 1ms );
 	durations.clear( );
 
 	REQUIRE( ticker->RegisterTrigger( repeated_slow ) );
@@ -85,8 +85,8 @@ TEST_CASE( "ThreadEventTicker", "[IHTAUtilityLibs][IHTAThreading][EventTrigger][
 	// Now the loop should not be triggered.
 	REQUIRE_FALSE( durations.empty( ) );
 	mean_duration = std::reduce( durations.begin( ), durations.end( ) ) / durations.size( );
-	REQUIRE( mean_duration > 0.8 * 10 * 1ms );
-	REQUIRE( mean_duration < 1.2 * 10 * 1ms );
+	REQUIRE( mean_duration > ( 1 - deviation ) * 2 * granularity * 1ms );
+	REQUIRE( mean_duration < ( 1 + deviation ) * 3 * granularity * 1ms ); // granularity causes the triggering either to be at 10ms or 15ms
 
 	// shutdown
 	running = false;
