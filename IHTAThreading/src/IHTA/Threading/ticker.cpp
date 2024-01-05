@@ -47,10 +47,9 @@ void IHTA::Threading::CIHTATicker::ThreadBody( )
 
 	{ // lock trigger vector from being changed during trigger activation loop
 		std::lock_guard<std::mutex> guard( m_mTriggers );
-		auto currentTrigger = m_vpTriggers.begin( );
-		for( int i = 0; i < m_vpTriggers.size( ); ++i, ++currentTrigger )
+		for( auto&& trigger: m_vpTriggers )
 		{
-			( *currentTrigger )->TriggerEvent( );
+			trigger->TriggerEvent( );
 		}
 	} // trigger vector unlocked
 }
