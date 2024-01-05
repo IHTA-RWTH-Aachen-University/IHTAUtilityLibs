@@ -105,8 +105,8 @@ int EThreadPriorityToSystemPriority( const IHTA::Threading::IIHTAThread::EThread
 	low  = THREAD_PRIORITY_LOWEST;
 	high = THREAD_PRIORITY_HIGHEST;
 #elif defined( IHTA_THREADING_POSIX )
-	low  = sched_get_priority_min( SCHED_RR );
-	high = sched_get_priority_max( SCHED_RR );
+	low     = sched_get_priority_min( SCHED_RR );
+	high    = sched_get_priority_max( SCHED_RR );
 #endif
 
 	switch( oPrio )
@@ -131,8 +131,8 @@ IHTA::Threading::IIHTAThread::EThreadPriority SystemPriorityToEThreadPriority( c
 	low  = THREAD_PRIORITY_LOWEST;
 	high = THREAD_PRIORITY_HIGHEST;
 #elif defined( IHTA_THREADING_POSIX )
-	low  = sched_get_priority_min( SCHED_RR );
-	high = sched_get_priority_max( SCHED_RR );
+	low     = sched_get_priority_min( SCHED_RR );
+	high    = sched_get_priority_max( SCHED_RR );
 #endif
 
 	if( sysPrio == high )
