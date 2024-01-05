@@ -28,7 +28,8 @@ ihta_add_library (
 	OUT_TEST TEST_TARGET
 	TEST_SOURCES
 		test/ihta_threading_unit_test_thread_interface.cpp test/ihta_threading_unit_test_thread.cpp
-		test/ihta_threading_unit_test_thread_loop.cpp test/ihta_threading_unit_test_thread_event.cpp test/test_utils.h
+		test/ihta_threading_unit_test_thread_loop.cpp test/ihta_threading_unit_test_thread_event.cpp
+		test/ihta_threading_unit_test_event_ticker.cpp test/test_utils.h
 	ADD_UNIT_TEST ${IHTATHREADING_UNIT_TESTS}
 )
 
