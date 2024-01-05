@@ -42,6 +42,8 @@ void IHTA::Threading::CIHTATicker::ThreadBody( )
 		return;
 	}
 
+	m_oLastExecution = std::chrono::high_resolution_clock::now( );
+
 	if( m_vpTriggers.empty( ) )
 		return;
 
