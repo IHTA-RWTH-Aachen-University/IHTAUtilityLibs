@@ -30,7 +30,7 @@ TEST_CASE( "ThreadEventTicker", "[IHTAUtilityLibs][IHTAThreading][EventTrigger][
 		    counter++;
 		    end = std::chrono::high_resolution_clock::now( );
 		    overwrite_event.SignalEvent( );
-		    event->ResetThisEvent( );
+		    single_shot->Reset( );
 
 		    overwrite_event.WaitForEvent( );
 
