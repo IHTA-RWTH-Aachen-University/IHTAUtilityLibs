@@ -65,6 +65,7 @@ namespace IHTA::Threading
 	private:
 		const std::chrono::milliseconds m_iStartDelay;                      // delay before ticker starts activating triggers
 		const std::chrono::milliseconds m_iGranularity;                     // temporal precision of trigger activations
+		std::chrono::high_resolution_clock::time_point m_oLastExecution;    // time point for the last execution, used for waiting
 		std::mutex m_mTriggers;                                             // mutex protecting trigger vector edits
 		std::vector<std::shared_ptr<IIHTAThreadEventTrigger>> m_vpTriggers; // vector of triggers to be activated
 	};

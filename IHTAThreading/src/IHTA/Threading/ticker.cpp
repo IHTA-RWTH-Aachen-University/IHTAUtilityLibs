@@ -36,6 +36,12 @@ void IHTA::Threading::CIHTATicker::PreLoop( )
 
 void IHTA::Threading::CIHTATicker::ThreadBody( )
 {
+	if( std::chrono::high_resolution_clock::now( ) < m_oLastExecution + std::chrono::milliseconds( m_iGranularity ) )
+	{
+		YieldThread( );
+		return;
+	}
+
 	if( m_vpTriggers.empty( ) )
 		return;
 
@@ -47,8 +53,6 @@ void IHTA::Threading::CIHTATicker::ThreadBody( )
 			( *currentTrigger )->TriggerEvent( );
 		}
 	} // trigger vector unlocked
-
-	std::this_thread::sleep_for( m_iGranularity );
 }
 
 bool IHTA::Threading::CIHTATicker::RegisterTrigger( std::shared_ptr<IIHTAThreadEventTrigger> pTrigger )
