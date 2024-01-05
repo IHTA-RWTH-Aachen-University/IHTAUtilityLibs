@@ -62,6 +62,8 @@ namespace IHTA::Threading
 
 	private:
 		virtual void TriggerEvent( CIHTAThreadEvent::ENotificationBehavior eBehavior );
+
+		bool m_bActive { true };
 	};
 
 	///

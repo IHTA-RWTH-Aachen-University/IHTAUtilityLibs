@@ -31,7 +31,13 @@ void IHTA::Threading::IIHTAThreadEventTrigger::Reset( )
 
 void IHTA::Threading::CIHTAThreadEventTriggerSingleshot::TriggerEvent( CIHTAThreadEvent::ENotificationBehavior eBehavior )
 {
+	if( !m_bActive )
+	{
+		return;
+	}
+
 	m_pThreadEvent->SignalEvent( eBehavior );
+	m_bActive = false;
 }
 
 void IHTA::Threading::CIHTAThreadEventTriggerRepeated::TriggerEvent( CIHTAThreadEvent::ENotificationBehavior eBehavior )
