@@ -14,7 +14,7 @@ CPMAddPackage (
 
 ihta_add_library (
 	NAME ${PROJECT_NAME}
-	SOURCES include/IHTA/3DMath/3d_math.h include/IHTA/3DMath/vector.h src/IHTA/3DMath/vector.cpp
+	SOURCES include/IHTA/3DMath/3d_math.h include/IHTA/3DMath/vector.h include/IHTA/3DMath/quaternion.h src/IHTA/3DMath/vector.cpp
 	NAMESPACE IHTA
 	IDE_FOLDER IHTAUtilityLibs
 	OUT_LIB LIB_TARGET

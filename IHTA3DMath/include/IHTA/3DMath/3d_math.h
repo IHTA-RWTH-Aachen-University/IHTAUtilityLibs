@@ -23,6 +23,7 @@
 #define INCLUDE_WATCHER_IHTA_3D_MATH
 
 #include "vector.h"
+#include "quaternion.h"
 
 ///
 /// \brief Namespace containing all classes and methods belonging to the IHTA 3D math library.
