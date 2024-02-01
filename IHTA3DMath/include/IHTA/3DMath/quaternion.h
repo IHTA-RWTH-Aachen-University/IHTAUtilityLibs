@@ -41,7 +41,7 @@ namespace IHTA::N3DMath
 
 	///
 	/// \brief Euler angle representation of a Quaternion rotation.
-	/// 
+	///
 	/// Uses z-y-x intrinsic rotations.
 	///
 	struct EulerAngles
@@ -116,7 +116,7 @@ namespace IHTA::N3DMath
 	/// \param quat the rotation to apply.
 	/// \return the rotated Vector.
 	///
-	Vector rotate_vector(const Vector& vector, const Quaternion& quat);
+	Vector rotate_vector( const Vector& vector, const Quaternion& quat );
 } // namespace IHTA::N3DMath
 
 #endif
