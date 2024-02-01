@@ -24,10 +24,6 @@
 
 #include <IHTA_3d_math_export.h>
 
-///
-/// \brief Namespace containing all classes and methods belonging to the IHTA 3D math library.
-/// \note Namespaces cannot start with a number, thus prefixed with \p N for namespace.
-///
 namespace IHTA::N3DMath
 {
 	///
