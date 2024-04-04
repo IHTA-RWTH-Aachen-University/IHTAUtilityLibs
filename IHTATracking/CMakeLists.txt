@@ -31,7 +31,7 @@ endif ()
 add_custom_command (
 	TARGET ${LIB_TARGET}
 	POST_BUILD
-	COMMAND ${CMAKE_COMMAND} -E copy_if_different ${NatNetSDK_BINARIES} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+	COMMAND ${CMAKE_COMMAND} -E copy_if_different ${NatNetSDK_BINARIES} $<TARGET_FILE_DIR:${PROJECT_NAME}>
 )
 
 packageProject (
