@@ -39,164 +39,67 @@ namespace IHTA::N3DMath
 		: x( x ), y( y ), z( z ) { };
 
 	// Get components X, Y, Z of the vector
-	double getX( ) const
-	{
-		return x;
-	}
-	double getY() const
-	{ return y;
-	}
-	double getZ() const
-	{ return z;
-	}
+	double getX( ) const;
+	double getY() const;
+	double getZ() const;
 	// Get values
-	void getValues( float values[3] ) const
-	{
-		values[0] = x;
-		values[1] = y;
-		values[2] = z;
-	}
+	void getValues( float values[3] ) const;
 
 	// Set components X, Y, Z of the vector
-	void setX( double x ) 
-	{ 
-		this->x = x; 
-	}
-	void setY( double y )
-	{
-		this->y = y; 
-	}
-	void setZ( double z ) 
-	{ 
-		this->z = z; 
-	}
+	void setX( double x ) ;
+	void setY( double y );
+	void setZ( double z ) ;
 	// Set values
-	void setValues( const float values[3] )
-	{
-		x = values[0];
-		y = values[1];
-		z = values[2];
-	}
+	void setValues( const float values[3] );
 	
-	double& operator[]( const int i ) 
-	{
-		return vector[i];
-	}
-	const double& operator[]( const int i ) const
-	{
-		return vector[i];
-	}
+	double& operator[]( const int i ) ;
+	const double& operator[]( const int i ) const;
 
 
 
 	// Length of the vector
-	double length( ) const 
-	{ 
-		return std::sqrt( x * x + y * y + z * z ); 
-	}
+	double length( ) const ;
 
 	// Dot product of the vectors
-	double dot( const Vector& other ) const 
-	{ 
-		return x * other.x + y * other.y + z * other.z; 
-	}
+	double dot( const Vector& other ) const ;
 
 	// Cross product of the vectors
-	Vector cross( const Vector& other ) const 
-	{ 
-		return Vector( y * other.z - z * other.y, z * other.x - x * other.z, x * other.y - y * other.x ); 
-	}
+	Vector cross( const Vector& other ) const ;
 
 	// Normalize the vector
-	Vector normalize( ) const
-	{
-		double Length = length( );
-		return Vector( x / Length, y / Length, z / Length );
-	}
+	Vector normalize( ) const;
 
 	// Vector addition
-	Vector operator+( const Vector& other ) const 
-	{ 
-		return Vector( x + other.x, y + other.y, z + other.z ); 
-	}
+	Vector operator+( const Vector& other ) const ;
 	// Addition of two vectors
-	friend void operator+=( Vector& vector1, const Vector& vector2 )
-	{
-		vector1.x += vector2.x;
-		vector1.y += vector2.y;
-		vector1.z += vector2.z;
-	}
+	friend void operator+=( Vector& vector1, const Vector& vector2 );
 	
 	// Vector subtraction
-	Vector operator-( const Vector& other ) const 
-	{ 
-		return Vector( x - other.x, y - other.y, z - other.z ); 
-	}
+	Vector operator-( const Vector& other ) const ;
 	// Subtraction of two vectors
-	friend void operator-=( Vector& vector1, const Vector& vector2 )
-	{
-		vector1.x -= vector2.x;
-		vector1.y -= vector2.y;
-		vector1.z -= vector2.z;
-	}
+	friend void operator-=( Vector& vector1, const Vector& vector2 );
 
 	// Vector multiplication by scalar
-	Vector operator*( double scalar ) const 
-	{ 
-		return Vector( x * scalar, y * scalar, z * scalar ); 
-	}
+	Vector operator*( double scalar ) const ;
 	// Vector multiplication by another vector
-	Vector operator*( const Vector& other ) const 
-	{ 
-		return Vector( x * other.x, y * other.y, z * other.z ); 
-	}
+	Vector operator*( const Vector& other ) const ;
 	// Multiplication of two vectors
-	friend void operator*=( Vector& vector1, const Vector& vector2 )
-	{
-		vector1.x *= vector2.x;
-		vector1.y *= vector2.y;
-		vector1.z *= vector2.z;
-	}
+	friend void operator*=( Vector& vector1, const Vector& vector2 );
 
 	// Vector division by scalar
-	Vector operator/( double scalar ) const
-	{
-		if( scalar != 0.0 )
-			return Vector( x / scalar, y / scalar, z / scalar );
-		else
-			throw std::invalid_argument( "Division by zero." );
-	}
+	Vector operator/( double scalar ) const;
 	// Vector division by another vector
-	Vector operator/( const Vector& other ) const
-	{
-		if( other.x != 0.0 && other.y != 0.0 && other.z != 0.0 )
-			return Vector( x / other.x, y / other.y, z / other.z );
-		else
-			throw std::invalid_argument( "Division by zero." );
-	}
+	Vector operator/( const Vector& other ) const;
 	// Devision of two vectors
-	friend void operator/=( Vector& vector1, const Vector& vector2 )
-	{
-		if( vector2.x != 0.0 && vector2.y != 0.0 && vector2.z != 0.0 )
-		{
-			vector1.x /= vector2.x;
-			vector1.y /= vector2.y;
-			vector1.z /= vector2.z;
-		}
-		else 
-			throw std::invalid_argument( "Division by zero." );
-	}
+	friend void operator/=( Vector& vector1, const Vector& vector2 );
 
 	// Check if two vectors are equal
-	bool operator==( const Vector& other ) const 
-	{ 
-		return x == other.x && y == other.y && z == other.z; 
-	}
+	bool operator==( const Vector& other ) const ;
 	// Check if two vectors are not equal
-	bool operator!=( const Vector& other ) const 
-	{ 
-		return !( *this == other ); 
-	}
+	bool operator!=( const Vector& other ) const ;
+
+	// swap with another vector
+	void swap( Vector& other );
 
 	private:
 	   double vector[3],x,y,z;
