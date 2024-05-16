@@ -42,17 +42,18 @@ namespace IHTA::N3DMath
 	double getX( ) const;
 	double getY() const;
 	double getZ() const;
-	// Get values
-	void getValues( float values[3] ) const;
 
 	// Set components X, Y, Z of the vector
 	void setX( double x ) ;
 	void setY( double y );
 	void setZ( double z ) ;
-	// Set values
-	void setValues( const float values[3] );
-	
+
+	// brief Access a component of the vector.
+    // param component the component to access.
+    // return the a reference to the component value.
 	double& operator[]( const int i ) ;
+	// copydoc operator[](Component)
+	// p const overload.
 	const double& operator[]( const int i ) const;
 
 
@@ -66,8 +67,24 @@ namespace IHTA::N3DMath
 	// Cross product of the vectors
 	Vector cross( const Vector& other ) const ;
 
+	// Componentwise product of two vectors
+    Vector ComponentWiseProduct( const Vector& other ) const;
+
+   // Clamp a vector to a minimum and maximum
+   // clamp each of the coordinates individually first; 
+    void clamp( const Vector& vector, const Vector& v3Min, const Vector& v3Max );
+    double ComponentWiseClamp( double value, double min, double max ) const;
+ 
+
 	// Normalize the vector
 	Vector normalize( ) const;
+
+	// Homogenise the vector
+    Vector homogenise( ) const;
+
+    // Compute absolute value of a vector
+    Vector getAbsolute( ) const;
+
 
 	// Vector addition
 	Vector operator+( const Vector& other ) const ;
@@ -98,8 +115,28 @@ namespace IHTA::N3DMath
 	// Check if two vectors are not equal
 	bool operator!=( const Vector& other ) const ;
 
+
 	// swap with another vector
 	void swap( Vector& other );
+
+	//degree to rad
+    float DegToRad( const float fDegrees );
+
+    //rad to degree
+    float RadToDeg( const float fRadians );
+
+    //get center of the sphere
+    double getCenter( Vector );
+
+    // Get the radius of the sphere.
+    float GetRadius( ) const;
+	
+    // Get the volume of the bounding sphere.
+    float GetVolume( ) const;
+
+	//Checks whether the Vector is valid, i.e. whether or not it contains NaNs or INFs
+    bool CheckForValidity( ) const;
+
 
 	private:
 	   double vector[3],x,y,z;
