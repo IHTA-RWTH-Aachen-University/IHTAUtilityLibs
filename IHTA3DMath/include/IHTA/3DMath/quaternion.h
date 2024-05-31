@@ -117,6 +117,37 @@ namespace IHTA::N3DMath
 	/// \return the rotated Vector.
 	///
 	Vector rotate_vector( const Vector& vector, const Quaternion& quat );
+
+
+
+
+    Quaternion operator+( const Quaternion& q ) const;
+    void operator+=( const Quaternion& q );
+    Quaternion operator-( const Quaternion& q ) const;
+    void operator-=( const Quaternion& q );
+    Quaternion operator*( const Quaternion& q ) const;
+    void operator*=( const Quaternion& q );
+    Quaternion operator/( const Quaternion& q ) const;
+    void operator/=( const Quaternion& q );
+	inline bool operator==( const Quaternion& other ) const;
+    inline bool operator!=( const Quaternion& other ) const;
+	
+    // Return a quaternion representing an identity rotation
+    Quaternion Identity( );
+
+    // Normalize the quaternion 
+    Quaternion normalized( ) const;
+
+    // Return the quaternion describing the inverse rotation 
+    Quaternion inverse( ) const;
+
+    // Return the conjugated quaternion
+    Quaternion conjugate( ) const;
+
+    // Return true if this is approximately equal to other, within the precision
+    bool isApprox( const Quaternion& other, const prec) const;
+
+
 } // namespace IHTA::N3DMath
 
 #endif
