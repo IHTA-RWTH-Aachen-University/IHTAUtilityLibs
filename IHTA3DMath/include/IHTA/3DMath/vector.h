@@ -42,11 +42,15 @@ namespace IHTA::N3DMath
 	double getX( ) const;
 	double getY() const;
 	double getZ() const;
+	// Get values
+    void getValues( float values[3] ) const;
 
 	// Set components X, Y, Z of the vector
 	void setX( double x ) ;
 	void setY( double y );
 	void setZ( double z ) ;
+	// Set values
+    void setValues( double x, double y, double z );
 
 	// brief Access a component of the vector.
     // param component the component to access.
@@ -66,9 +70,6 @@ namespace IHTA::N3DMath
 
 	// Cross product of the vectors
 	Vector cross( const Vector& other ) const ;
-
-	// Componentwise product of two vectors
-    Vector ComponentWiseProduct( const Vector& other ) const;
 
    // Clamp a vector to a minimum and maximum
    // clamp each of the coordinates individually first; 
@@ -136,6 +137,41 @@ namespace IHTA::N3DMath
 
 	//Checks whether the Vector is valid, i.e. whether or not it contains NaNs or INFs
     bool CheckForValidity( ) const;
+
+
+
+	// Rotate the current vector around the given axis by the given angle
+    // param axis vector taken as fixed axes
+    // param angle angle to rotate
+    // Return the rotated vector
+    Vector rotate( const Vector& axis, double angle ) const;
+
+
+    // Calculate the distance between the current vector and another vector
+    double distanceTo( const Vector& other ) const;
+
+    // Return string representation of the current vector for debugging and output.
+    std::string toString( ) const;
+/* {
+	std::ostringstream oss;
+	oss << "Vector(" << x << ", " << y << ", " << z << ")";
+	return oss.str( );
+}*/
+
+
+    // Check if the current vector is perpendicular to another vector
+    bool isOrthogonal( const Vector& other ) const;
+
+
+    // Initialise a vector from an array
+    static Vector fromArray( const double arr[3] );
+
+
+    // Project the current vector onto another vector
+    Vector projectOnto( const Vector& other ) const;
+
+    // Translates the current vector by the specified offset
+    Vector translate( const Vector& offset ) const;
 
 
 	private:
