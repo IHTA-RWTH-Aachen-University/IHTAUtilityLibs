@@ -58,7 +58,8 @@ if (WIN32)
 		URL https://s3.amazonaws.com/naturalpoint/software/NatNetSDK/NatNet_SDK_2.10.zip
 		# Link to v2.10 https://s3.amazonaws.com/naturalpoint/software/NatNetSDK/NatNet_SDK_2.10.zip Link to v4.0
 		# https://s3.amazonaws.com/naturalpoint/software/NatNetSDK/NatNet_SDK_4.0.zip
-		DOWNLOAD_ONLY ON DOWNLOAD_EXTRACT_TIMESTAMP
+		DOWNLOAD_ONLY ON
+		DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 	)
 	set (NatNetSDK_VERSION 2.10) # TODO: Read version from downloaded files in FindNatNetSDK.cmake file
 	set (
