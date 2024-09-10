@@ -29,12 +29,10 @@ IHTA::Instrumentation::LoggerRegistry::SinkContainer IHTA::Instrumentation::Logg
 {
 	SinkContainer return_container;
 
-	bool console_sink_exists =
-	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
-	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); } );
-	bool file_sink_exists =
-	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
-	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); } );
+	bool console_sink_exists = std::any_of( std::begin( sink_registry ), std::end( sink_registry ), []( spdlog::sink_ptr ptr )
+	                                        { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); } );
+	bool file_sink_exists    = std::any_of( std::begin( sink_registry ), std::end( sink_registry ), []( spdlog::sink_ptr ptr )
+	                                        { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); } );
 
 	if( !t_config.log_file_name.empty( ) && !file_sink_exists )
 	{

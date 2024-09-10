@@ -10,7 +10,7 @@ CPMAddPackage (
 	NAME oscpkt
 	URL http://gruntthepeon.free.fr/oscpkt/oscpkt-1.2.tar.gz
 	DOWNLOAD_ONLY TRUE
-	DOWNLOAD_EXTRACT_TIMESTAMP
+	DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 
 if (oscpkt_ADDED)
