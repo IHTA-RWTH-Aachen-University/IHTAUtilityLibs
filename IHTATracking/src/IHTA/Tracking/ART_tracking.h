@@ -4,7 +4,7 @@
  * \brief Header for ART backend.
  * \author Pascal Palenda ppa@akustik.rwth-aachen.de
  * \copyright
- * Copyright 2021-2023 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
+ * Copyright 2021-2024 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
