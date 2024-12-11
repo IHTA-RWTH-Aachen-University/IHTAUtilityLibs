@@ -21,29 +21,29 @@ TEST_CASE( "IHTA::FFT/fft", "[IHTAFFT][fft][PrioHigh]" )
 
 	auto fft_result                         = IHTA::FFT::fft( input_data );
 	auto [fft_result_real, fft_result_imag] = split_complex_vector( fft_result );
-	REQUIRE_THAT( fft_result_real, Catch::Matchers::Approx( fft_result_real ) );
-	REQUIRE_THAT( fft_result_imag, Catch::Matchers::Approx( fft_result_imag ) );
+	compare_vectors( expected_fft_result_real, fft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+	compare_vectors( expected_fft_result_imag, fft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
 
 	auto complex_fft_result                                 = IHTA::FFT::fft( complex_input_data );
 	auto [complex_fft_result_real, complex_fft_result_imag] = split_complex_vector( complex_fft_result );
-	REQUIRE_THAT( complex_fft_result_real, Catch::Matchers::Approx( complex_fft_result_real ) );
-	REQUIRE_THAT( complex_fft_result_imag, Catch::Matchers::Approx( complex_fft_result_imag ) );
+	compare_vectors( expected_complex_fft_result_real, complex_fft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+	compare_vectors( expected_complex_fft_result_imag, complex_fft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
 
 	auto ifft_result                          = IHTA::FFT::ifft( input_data );
 	auto [ifft_result_real, ifft_result_imag] = split_complex_vector( ifft_result );
-	REQUIRE_THAT( ifft_result_real, Catch::Matchers::Approx( ifft_result_real ) );
-	REQUIRE_THAT( ifft_result_imag, Catch::Matchers::Approx( ifft_result_imag ) );
+	compare_vectors( expected_ifft_result_real, ifft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+	compare_vectors( expected_ifft_result_imag, ifft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
 
 	auto complex_ifft_result                                  = IHTA::FFT::ifft( complex_input_data );
 	auto [complex_ifft_result_real, complex_ifft_result_imag] = split_complex_vector( complex_ifft_result );
-	REQUIRE_THAT( complex_ifft_result_real, Catch::Matchers::Approx( complex_ifft_result_real ) );
-	REQUIRE_THAT( complex_ifft_result_imag, Catch::Matchers::Approx( complex_ifft_result_imag ) );
+	compare_vectors( expected_complex_fft_result_real, complex_fft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+	compare_vectors( expected_complex_fft_result_imag, complex_fft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
 
 	auto rfft_result                          = IHTA::FFT::rfft( input_data );
 	auto [rfft_result_real, rfft_result_imag] = split_complex_vector( rfft_result );
-	REQUIRE_THAT( rfft_result_real, Catch::Matchers::Approx( expected_rfft_result_real ) );
-	REQUIRE_THAT( rfft_result_imag, Catch::Matchers::Approx( expected_rfft_result_imag ) );
+	compare_vectors( expected_rfft_result_real, rfft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+	compare_vectors( expected_rfft_result_imag, rfft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
 
 	auto irfft_result = IHTA::FFT::irfft( complex_input_data );
-	REQUIRE_THAT( irfft_result, Catch::Matchers::Approx( expected_irfft_result ) );
+	compare_vectors( expected_irfft_result, irfft_result, 200 * std::numeric_limits<float>::epsilon( ) );
 }
