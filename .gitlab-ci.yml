@@ -94,3 +94,8 @@ IHTA-instrumentation-unit-test:
     TARGET: IHTAInstrumentation
   extends: [.test-base]
 
+IHTA-fft-unit-test:
+  variables:
+    TARGET: IHTAFFT
+  extends: [.test-base]
+

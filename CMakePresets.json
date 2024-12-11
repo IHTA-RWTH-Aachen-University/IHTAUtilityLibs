@@ -64,7 +64,8 @@
             "cacheVariables": {
                 "DEVELOPER_MODE": "TRUE",
                 "DOXYGEN_ADD_DEV_DOC": "TRUE",
-                "IHTAINSTRUMENTATION_TESTS": "TRUE"
+                "IHTAINSTRUMENTATION_TESTS": "TRUE",
+                "IHTA_FFT_TESTS": "TRUE"
             }
         },
         {
