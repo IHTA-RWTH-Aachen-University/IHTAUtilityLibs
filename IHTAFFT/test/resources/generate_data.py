@@ -34,7 +34,7 @@ def generate_data():
     rfft_result = np.fft.rfft(input_data)
     np.savetxt(script_dir / "rfft_result.txt", rfft_result)
 
-    irfft_result = np.fft.irfft(complex_fft_result)
+    irfft_result = np.fft.irfft(complex_input_data)
     np.savetxt(script_dir / "irfft_result.txt", irfft_result)
 
 
