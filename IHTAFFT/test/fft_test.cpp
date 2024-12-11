@@ -19,31 +19,49 @@ TEST_CASE( "IHTA::FFT/fft", "[IHTAFFT][fft][PrioHigh]" )
 	auto [expected_rfft_result_real, expected_rfft_result_imag] = split_complex_vector( read_complex_data_file<float>( "rfft_result.txt" ) );
 	auto expected_irfft_result                                  = read_data_file<float>( "irfft_result.txt" );
 
-	auto fft_result                         = IHTA::FFT::fft( input_data );
-	auto [fft_result_real, fft_result_imag] = split_complex_vector( fft_result );
-	compare_vectors( expected_fft_result_real, fft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
-	compare_vectors( expected_fft_result_imag, fft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	SECTION( "fft real input" )
+	{
+		auto fft_result                         = IHTA::FFT::fft( input_data );
+		auto [fft_result_real, fft_result_imag] = split_complex_vector( fft_result );
+		compare_vectors( expected_fft_result_real, fft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+		compare_vectors( expected_fft_result_imag, fft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	}
 
-	auto complex_fft_result                                 = IHTA::FFT::fft( complex_input_data );
-	auto [complex_fft_result_real, complex_fft_result_imag] = split_complex_vector( complex_fft_result );
-	compare_vectors( expected_complex_fft_result_real, complex_fft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
-	compare_vectors( expected_complex_fft_result_imag, complex_fft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	SECTION( "fft complex input" )
+	{
+		auto complex_fft_result                                 = IHTA::FFT::fft( complex_input_data );
+		auto [complex_fft_result_real, complex_fft_result_imag] = split_complex_vector( complex_fft_result );
+		compare_vectors( expected_complex_fft_result_real, complex_fft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+		compare_vectors( expected_complex_fft_result_imag, complex_fft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	}
 
-	auto ifft_result                          = IHTA::FFT::ifft( input_data );
-	auto [ifft_result_real, ifft_result_imag] = split_complex_vector( ifft_result );
-	compare_vectors( expected_ifft_result_real, ifft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
-	compare_vectors( expected_ifft_result_imag, ifft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	SECTION( "ifft real input" )
+	{
+		auto ifft_result                          = IHTA::FFT::ifft( input_data );
+		auto [ifft_result_real, ifft_result_imag] = split_complex_vector( ifft_result );
+		compare_vectors( expected_ifft_result_real, ifft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+		compare_vectors( expected_ifft_result_imag, ifft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	}
 
-	auto complex_ifft_result                                  = IHTA::FFT::ifft( complex_input_data );
-	auto [complex_ifft_result_real, complex_ifft_result_imag] = split_complex_vector( complex_ifft_result );
-	compare_vectors( expected_complex_fft_result_real, complex_fft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
-	compare_vectors( expected_complex_fft_result_imag, complex_fft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	SECTION( "ifft complex input" )
+	{
+		auto complex_ifft_result                                  = IHTA::FFT::ifft( complex_input_data );
+		auto [complex_ifft_result_real, complex_ifft_result_imag] = split_complex_vector( complex_ifft_result );
+		compare_vectors( expected_complex_ifft_result_real, complex_ifft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+		compare_vectors( expected_complex_ifft_result_imag, complex_ifft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	}
 
-	auto rfft_result                          = IHTA::FFT::rfft( input_data );
-	auto [rfft_result_real, rfft_result_imag] = split_complex_vector( rfft_result );
-	compare_vectors( expected_rfft_result_real, rfft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
-	compare_vectors( expected_rfft_result_imag, rfft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	SECTION( "rfft" )
+	{
+		auto rfft_result                          = IHTA::FFT::rfft( input_data );
+		auto [rfft_result_real, rfft_result_imag] = split_complex_vector( rfft_result );
+		compare_vectors( expected_rfft_result_real, rfft_result_real, 200 * std::numeric_limits<float>::epsilon( ) );
+		compare_vectors( expected_rfft_result_imag, rfft_result_imag, 200 * std::numeric_limits<float>::epsilon( ) );
+	}
 
-	auto irfft_result = IHTA::FFT::irfft( complex_input_data );
-	compare_vectors( expected_irfft_result, irfft_result, 200 * std::numeric_limits<float>::epsilon( ) );
+	SECTION( "irfft" )
+	{
+		auto irfft_result = IHTA::FFT::irfft( complex_input_data );
+		compare_vectors( expected_irfft_result, irfft_result, 200 * std::numeric_limits<float>::epsilon( ) );
+	}
 }
