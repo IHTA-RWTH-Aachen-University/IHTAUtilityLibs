@@ -111,10 +111,6 @@ template<typename T>
 void compare_vectors( const std::vector<T> &expected, const std::vector<T> &actual, T epsilon = 10 * std::numeric_limits<T>::epsilon( ) )
 {
 	CHECK( expected.size( ) == actual.size( ) );
-	if( expected.size( ) == actual.size( ) )
-	{
-		INFO( "Expected size: " << expected.size( ) << " Actual size: " << actual.size( ) );
-	}
 
 	size_t num_equal_elements = 0;
 	std::stringstream error_stream;
