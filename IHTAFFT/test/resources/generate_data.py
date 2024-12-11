@@ -7,7 +7,7 @@ script_dir = Path(__file__).parent
 
 
 def generate_data():
-    num_samples = 512
+    num_samples = 64
 
     input_data = np.sin(np.linspace(0, 6 * np.pi, num_samples))
     input_data += np.sin(np.linspace(0, 6 * np.pi, num_samples) * 3) * 0.5
