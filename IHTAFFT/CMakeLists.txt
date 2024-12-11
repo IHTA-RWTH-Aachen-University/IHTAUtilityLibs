@@ -40,4 +40,9 @@ if (IHTA_FFT_TESTS)
 		COV_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/include
 	)
 	target_link_libraries(${PROJECT_NAME}_test PRIVATE IHTA::${PROJECT_NAME})
+
+	target_compile_definitions (
+		${PROJECT_NAME}_test PRIVATE IHTA_TEST_RESOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/test/resources"
+	)
+
 endif ()
