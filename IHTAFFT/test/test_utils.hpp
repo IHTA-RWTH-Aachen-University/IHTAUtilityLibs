@@ -22,8 +22,10 @@
 #ifndef INCLUDE_WATCHER_IHTA_FFT_TEST_UTILS
 #define INCLUDE_WATCHER_IHTA_FFT_TEST_UTILS
 
+#include <catch2/catch_all.hpp>
 #include <complex>
 #include <fstream>
+#include <iomanip>
 #include <string>
 #include <vector>
 
@@ -103,6 +105,45 @@ auto split_complex_vector( const std::vector<std::complex<T>> &input )
 		imag.push_back( c.imag( ) );
 	}
 	return std::make_pair( real, imag );
+}
+
+template<typename T>
+void compare_vectors( const std::vector<T> &expected, const std::vector<T> &actual, T epsilon = 10 * std::numeric_limits<T>::epsilon( ) )
+{
+	CHECK( expected.size( ) == actual.size( ) );
+	if( expected.size( ) == actual.size( ) )
+	{
+		INFO( "Expected size: " << expected.size( ) << " Actual size: " << actual.size( ) );
+	}
+
+	size_t num_equal_elements = 0;
+	std::stringstream error_stream;
+	error_stream << std::scientific << std::setprecision( 6 ) << "Epsilon: " << epsilon << '\n';
+
+	for( std::size_t i = 0; i < std::min( expected.size( ), actual.size( ) ); ++i )
+	{
+		auto delta = std::abs( expected[i] - actual[i] );
+		if( delta < epsilon )
+		{
+			num_equal_elements++;
+		}
+		else
+		{
+			error_stream << "Index: " << i << " Expected: " << expected[i] << " Actual: " << actual[i] << " Delta: " << delta << '\n';
+		}
+	}
+
+	auto percentage = ( num_equal_elements / static_cast<double>( expected.size( ) ) ) * 100.0;
+	if( percentage > 80.0 )
+	{
+		INFO( error_stream.str( ) << "Percentage of equal elements: " << percentage << "%" );
+		CHECK( num_equal_elements == expected.size( ) );
+	}
+	else
+	{
+		INFO( "Percentage of equal elements: " << percentage << "%" );
+		CHECK( num_equal_elements == expected.size( ) );
+	}
 }
 
 #endif // INCLUDE_WATCHER_IHTA_FFT_TEST_UTILS
