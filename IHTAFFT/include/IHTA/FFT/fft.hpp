@@ -34,163 +34,172 @@ namespace IHTA
 	struct FFT
 	{
 	public:
-		template<typename Container>
-		struct has_data_method
+		template<typename T>
+		static void fft( const std::vector<std::complex<T>>& input, std::vector<std::complex<T>>& output )
 		{
-			template<typename T>
-			static constexpr auto check( T* ) -> decltype( std::declval<const T>( ).data( ), std::true_type( ) );
-			template<typename>
-			static constexpr std::false_type check( ... );
-			static constexpr bool value = decltype( check<Container>( nullptr ) )::value;
-		};
-
-		template<typename Container>
-		static void fft( const Container& input, Container& output )
-		{
-			static_assert( has_data_method<Container>::value, "Container type must have a data() method." );
-
 			if( input.size( ) != output.size( ) )
 			{
 				throw std::invalid_argument( "Input and output containers must have the same size." );
 			}
 
-			std::size_t size                  = input.size( );
-			std::size_t axes                  = 0;
-			pocketfft::shape_t shape          = { size };
-			pocketfft::stride_t stride_input  = { sizeof( typename Container::value_type ) };
-			pocketfft::stride_t stride_output = { sizeof( typename Container::value_type ) };
+			std::size_t size           = input.size( );
+			pocketfft::shape_t axes    = { 0 };
+			pocketfft::shape_t shape   = { size };
+			pocketfft::stride_t stride = { sizeof( std::complex<T> ) };
 
-			pocketfft::c2c( shape, stride_input, stride_output, axes, false, input.data( ), output.data( ), 1.0 );
+			pocketfft::c2c( shape, stride, stride, axes, pocketfft::BACKWARD, input.data( ), output.data( ), static_cast<T>( 1.0 ) );
 		}
 
-		template<typename Container>
-		static Container fft( const Container& input )
+		template<typename T>
+		static std::vector<std::complex<T>> fft( const std::vector<std::complex<T>>& input )
 		{
-			Container output( input.size( ) );
+			std::vector<std::complex<T>> output( input.size( ) );
 			fft( input, output );
 			return output;
 		}
 
-		template<typename Container>
-		static void ifft( const Container& input, Container& output )
+		template<typename T>
+		static void fft( const std::vector<T>& input, std::vector<std::complex<T>>& output )
 		{
-			static_assert( has_data_method<Container>::value, "Container type must have a data() method." );
+			std::vector<std::complex<T>> complex_input( input.size( ) );
+			std::transform( input.begin( ), input.end( ), complex_input.begin( ), []( T value ) { return std::complex<T>( value, 0 ); } );
+			fft( complex_input, output );
+		}
 
+		template<typename T>
+		static std::vector<std::complex<T>> fft( const std::vector<T>& input )
+		{
+			std::vector<std::complex<T>> output( input.size( ) );
+			fft( input, output );
+			return output;
+		}
+
+		template<typename T>
+		static void ifft( const std::vector<std::complex<T>>& input, std::vector<std::complex<T>>& output )
+		{
 			if( input.size( ) != output.size( ) )
 			{
 				throw std::invalid_argument( "Input and output containers must have the same size." );
 			}
 
-			std::size_t size                  = input.size( );
-			std::size_t axes                  = 0;
-			pocketfft::shape_t shape          = { size };
-			pocketfft::stride_t stride_input  = { sizeof( typename Container::value_type ) };
-			pocketfft::stride_t stride_output = { sizeof( typename Container::value_type ) };
+			std::size_t size           = input.size( );
+			pocketfft::shape_t axes    = { 0 };
+			pocketfft::shape_t shape   = { size };
+			pocketfft::stride_t stride = { sizeof( std::complex<T> ) };
 
-			pocketfft::c2c( shape, stride_input, stride_output, axes, true, input.data( ), output.data( ), 1.0 );
+			pocketfft::c2c( shape, stride, stride, axes, pocketfft::FORWARD, input.data( ), output.data( ), static_cast<T>( 1.0 ) );
 		}
 
-		template<typename Container>
-		static Container ifft( const Container& input )
+		template<typename T>
+		static std::vector<std::complex<T>> ifft( const std::vector<std::complex<T>>& input )
 		{
-			Container output( input.size( ) );
+			std::vector<std::complex<T>> output( input.size( ) );
 			ifft( input, output );
 			return output;
 		}
 
-		template<typename RealContainer, typename ComplexContainer>
-		static void rfft( const RealContainer& input, ComplexContainer& output )
+		template<typename T>
+		static void ifft( const std::vector<T>& input, std::vector<std::complex<T>>& output )
 		{
-			static_assert( has_data_method<RealContainer>::value, "RealContainer type must have a data() method." );
-			static_assert( has_data_method<ComplexContainer>::value, "ComplexContainer type must have a data() method." );
-			static_assert( std::is_same<typename ComplexContainer::value_type, std::complex<typename RealContainer::value_type>>::value,
-			               "ComplexContainer value type must be std::complex<RealContainer::value_type>." );
-
-			std::size_t size                  = input.size( );
-			pocketfft::shape_t shape          = { size };
-			pocketfft::stride_t stride_input  = { sizeof( typename RealContainer::value_type ) };
-			pocketfft::stride_t stride_output = { sizeof( typename ComplexContainer::value_type ) };
-
-			pocketfft::r2c( shape, stride_input, stride_output, 0, false, input.data( ), output.data( ), 1.0 );
+			// convert input to complex
+			std::vector<std::complex<T>> complex_input( input.size( ) );
+			std::transform( input.begin( ), input.end( ), complex_input.begin( ), []( T value ) { return std::complex<T>( value, 0 ); } );
+			ifft( complex_input, output );
 		}
 
-		template<typename RealContainer, typename ComplexContainer>
-		static ComplexContainer rfft( const RealContainer& input )
+		template<typename T>
+		static std::vector<std::complex<T>> ifft( const std::vector<T>& input )
 		{
-			ComplexContainer output( ( input.size( ) / 2 ) + 1 );
+			std::vector<std::complex<T>> output( input.size( ) );
+			ifft( input, output );
+			return output;
+		}
+
+		template<typename T>
+		static void rfft( const std::vector<T>& input, std::vector<std::complex<T>>& output )
+		{
+			std::size_t size                  = input.size( );
+			pocketfft::shape_t axes           = { 0 };
+			pocketfft::shape_t shape          = { size };
+			pocketfft::stride_t stride_input  = { sizeof( T ) };
+			pocketfft::stride_t stride_output = { sizeof( std::complex<T> ) };
+
+			pocketfft::r2c( shape, stride_input, stride_output, axes, pocketfft::FORWARD, input.data( ), output.data( ), static_cast<T>( 1.0 ) );
+		}
+
+		template<typename T>
+		static std::vector<std::complex<T>> rfft( const std::vector<T>& input )
+		{
+			std::vector<std::complex<T>> output( ( input.size( ) / 2 ) + 1 );
 			rfft( input, output );
 			return output;
 		}
 
-		template<typename ComplexContainer, typename RealContainer>
-		static void irfft( const ComplexContainer& input, RealContainer& output )
+		template<typename T>
+		static void irfft( const std::vector<std::complex<T>>& input, std::vector<T>& output )
 		{
-			static_assert( has_data_method<ComplexContainer>::value, "ComplexContainer type must have a data() method." );
-			static_assert( has_data_method<RealContainer>::value, "RealContainer type must have a data() method." );
-			static_assert( std::is_same<typename ComplexContainer::value_type, std::complex<typename RealContainer::value_type>>::value,
-			               "ComplexContainer value type must be std::complex<RealContainer::value_type>." );
-
 			std::size_t size                  = output.size( );
+			pocketfft::shape_t axes           = { 0 };
 			pocketfft::shape_t shape          = { size };
-			pocketfft::stride_t stride_input  = { sizeof( typename ComplexContainer::value_type ) };
-			pocketfft::stride_t stride_output = { sizeof( typename RealContainer::value_type ) };
+			pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
+			pocketfft::stride_t stride_output = { sizeof( T ) };
 
-			pocketfft::c2r( shape, stride_input, stride_output, 0, false, input.data( ), output.data( ), 1.0 );
+			pocketfft::c2r( shape, stride_input, stride_output, axes, false, input.data( ), output.data( ), static_cast<T>( 1.0 ) );
 		}
 
-		template<typename ComplexContainer, typename RealContainer>
-		static RealContainer irfft( const ComplexContainer& input, std::size_t output_size )
+		template<typename T>
+		static std::vector<T> irfft( const std::vector<std::complex<T>>& input )
 		{
-			RealContainer output( output_size );
+			std::vector<T> output( ( input.size( ) - 1 ) * 2 );
 			irfft( input, output );
 			return output;
 		}
 
-		template<typename T>
-		static void fft( const std::valarray<std::complex<T>>& input, std::valarray<std::complex<T>>& output )
-		{
-			if( input.size( ) != output.size( ) )
-			{
-				throw std::invalid_argument( "Input and output valarrays must have the same size." );
-			}
+		// template<typename T>
+		// static void fft( const std::valarray<std::complex<T>>& input, std::valarray<std::complex<T>>& output )
+		// {
+		// 	if( input.size( ) != output.size( ) )
+		// 	{
+		// 		throw std::invalid_argument( "Input and output valarrays must have the same size." );
+		// 	}
 
-			pocketfft::shape_t shape          = { input.size( ) };
-			pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
-			pocketfft::stride_t stride_output = { sizeof( std::complex<T> ) };
+		// 	pocketfft::shape_t shape          = { input.size( ) };
+		// 	pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
+		// 	pocketfft::stride_t stride_output = { sizeof( std::complex<T> ) };
 
-			pocketfft::c2c( shape, stride_input, stride_output, 0, false, &input[0], &output[0], 1.0 );
-		}
+		// 	pocketfft::c2c( shape, stride_input, stride_output, 0, false, &input[0], &output[0], 1.0 );
+		// }
 
-		template<typename T>
-		static std::valarray<std::complex<T>> fft( const std::valarray<std::complex<T>>& input )
-		{
-			std::valarray<std::complex<T>> output( input.size( ) );
-			fft( input, output );
-			return output;
-		}
+		// template<typename T>
+		// static std::valarray<std::complex<T>> fft( const std::valarray<std::complex<T>>& input )
+		// {
+		// 	std::valarray<std::complex<T>> output( input.size( ) );
+		// 	fft( input, output );
+		// 	return output;
+		// }
 
-		template<typename T>
-		static void ifft( const std::valarray<std::complex<T>>& input, std::valarray<std::complex<T>>& output )
-		{
-			if( input.size( ) != output.size( ) )
-			{
-				throw std::invalid_argument( "Input and output valarrays must have the same size." );
-			}
+		// template<typename T>
+		// static void ifft( const std::valarray<std::complex<T>>& input, std::valarray<std::complex<T>>& output )
+		// {
+		// 	if( input.size( ) != output.size( ) )
+		// 	{
+		// 		throw std::invalid_argument( "Input and output valarrays must have the same size." );
+		// 	}
 
-			pocketfft::shape_t shape          = { input.size( ) };
-			pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
-			pocketfft::stride_t stride_output = { sizeof( std::complex<T> ) };
+		// 	pocketfft::shape_t shape          = { input.size( ) };
+		// 	pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
+		// 	pocketfft::stride_t stride_output = { sizeof( std::complex<T> ) };
 
-			pocketfft::c2c( shape, stride_input, stride_output, 0, true, &input[0], &output[0], 1.0 );
-		}
+		// 	pocketfft::c2c( shape, stride_input, stride_output, 0, true, &input[0], &output[0], 1.0 );
+		// }
 
-		template<typename T>
-		static std::valarray<std::complex<T>> ifft( const std::valarray<std::complex<T>>& input )
-		{
-			std::valarray<std::complex<T>> output( input.size( ) );
-			ifft( input, output );
-			return output;
-		}
+		// template<typename T>
+		// static std::valarray<std::complex<T>> ifft( const std::valarray<std::complex<T>>& input )
+		// {
+		// 	std::valarray<std::complex<T>> output( input.size( ) );
+		// 	ifft( input, output );
+		// 	return output;
+		// }
 	};
 } // namespace IHTA
 
