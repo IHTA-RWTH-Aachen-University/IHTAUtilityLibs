@@ -155,51 +155,53 @@ namespace IHTA
 			return output;
 		}
 
-		// template<typename T>
-		// static void fft( const std::valarray<std::complex<T>>& input, std::valarray<std::complex<T>>& output )
-		// {
-		// 	if( input.size( ) != output.size( ) )
-		// 	{
-		// 		throw std::invalid_argument( "Input and output valarrays must have the same size." );
-		// 	}
+		template<typename T>
+		static std::valarray<std::complex<T>> fft( const std::valarray<std::complex<T>>& input )
+		{
+			std::vector<std::complex<T>> input_vector( std::begin( input ), std::end( input ) );
+			auto output_vector = fft( input_vector );
+			return std::valarray<std::complex<T>>( output_vector.data( ), output_vector.size( ) );
+		}
 
-		// 	pocketfft::shape_t shape          = { input.size( ) };
-		// 	pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
-		// 	pocketfft::stride_t stride_output = { sizeof( std::complex<T> ) };
+		template<typename T>
+		static std::valarray<std::complex<T>> fft( const std::valarray<T>& input )
+		{
+			std::vector<T> input_vector( std::begin( input ), std::end( input ) );
+			auto output_vector = fft( input_vector );
+			return std::valarray<std::complex<T>>( output_vector.data( ), output_vector.size( ) );
+		}
 
-		// 	pocketfft::c2c( shape, stride_input, stride_output, 0, false, &input[0], &output[0], 1.0 );
-		// }
+		template<typename T>
+		static std::valarray<std::complex<T>> ifft( const std::valarray<std::complex<T>>& input )
+		{
+			std::vector<std::complex<T>> input_vector( std::begin( input ), std::end( input ) );
+			auto output_vector = ifft( input_vector );
+			return std::valarray<std::complex<T>>( output_vector.data( ), output_vector.size( ) );
+		}
 
-		// template<typename T>
-		// static std::valarray<std::complex<T>> fft( const std::valarray<std::complex<T>>& input )
-		// {
-		// 	std::valarray<std::complex<T>> output( input.size( ) );
-		// 	fft( input, output );
-		// 	return output;
-		// }
+		template<typename T>
+		static std::valarray<std::complex<T>> ifft( const std::valarray<T>& input )
+		{
+			std::vector<T> input_vector( std::begin( input ), std::end( input ) );
+			auto output_vector = ifft( input_vector );
+			return std::valarray<std::complex<T>>( output_vector.data( ), output_vector.size( ) );
+		}
 
-		// template<typename T>
-		// static void ifft( const std::valarray<std::complex<T>>& input, std::valarray<std::complex<T>>& output )
-		// {
-		// 	if( input.size( ) != output.size( ) )
-		// 	{
-		// 		throw std::invalid_argument( "Input and output valarrays must have the same size." );
-		// 	}
+		template<typename T>
+		static std::valarray<std::complex<T>> rfft( const std::valarray<T>& input )
+		{
+			std::vector<T> input_vector( std::begin( input ), std::end( input ) );
+			auto output_vector = rfft( input_vector );
+			return std::valarray<std::complex<T>>( output_vector.data( ), output_vector.size( ) );
+		}
 
-		// 	pocketfft::shape_t shape          = { input.size( ) };
-		// 	pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
-		// 	pocketfft::stride_t stride_output = { sizeof( std::complex<T> ) };
-
-		// 	pocketfft::c2c( shape, stride_input, stride_output, 0, true, &input[0], &output[0], 1.0 );
-		// }
-
-		// template<typename T>
-		// static std::valarray<std::complex<T>> ifft( const std::valarray<std::complex<T>>& input )
-		// {
-		// 	std::valarray<std::complex<T>> output( input.size( ) );
-		// 	ifft( input, output );
-		// 	return output;
-		// }
+		template<typename T>
+		static std::valarray<T> irfft( const std::valarray<std::complex<T>>& input )
+		{
+			std::vector<std::complex<T>> input_vector( std::begin( input ), std::end( input ) );
+			auto output_vector = irfft( input_vector );
+			return std::valarray<T>( output_vector.data( ), output_vector.size( ) );
+		}
 	};
 } // namespace IHTA
 
