@@ -11,8 +11,8 @@ if (pocketFFT_ADDED)
 	target_include_directories (pocketFFT INTERFACE ${pocketFFT_SOURCE_DIR})
 
 	target_include_directories (
-		pocketFFT INTERFACE $<BUILD_INTERFACE:${pocketFFT_SOURCE_DIR}>
-								  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/pocketFFT>
+		pocketFFT SYSTEM INTERFACE $<BUILD_INTERFACE:${pocketFFT_SOURCE_DIR}>
+								   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/pocketFFT>
 	)
 
 	packageProject (

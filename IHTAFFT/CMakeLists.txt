@@ -39,10 +39,16 @@ if (IHTA_FFT_TESTS)
 		SOURCES test/fft_test.cpp
 		COV_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/include
 	)
-	target_link_libraries(${PROJECT_NAME}_test PRIVATE IHTA::${PROJECT_NAME})
+	target_link_libraries (${PROJECT_NAME}_test PRIVATE IHTA::${PROJECT_NAME})
 
 	target_compile_definitions (
 		${PROJECT_NAME}_test PRIVATE IHTA_TEST_RESOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/test/resources"
 	)
 
+	# increase the warning level for the test and enable all warnings and enable warnings as errors
+	if (MSVC)
+		target_compile_options (${PROJECT_NAME}_test PRIVATE /W4 /WX)
+	else ()
+		target_compile_options (${PROJECT_NAME}_test PRIVATE -Wall -Wextra -pedantic -Werror)
+	endif ()
 endif ()
