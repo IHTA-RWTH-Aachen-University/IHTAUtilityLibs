@@ -209,8 +209,6 @@ namespace IHTA::FFT
 	///
 	/// \brief Perform a Real Fast Fourier Transform (RFFT) on the input data.
 	///
-	/// The input and output containers must have the same size.
-	///
 	/// This function performs a real-to-complex FFT on the input data.
 	/// No normalization is applied.
 	/// \tparam T underlying number type.
@@ -220,11 +218,6 @@ namespace IHTA::FFT
 	template<typename T>
 	void rfft( const std::vector<T>& input, std::vector<std::complex<T>>& output )
 	{
-		if( input.size( ) != output.size( ) )
-		{
-			throw std::invalid_argument( "Input and output containers must have the same size." );
-		}
-
 		std::size_t size                  = input.size( );
 		pocketfft::shape_t axes           = { 0 };
 		pocketfft::shape_t shape          = { size };
@@ -236,8 +229,6 @@ namespace IHTA::FFT
 
 	///
 	/// \brief Perform a Real Fast Fourier Transform (RFFT) on the input data.
-	///
-	/// The input and output containers must have the same size.
 	///
 	/// This function performs a real-to-complex FFT on the input data.
 	/// No normalization is applied.
@@ -256,8 +247,6 @@ namespace IHTA::FFT
 	///
 	/// \brief Perform an Inverse Real Fast Fourier Transform (IRFFT) on the input data.
 	///
-	/// The input and output containers must have the same size.
-	///
 	/// This function performs a complex-to-real IFFT on the input data.
 	/// `1/N` is applied as a normalization factor.
 	/// \tparam T underlying number type.
@@ -267,11 +256,6 @@ namespace IHTA::FFT
 	template<typename T>
 	void irfft( const std::vector<std::complex<T>>& input, std::vector<T>& output )
 	{
-		if( input.size( ) != output.size( ) )
-		{
-			throw std::invalid_argument( "Input and output containers must have the same size." );
-		}
-
 		std::size_t size                  = output.size( );
 		pocketfft::shape_t axes           = { 0 };
 		pocketfft::shape_t shape          = { size };
@@ -283,8 +267,6 @@ namespace IHTA::FFT
 
 	///
 	/// \brief Perform an Inverse Real Fast Fourier Transform (IRFFT) on the input data.
-	///
-	/// The input and output containers must have the same size.
 	///
 	/// This function performs a complex-to-real IFFT on the input data.
 	/// `1/N` is applied as a normalization factor.
@@ -389,8 +371,6 @@ namespace IHTA::FFT
 	///
 	/// \brief Perform a Real Fast Fourier Transform (RFFT) on the input data.
 	///
-	/// The input and output containers must have the same size.
-	///
 	/// This function performs a real-to-complex FFT on the input data.
 	/// No normalization is applied.
 	/// This is a convenience function that accepts a std::valarray as input.
@@ -409,8 +389,6 @@ namespace IHTA::FFT
 
 	///
 	/// \brief Perform an Inverse Real Fast Fourier Transform (IRFFT) on the input data.
-	///
-	/// The input and output containers must have the same size.
 	///
 	/// This function performs a complex-to-real IFFT on the input data.
 	/// `1/N` is applied as a normalization factor.
