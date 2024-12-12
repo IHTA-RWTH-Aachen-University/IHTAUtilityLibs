@@ -47,7 +47,7 @@ namespace IHTA
 			pocketfft::shape_t shape   = { size };
 			pocketfft::stride_t stride = { sizeof( std::complex<T> ) };
 
-			pocketfft::c2c( shape, stride, stride, axes, pocketfft::BACKWARD, input.data( ), output.data( ), static_cast<T>( 1.0 ) );
+			pocketfft::c2c( shape, stride, stride, axes, pocketfft::FORWARD, input.data( ), output.data( ), static_cast<T>( 1.0 ) );
 		}
 
 		template<typename T>
@@ -87,7 +87,7 @@ namespace IHTA
 			pocketfft::shape_t shape   = { size };
 			pocketfft::stride_t stride = { sizeof( std::complex<T> ) };
 
-			pocketfft::c2c( shape, stride, stride, axes, pocketfft::FORWARD, input.data( ), output.data( ), static_cast<T>( 1.0 ) );
+			pocketfft::c2c( shape, stride, stride, axes, pocketfft::BACKWARD, input.data( ), output.data( ), static_cast<T>( 1. / size ) );
 		}
 
 		template<typename T>
@@ -144,7 +144,7 @@ namespace IHTA
 			pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
 			pocketfft::stride_t stride_output = { sizeof( T ) };
 
-			pocketfft::c2r( shape, stride_input, stride_output, axes, pocketfft::BACKWARD, input.data( ), output.data( ), static_cast<T>( 1.0 ) );
+			pocketfft::c2r( shape, stride_input, stride_output, axes, pocketfft::BACKWARD, input.data( ), output.data( ), static_cast<T>( 1.0 / size ) );
 		}
 
 		template<typename T>
