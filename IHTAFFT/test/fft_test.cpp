@@ -6,7 +6,7 @@
 
 constexpr float EPSILON = 100 * std::numeric_limits<float>::epsilon( );
 
-TEST_CASE( "IHTA::FFT/fft", "[IHTAFFT][fft][vector][PrioHigh]" )
+TEST_CASE( "IHTA::FFT/fft/vector", "[IHTAFFT][fft][vector][PrioHigh]" )
 {
 	auto input_data         = read_data_file<float>( "input_data.txt" );
 	auto complex_input_data = read_complex_data_file<float>( "complex_input_data.txt" );
@@ -67,7 +67,7 @@ TEST_CASE( "IHTA::FFT/fft", "[IHTAFFT][fft][vector][PrioHigh]" )
 	}
 }
 
-TEST_CASE( "IHTA::FFT/fft", "[IHTAFFT][fft][valarray][PrioHigh]" )
+TEST_CASE( "IHTA::FFT/fft/valarray", "[IHTAFFT][fft][valarray][PrioHigh]" )
 {
 	auto input_data         = read_data_file<float>( "input_data.txt" );
 	auto complex_input_data = read_complex_data_file<float>( "complex_input_data.txt" );
