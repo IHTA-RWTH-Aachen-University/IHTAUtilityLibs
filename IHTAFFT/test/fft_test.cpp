@@ -148,3 +148,27 @@ TEST_CASE( "IHTA::FFT/fft/exception", "[IHTAFFT][fft][exception][PrioHigh]" )
 		REQUIRE_THROWS_AS( IHTA::FFT::ifft( input_data, to_small_output ), std::invalid_argument );
 	}
 }
+
+TEST_CASE( "IHTA::FFT/fft/identity", "[IHTAFFT][fft][exception][PrioHigh]" )
+{
+	std::vector<float> input_data( 10 );
+	std::iota( input_data.begin( ), input_data.end( ), 0.f );
+
+	SECTION( "fft -> ifft" )
+	{
+		const auto fft_result  = IHTA::FFT::fft( input_data );
+		const auto ifft_result = IHTA::FFT::ifft( fft_result );
+
+		const auto [ifft_result_real, ifft_result_imag] = split_complex_vector( ifft_result );
+		compare_vectors( input_data, ifft_result_real, EPSILON );
+		compare_vectors( std::vector<float>( input_data.size( ), 0 ), ifft_result_imag, EPSILON );
+	}
+
+	SECTION( "rfft -> irfft" )
+	{
+		const auto rfft_result  = IHTA::FFT::rfft( input_data );
+		const auto irfft_result = IHTA::FFT::irfft( rfft_result );
+
+		compare_vectors( input_data, irfft_result, EPSILON );
+	}
+}
