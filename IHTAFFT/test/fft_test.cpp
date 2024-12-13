@@ -132,3 +132,19 @@ TEST_CASE( "IHTA::FFT/fft/valarray", "[IHTAFFT][fft][valarray][PrioHigh]" )
 		compare_vectors( expected_irfft_result, std::vector<float> { std::begin( irfft_result ), std::end( irfft_result ) }, EPSILON );
 	}
 }
+
+TEST_CASE( "IHTA::FFT/fft/exception", "[IHTAFFT][fft][exception][PrioHigh]" )
+{
+	auto input_data      = read_data_file<float>( "input_data.txt" );
+	auto to_small_output = std::vector<std::complex<float>>( input_data.size( ) - 1 );
+
+	SECTION( "fft" )
+	{
+		REQUIRE_THROWS_AS( IHTA::FFT::fft( input_data, to_small_output ), std::invalid_argument );
+	}
+
+	SECTION( "ifft" )
+	{
+		REQUIRE_THROWS_AS( IHTA::FFT::ifft( input_data, to_small_output ), std::invalid_argument );
+	}
+}
