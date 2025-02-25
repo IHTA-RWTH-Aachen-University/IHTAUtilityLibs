@@ -10,7 +10,6 @@ option (IHTATRACKING_APPS "Add the applications for the IHTATracking lib" ON)
 add_subdirectory (external_libs)
 
 # Find package settings
-list (INSERT CMAKE_MODULE_PATH 0 ${CMAKE_CURRENT_SOURCE_DIR}/external_libs)
 find_package (NatNetSDK REQUIRED)
 
 ihta_add_library (
