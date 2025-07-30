@@ -8,7 +8,6 @@ CPMAddPackage (
 if (pocketFFT_ADDED)
 	add_library (pocketFFT INTERFACE)
 	add_library (pocketFFT::pocketFFT ALIAS pocketFFT)
-	target_include_directories (pocketFFT INTERFACE ${pocketFFT_SOURCE_DIR})
 
 	target_include_directories (
 		pocketFFT SYSTEM INTERFACE $<BUILD_INTERFACE:${pocketFFT_SOURCE_DIR}>
