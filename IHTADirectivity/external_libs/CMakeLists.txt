@@ -9,7 +9,7 @@ if (NOT TARGET ZLIB::ZLIB)
 	add_library (ZLIB::ZLIB ALIAS zlibstatic)
 endif ()
 
-install(TARGETS zlibstatic )
+install (TARGETS zlibstatic EXPORT netCDFTargets)
 
 set (HDF5_EXTERNALLY_CONFIGURED TRUE)
 set (HDF5_LIB_DEPENDENCIES zlibstatic)
@@ -42,7 +42,7 @@ if (hdf5_ADDED)
 	target_link_libraries (hdf5::hdf5_hl INTERFACE hdf5_hl-static)
 endif ()
 
-set(ZLIB_LIBRARY zlibstatic)
+set (ZLIB_LIBRARY zlibstatic)
 
 CPMAddPackage (
 	NAME netcdf-c

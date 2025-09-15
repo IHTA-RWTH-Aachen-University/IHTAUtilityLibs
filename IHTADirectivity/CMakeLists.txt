@@ -6,7 +6,7 @@ project (
 
 option (IHTA_DIRECTIVITY_TESTS "Add unit test for IHTADirectivity" OFF)
 
-# add_subdirectory (external_libs)
+add_subdirectory (external_libs)
 
 ihta_add_library (
 	NAME ${PROJECT_NAME}
