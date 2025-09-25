@@ -20,6 +20,11 @@ ihta_add_library (
 	TEST_INTERNALS
 )
 
+target_link_libraries(${PROJECT_NAME} PRIVATE netcdf-cxx4)
+
+target_link_libraries(${PROJECT_NAME}_object PRIVATE netcdf-cxx4)
+install (TARGETS netcdf-cxx4 EXPORT ${PROJECT_NAME}Targets)
+
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
 
 packageProject (
