@@ -15,8 +15,9 @@ ihta_add_library (
 	NAMESPACE IHTA
 	IDE_FOLDER IHTAUtilityLibs
 	OUT_LIB LIB_TARGET
-	# TEST_SOURCES "TBD"
+	TEST_SOURCES tests/test_load_directivity.cpp
 	ADD_UNIT_TEST ${IHTA_DIRECTIVITY_TESTS}
+	TEST_INTERNALS
 )
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
