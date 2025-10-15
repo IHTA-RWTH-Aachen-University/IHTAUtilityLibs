@@ -4,20 +4,32 @@
 
 TEST_CASE( "Load Directivity" )
 {
+	// @TODO: Constant for relative path? -> "./resources/"
 	std::string path_to_file = "C:/Users/Tillmann/Documents/libraries/ihtautilitylibs/IHTADirectivity/tests/resources/";
-	std::string file_name    = "ITA_Dodecahedron.sofa"; // directivity
-	// std::string file_name    = "Trumpet_modern_a4_fortissimo.sofa"; // directivity
-	// std::string file_name    = "Trumpet_modern_et_ff_a4_rawData.sofa"; // directivity
-	// std::string file_name    = "Trumpet_modern_et_ff_all_tensorData.sofa"; // directivity
-	// std::string file_name    = "mit_kemar_large_pinna.sofa"; // hrtf
-	// @Q: relative paths?
-	auto directivity = IHTA::Directivity::load_directivity( path_to_file + file_name );
-	REQUIRE( directivity != nullptr );
 
+	std::vector<std::string> file_names = {
+		"ITA_Dodecahedron.sofa",             // directivity
+		"mit_kemar_large_pinna.sofa",        // hrir
+		"FABIAN_HRIR_measured_HATO_0.sofa",  // hrir
+		"SimpleFreeFieldHRTF_1.0.sofa",      // hrtf
+		"FreeFieldHRTF_2.0.sofa",            // hrtf
+		"Trumpet_modern_a4_fortissimo.sofa", // directivity
+		"FreeFieldDirectivityTF_1.1.sofa",   // directivity
+		"qu_kemar_anechoic_0.5m.sofa",       // hrir
+		"qu_kemar_anechoic_all.sofa"         // hrir(s)
+	};
 
-	// auto ir = directivity->get_impulse_response( { 0, 0 } );
-	auto tf = directivity->get_transfer_function( { 1.4, 1.57 } );
+	for( size_t i = 0; i < file_names.size( ); i++ )
+	{
+		auto directivity = IHTA::Directivity::load_directivity( path_to_file + file_names[i] );
+		REQUIRE( directivity != nullptr );
 
-	// auto t = ir.value( ).time[5];
-	// auto v = ir.value( ).value[5];
+		IHTA::Directivity::Direction direction = { 3.6, 0 };
+
+		auto tf = directivity->get_transfer_function( direction );
+		auto ir = directivity->get_impulse_response( direction );
+
+		// auto t = ir.value( ).time[5];
+		// auto v = ir.value( ).value[5];
+	}
 }
