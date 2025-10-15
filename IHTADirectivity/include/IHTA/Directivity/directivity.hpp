@@ -31,16 +31,39 @@
 
 namespace IHTA::Directivity
 {
-	// @Q: Direction angles in degrees or radians & where is pi?
 	struct IHTADIRECTIVITY_EXPORT Direction
 	{
 		float azimuth, elevation; // radians
 	};
 
+	enum Domain
+	{
+		TIME      = 0,
+		FREQUENCY = 1
+	};
+
+	enum ChannelComposition
+	{
+		MONAURAL = 1,
+		BINAURAL = 2
+	};
+
+	enum DirectivityOrientation
+	{
+		OUTWARD,
+		INWARD
+	};
+
+	enum Ear
+	{
+		LEFT  = 0,
+		RIGHT = 1
+	};
+
 	struct IHTADIRECTIVITY_EXPORT ImpulseResponse
 	{
 		size_t size;
-		std::valarray<float> value, time; // need to have same length
+		std::valarray<double> value, time; // need to have same length
 		Direction direction;
 
 		// ...
@@ -49,8 +72,8 @@ namespace IHTA::Directivity
 	struct IHTADIRECTIVITY_EXPORT TransferFunction
 	{
 		size_t size;
-		std::valarray<std::complex<float>> value;
-		std::valarray<float> frequency;
+		std::valarray<std::complex<double>> value;
+		std::valarray<double> frequency;
 		Direction direction;
 
 		// ...
@@ -59,11 +82,13 @@ namespace IHTA::Directivity
 	class IHTADIRECTIVITY_EXPORT DirectivityInterface
 	{
 	public:
-		virtual std::optional<ImpulseResponse> get_impulse_response( const Direction& direction )   = 0;
-		virtual std::optional<TransferFunction> get_transfer_function( const Direction& direction ) = 0;
+		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const Ear ear= LEFT )   = 0;
+		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const Ear ear= LEFT ) = 0;
 	};
 
 	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
+	Direction convert_position_to_direction( double x, double y, double z );
+	std::vector<double> convert_spherical_to_cartesian(double azimuth, double elevation, double radius = 1);
 } // namespace IHTA::Directivity
 
 #endif
