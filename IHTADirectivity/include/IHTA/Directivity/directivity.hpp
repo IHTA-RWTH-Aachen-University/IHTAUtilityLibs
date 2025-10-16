@@ -82,13 +82,13 @@ namespace IHTA::Directivity
 	class IHTADIRECTIVITY_EXPORT DirectivityInterface
 	{
 	public:
-		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const Ear ear= LEFT )   = 0;
-		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const Ear ear= LEFT ) = 0;
+		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const Ear ear = LEFT )   = 0;
+		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const Ear ear = LEFT ) = 0;
 	};
 
 	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
 	Direction convert_position_to_direction( double x, double y, double z );
-	std::vector<double> convert_spherical_to_cartesian(double azimuth, double elevation, double radius = 1);
+	std::vector<double> convert_spherical_to_cartesian( double azimuth, double elevation, double radius = 1 );
 } // namespace IHTA::Directivity
 
 #endif

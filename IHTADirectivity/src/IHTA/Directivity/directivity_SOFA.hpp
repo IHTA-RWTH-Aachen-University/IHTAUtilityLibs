@@ -27,7 +27,7 @@ namespace IHTA::Directivity
 		// Frequency Bins
 		double m_SamplingRate;               // = Data_SamplingRate if IR
 		std::vector<double> m_FrequencyBins; // = N if TF
-		// std::vector<double> m_FrequencyBins; // = N if TF
+
 		// Directivity Data
 		std::vector<double> m_DataIR;               // = Data_IR if IR @Q: How to separate L and R?
 		std::vector<std::complex<double>> m_DataTF; // = Data_Real + i * Data_Imag if TF
@@ -35,7 +35,7 @@ namespace IHTA::Directivity
 	private:
 		// Wrapper methods for getting data from flat vector
 		size_t get_flat_index( const size_t measurement, const size_t receiver, const size_t sample );
-		size_t minimize_angular_distance(Direction target, std::vector<Direction>& candidates);
+		size_t minimize_angular_distance( Direction target, std::vector<Direction>& candidates );
 	};
 
 } // namespace IHTA::Directivity
