@@ -9,14 +9,14 @@ TEST_CASE( "Load Directivity" )
 
 	std::vector<std::string> file_names = {
 		// "ITA_Dodecahedron.sofa",             // directivity 1.0!
-		"mit_kemar_large_pinna.sofa",        // hrir
-		"FABIAN_HRIR_measured_HATO_0.sofa",  // hrir
-		"SimpleFreeFieldHRTF_1.0.sofa",      // hrtf
-		"FreeFieldHRTF_2.0.sofa",            // hrtf
+		"mit_kemar_large_pinna.sofa",       // hrir
+		"FABIAN_HRIR_measured_HATO_0.sofa", // hrir
+		"SimpleFreeFieldHRTF_1.0.sofa",     // hrtf
+		"FreeFieldHRTF_2.0.sofa",           // hrtf
 		// "Trumpet_modern_a4_fortissimo.sofa", // directivity 1.0!
-		"FreeFieldDirectivityTF_1.1.sofa",   // directivity
-		"qu_kemar_anechoic_0.5m.sofa",       // hrir
-		"qu_kemar_anechoic_all.sofa"         // hrir(s)
+		"FreeFieldDirectivityTF_1.1.sofa", // directivity
+		"qu_kemar_anechoic_0.5m.sofa",     // hrir
+		"qu_kemar_anechoic_all.sofa"       // hrir(s)
 	};
 
 	for( size_t i = 0; i < file_names.size( ); i++ )

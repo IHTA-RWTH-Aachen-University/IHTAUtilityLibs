@@ -455,7 +455,7 @@ std::vector<double> IHTA::Directivity::convert_spherical_to_cartesian( double az
 	{
 		if( std::isnan( elevation ) )
 		{
-			return std::vector<double>(3, std::numeric_limits<double>::quiet_NaN( ));
+			return std::vector<double>( 3, std::numeric_limits<double>::quiet_NaN( ) );
 		}
 		azimuth = 0;
 	}
