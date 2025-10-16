@@ -42,7 +42,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			{ "FreeFieldHRIR", { "1.0" }, TIME, BINAURAL, INWARD },
 			{ "SimpleFreeFieldHRTF", { "1.0" }, FREQUENCY, BINAURAL, INWARD },
 			{ "FreeFieldHRTF", { "1.0" }, FREQUENCY, BINAURAL, INWARD },
-			{ "FreeFieldDirectivityTF", { "1.0", "1.1" }, FREQUENCY, MONAURAL, OUTWARD }
+			{ "FreeFieldDirectivityTF", { /* "1.0", */ "1.1" }, FREQUENCY, MONAURAL, OUTWARD }
 		};
 
 		// Load convention info
