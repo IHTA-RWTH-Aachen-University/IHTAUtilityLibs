@@ -451,6 +451,14 @@ IHTA::Directivity::Direction IHTA::Directivity::convert_position_to_direction( d
 
 std::vector<double> IHTA::Directivity::convert_spherical_to_cartesian( double azimuth, double elevation, double radius /* = 1 */ )
 {
+	if( std::isnan( azimuth ) )
+	{
+		if( std::isnan( elevation ) )
+		{
+			return std::vector<double>(3, std::numeric_limits<double>::quiet_NaN( ));
+		}
+		azimuth = 0;
+	}
 	const auto pi = std::numbers::pi_v<float>;
 	azimuth       = azimuth * pi / 180;
 	elevation     = elevation * pi / 180;
