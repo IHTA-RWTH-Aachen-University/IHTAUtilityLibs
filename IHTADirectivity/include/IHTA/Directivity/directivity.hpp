@@ -88,7 +88,9 @@ namespace IHTA::Directivity
 
 	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
 	Direction convert_position_to_direction( double x, double y, double z );
+	std::vector<double> convert_spherical_to_cartesian_deg( double azimuth_deg, double elevation_deg, double radius = 1 );
 	std::vector<double> convert_spherical_to_cartesian( double azimuth, double elevation, double radius = 1 );
+	std::vector<double> normalize( double x, double y, double z );
 } // namespace IHTA::Directivity
 
 #endif

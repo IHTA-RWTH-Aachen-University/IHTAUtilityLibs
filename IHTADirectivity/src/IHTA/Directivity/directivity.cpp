@@ -102,12 +102,16 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		// Create and populate directivity object with data of file
 		auto directivity = std::make_unique<IHTA::Directivity::DirectivityInterfaceSOFA>( );
 
+		// Store file name
+		directivity->m_FileName = directivity_file.filename( ).string( );
+
 		directivity->m_Domain             = domain;
 		directivity->m_ChannelComposition = channel_composition;
 		directivity->m_Orientation        = directivity_orientation;
 
 		if( domain == FREQUENCY )
-		{ // Get and store the frequency bins for the transfer function
+		{
+			// Get and store the frequency bins for the transfer function
 			auto nc_frequency_bins = nc_file.getVar( "N" );
 			if( nc_frequency_bins.isNull( ) )
 			{
@@ -121,8 +125,8 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			directivity->m_N = num_bins;
 
 			// Get data vectors
-			auto nc_data_real = nc_get_var( nc_file, "Data.Real" ); // @Q: Should be "Data_Real"
-			auto nc_data_imag = nc_get_var( nc_file, "Data.Imag" ); // @Q: Should be "Data_Imag"
+			auto nc_data_real = nc_get_var( nc_file, "Data.Real" );
+			auto nc_data_imag = nc_get_var( nc_file, "Data.Imag" );
 
 			// Check dimensions
 			auto nc_data_dims = nc_data_real.getDims( );
@@ -159,14 +163,17 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			size_t data_size;
 			if( directivity_orientation == OUTWARD )
 			{
+				// (i) Source directivities only differ in receiver direction, multiple measurements are ignored
 				data_size = data_num_receivers * data_num_frequencies;
 				count     = { 1, data_num_receivers, data_num_frequencies };
 			}
 			else if( directivity_orientation == INWARD )
 			{
+				// (i) HRTFs and HRIRs are addressed by a combination of source and receiver (each measurement resembles a source)
 				data_size = data_num_measurements * data_num_receivers * data_num_frequencies;
 				count     = { data_num_measurements, data_num_receivers, data_num_frequencies };
 			}
+
 			std::vector<double> tmp_data_real( data_size );
 			std::vector<double> tmp_data_imag( data_size );
 
@@ -281,7 +288,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			{
 				for( size_t i = 0; i < source_positions.size( ) / 3; i++ )
 				{
-					std::vector<double> cart    = convert_spherical_to_cartesian( source_positions[3 * i], source_positions[3 * i + 1], source_positions[3 * i + 2] );
+					std::vector<double> cart    = convert_spherical_to_cartesian_deg( source_positions[3 * i], source_positions[3 * i + 1], source_positions[3 * i + 2] );
 					source_positions[3 * i]     = cart[0];
 					source_positions[3 * i + 1] = cart[1];
 					source_positions[3 * i + 2] = cart[2];
@@ -308,8 +315,8 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			{
 				for( size_t i = 0; i < emitter_positions.size( ) / 3; i++ )
 				{
-					std::vector<double> cart     = convert_spherical_to_cartesian( emitter_positions[3 * i], emitter_positions[3 * i + 1], emitter_positions[3 * i + 2] );
-					emitter_positions[3 * i]     = cart[0];
+					std::vector<double> cart = convert_spherical_to_cartesian_deg( emitter_positions[3 * i], emitter_positions[3 * i + 1], emitter_positions[3 * i + 2] );
+					emitter_positions[3 * i] = cart[0];
 					emitter_positions[3 * i + 1] = cart[1];
 					emitter_positions[3 * i + 2] = cart[2];
 				}
@@ -359,8 +366,9 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			{
 				for( size_t i = 0; i < listener_positions.size( ) / 3; i++ )
 				{
-					std::vector<double> cart  = convert_spherical_to_cartesian( listener_positions[3 * i], listener_positions[3 * i + 1], listener_positions[3 * i + 2] );
-					listener_positions[3 * i] = cart[0];
+					std::vector<double> cart =
+					    convert_spherical_to_cartesian_deg( listener_positions[3 * i], listener_positions[3 * i + 1], listener_positions[3 * i + 2] );
+					listener_positions[3 * i]     = cart[0];
 					listener_positions[3 * i + 1] = cart[1];
 					listener_positions[3 * i + 2] = cart[2];
 				}
@@ -385,8 +393,9 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			{
 				for( size_t i = 0; i < receiver_positions.size( ) / 3; i++ )
 				{
-					std::vector<double> cart  = convert_spherical_to_cartesian( receiver_positions[3 * i], receiver_positions[3 * i + 1], receiver_positions[3 * i + 2] );
-					receiver_positions[3 * i] = cart[0];
+					std::vector<double> cart =
+					    convert_spherical_to_cartesian_deg( receiver_positions[3 * i], receiver_positions[3 * i + 1], receiver_positions[3 * i + 2] );
+					receiver_positions[3 * i]     = cart[0];
 					receiver_positions[3 * i + 1] = cart[1];
 					receiver_positions[3 * i + 2] = cart[2];
 				}
@@ -400,8 +409,11 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		directivity->m_ReceiverDirection = std::vector<Direction>( num_receivers );
 		for( size_t i = 0; i < num_receivers; i++ )
 		{
-			directivity->m_ReceiverDirection[i] =
-			    IHTA::Directivity::convert_position_to_direction( receiver_positions[3 * i], receiver_positions[3 * i + 1], receiver_positions[3 * i + 2] );
+			directivity->m_ReceiverDirection[i] = IHTA::Directivity::convert_position_to_direction( listener_positions[0] + receiver_positions[3 * i],
+			                                                                                        listener_positions[1] + receiver_positions[3 * i + 1],
+			                                                                                        listener_positions[2] + receiver_positions[3 * i + 2] );
+			tmp_ReceiverPosition[i]             = normalize( listener_positions[0] + receiver_positions[3 * i], listener_positions[1] + receiver_positions[3 * i + 1],
+			                                                 listener_positions[2] + receiver_positions[3 * i + 2] );
 		}
 
 		return directivity;
@@ -449,6 +461,27 @@ IHTA::Directivity::Direction IHTA::Directivity::convert_position_to_direction( d
 	return { az, el };
 }
 
+std::vector<double> IHTA::Directivity::convert_spherical_to_cartesian_deg( double azimuth_deg, double elevation_deg, double radius /* = 1 */ )
+{
+	if( std::isnan( azimuth_deg ) )
+	{
+		if( std::isnan( elevation_deg ) )
+		{
+			return std::vector<double>( 3, std::numeric_limits<double>::quiet_NaN( ) );
+		}
+		azimuth_deg = 0;
+	}
+	const auto pi = std::numbers::pi_v<float>;
+	azimuth_deg   = azimuth_deg * pi / 180;
+	elevation_deg = elevation_deg * pi / 180;
+
+	double x = radius * cos( azimuth_deg ) * cos( elevation_deg );
+	double y = radius * sin( azimuth_deg ) * cos( elevation_deg );
+	double z = radius * sin( elevation_deg );
+
+	return { x, y, z };
+}
+
 std::vector<double> IHTA::Directivity::convert_spherical_to_cartesian( double azimuth, double elevation, double radius /* = 1 */ )
 {
 	if( std::isnan( azimuth ) )
@@ -459,15 +492,18 @@ std::vector<double> IHTA::Directivity::convert_spherical_to_cartesian( double az
 		}
 		azimuth = 0;
 	}
-	const auto pi = std::numbers::pi_v<float>;
-	azimuth       = azimuth * pi / 180;
-	elevation     = elevation * pi / 180;
 
 	double x = radius * cos( azimuth ) * cos( elevation );
 	double y = radius * sin( azimuth ) * cos( elevation );
 	double z = radius * sin( elevation );
 
 	return { x, y, z };
+}
+
+std::vector<double> IHTA::Directivity::normalize( double x, double y, double z )
+{
+	double length = sqrt( x * x + y * y + z * z );
+	return { x / length, y / length, z / length };
 }
 
 netCDF::NcVar nc_get_var( const netCDF::NcFile& nc_file, const std::string& name )

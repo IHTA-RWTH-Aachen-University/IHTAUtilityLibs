@@ -85,8 +85,6 @@ std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::Directiv
 		throw std::runtime_error( "Direction was invalid." );
 	}
 
-
-	auto target = convert_spherical_to_cartesian( direction.azimuth, direction.elevation );
 	std::vector<Direction> candidate_directions;
 	if( m_Orientation == OUTWARD )
 	{
