@@ -21,7 +21,7 @@ namespace IHTA::Directivity
 
 		// Absolute receiver position
 		std::vector<Direction> m_ReceiverDirection; // ^= ListenerPosition + ReceiverPosition
-		// Absolute emitter position @Q: Should be 1 at (0,0,0)?
+		// Absolute emitter position
 		std::vector<Direction> m_EmitterDirection; // ^= SourcePosition + EmitterPosition
 
 		// Frequency Bins
@@ -29,7 +29,7 @@ namespace IHTA::Directivity
 		std::vector<double> m_FrequencyBins; // = N if TF
 
 		// Directivity Data
-		std::vector<double> m_DataIR;               // = Data_IR if IR @Q: How to separate L and R?
+		std::vector<double> m_DataIR;               // = Data_IR if IR
 		std::vector<std::complex<double>> m_DataTF; // = Data_Real + i * Data_Imag if TF
 
 	private:
