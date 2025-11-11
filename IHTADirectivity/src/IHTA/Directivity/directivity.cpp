@@ -37,12 +37,12 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		FreeFieldDirectivityTF (v1.0 -> v1.1) -> monaural
 		*/
 
-		std::vector<std::tuple<std::string, std::vector<std::string>, Domain, ChannelComposition, DirectivityOrientation>> valid_conventions = {
-			{ "SimpleFreeFieldHRIR", { "1.0" }, TIME, BINAURAL, INWARD },
-			{ "FreeFieldHRIR", { "1.0" }, TIME, BINAURAL, INWARD },
-			{ "SimpleFreeFieldHRTF", { "1.0" }, FREQUENCY, BINAURAL, INWARD },
-			{ "FreeFieldHRTF", { "1.0" }, FREQUENCY, BINAURAL, INWARD },
-			{ "FreeFieldDirectivityTF", { /* "1.0", */ "1.1" }, FREQUENCY, MONAURAL, OUTWARD }
+		std::vector<std::tuple<std::string, std::vector<std::string>, Domain, Orientation>> valid_conventions = {
+			{ "SimpleFreeFieldHRIR", { "1.0" }, Domain::TIME, Orientation::INWARD },
+			{ "FreeFieldHRIR", { "1.0" }, Domain::TIME, Orientation::INWARD },
+			{ "SimpleFreeFieldHRTF", { "1.0" }, Domain::FREQUENCY, Orientation::INWARD },
+			{ "FreeFieldHRTF", { "1.0" }, Domain::FREQUENCY, Orientation::INWARD },
+			{ "FreeFieldDirectivityTF", { /* "1.0", */ "1.1" }, Domain::FREQUENCY, Orientation::OUTWARD }
 		};
 
 		// Load convention info
@@ -57,8 +57,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		// Check validity of convention
 		bool valid = false;
 		Domain domain;
-		ChannelComposition channel_composition;
-		DirectivityOrientation directivity_orientation;
+		Orientation directivity_orientation;
 		for( size_t c_idx = 0; c_idx < valid_conventions.size( ); c_idx++ )
 		{
 			if( std::get<std::string>( valid_conventions[c_idx] ) != convention )
@@ -82,14 +81,13 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			domain = std::get<Domain>( valid_conventions[c_idx] );
 			std::string data_type;
 			nc_data_type.getValues( data_type );
-			if( domain == TIME && data_type != "FIR" || domain == FREQUENCY && data_type != "TF" )
+			if( domain == Domain::TIME && data_type != "FIR" || domain == Domain::FREQUENCY && data_type != "TF" )
 			{
 				throw std::runtime_error( "The data type provided by the file ('" + directivity_file.string( ) + "') does not match the provided convention (" +
 				                          convention + ")" );
 			}
 
-			channel_composition     = std::get<ChannelComposition>( valid_conventions[c_idx] );
-			directivity_orientation = std::get<DirectivityOrientation>( valid_conventions[c_idx] );
+			directivity_orientation = std::get<Orientation>( valid_conventions[c_idx] );
 
 			valid = true;
 			break;
@@ -105,11 +103,12 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		// Store file name
 		directivity->m_FileName = directivity_file.filename( ).string( );
 
+		directivity->m_SofaConvention = convention;
+
 		directivity->m_Domain             = domain;
-		directivity->m_ChannelComposition = channel_composition;
 		directivity->m_Orientation        = directivity_orientation;
 
-		if( domain == FREQUENCY )
+		if( domain == Domain::FREQUENCY )
 		{
 			// Get and store the frequency bins for the transfer function
 			auto nc_frequency_bins = nc_file.getVar( "N" );
@@ -161,13 +160,13 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			std::vector<size_t> start = { 0, 0, 0 };
 			std::vector<size_t> count;
 			size_t data_size;
-			if( directivity_orientation == OUTWARD )
+			if( directivity_orientation == Orientation::OUTWARD )
 			{
 				// (i) Source directivities only differ in receiver direction, multiple measurements are ignored
 				data_size = data_num_receivers * data_num_frequencies;
 				count     = { 1, data_num_receivers, data_num_frequencies };
 			}
-			else if( directivity_orientation == INWARD )
+			else if( directivity_orientation == Orientation::INWARD )
 			{
 				// (i) HRTFs and HRIRs are addressed by a combination of source and receiver (each measurement resembles a source)
 				data_size = data_num_measurements * data_num_receivers * data_num_frequencies;
@@ -187,7 +186,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 				directivity->m_DataTF[i] = std::complex<double>( tmp_data_real[i], tmp_data_imag[i] );
 			}
 		}
-		else if( domain == TIME )
+		else if( domain == Domain::TIME )
 		{
 			// Get sampling rate
 			auto nc_sampling_rate = nc_get_var( nc_file, "Data.SamplingRate" );

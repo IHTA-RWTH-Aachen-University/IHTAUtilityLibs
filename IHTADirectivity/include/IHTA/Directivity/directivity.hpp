@@ -40,28 +40,16 @@ namespace IHTA::Directivity
 		float azimuth, elevation; // radians
 	};
 
-	enum Domain
+	enum struct Domain
 	{
 		TIME      = 0,
 		FREQUENCY = 1
 	};
 
-	enum ChannelComposition
-	{
-		MONAURAL = 1,
-		BINAURAL = 2
-	};
-
-	enum DirectivityOrientation
+	enum struct Orientation
 	{
 		OUTWARD,
 		INWARD
-	};
-
-	enum Ear
-	{
-		LEFT  = 0,
-		RIGHT = 1
 	};
 
 	struct IHTADIRECTIVITY_EXPORT ImpulseResponse
@@ -86,11 +74,11 @@ namespace IHTA::Directivity
 	class IHTADIRECTIVITY_EXPORT DirectivityInterface
 	{
 	public:
-		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const Ear ear = LEFT )   = 0;
-		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const Ear ear = LEFT ) = 0;
+		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 )   = 0;
+		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const size_t channel = 0 ) = 0;
 
 		// Metadata
-		std::string m_FileName;
+		std::string m_FileName, m_SofaConvention;
 		size_t m_NumEmitters, m_NumReceivers;
 	};
 

@@ -4,9 +4,9 @@
 #include <limits>
 #include <numbers>
 
-std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::DirectivityInterfaceSOFA::get_impulse_response( const Direction& direction, Ear ear )
+std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::DirectivityInterfaceSOFA::get_impulse_response( const Direction& direction, const size_t channel )
 {
-	if( m_Domain != TIME )
+	if( m_Domain != Domain::TIME )
 	{
 		return nullptr;
 	}
@@ -28,12 +28,12 @@ std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Directivi
 	resultSet.init( &ret_index, &ret_distance_sqr );
 	std::vector<double> matched_position( 3 );
 
-	if( m_Orientation == OUTWARD )
+	if( m_Orientation == Orientation::OUTWARD )
 	{
 		m_ReceiverPosition->index->findNeighbors( resultSet, &target_vec[0] );
 		matched_position = m_ReceiverPosition->m_data->at( ret_index );
 	}
-	else if( m_Orientation == INWARD )
+	else if( m_Orientation == Orientation::INWARD )
 	{
 		m_EmitterPosition->index->findNeighbors( resultSet, &target_vec[0] );
 		matched_position = m_EmitterPosition->m_data->at( ret_index );
@@ -52,13 +52,13 @@ std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Directivi
 	ir.value     = std::valarray<double>( m_N );
 
 	size_t index_start;
-	if( m_ChannelComposition == MONAURAL && m_Orientation == OUTWARD )
+	if( m_Orientation == Orientation::OUTWARD )
 	{
-		index_start = get_flat_index( 0, ret_index, 0 );
+		index_start = get_flat_index( channel, ret_index, 0 );
 	}
-	else if( m_ChannelComposition == BINAURAL && m_Orientation == INWARD )
+	else if( m_Orientation == Orientation::INWARD )
 	{
-		index_start = get_flat_index( ret_index, (int)ear, 0 );
+		index_start = get_flat_index( ret_index, channel, 0 );
 	}
 	else
 	{
@@ -75,9 +75,10 @@ std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Directivi
 	return std::make_unique<ImpulseResponse>( ir );
 }
 
-std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::DirectivityInterfaceSOFA::get_transfer_function( const Direction& direction, Ear ear )
+std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::DirectivityInterfaceSOFA::get_transfer_function( const Direction& direction,
+                                                                                                                         const size_t channel )
 {
-	if( m_Domain != FREQUENCY )
+	if( m_Domain != Domain::FREQUENCY )
 	{
 		return nullptr;
 	}
@@ -99,12 +100,12 @@ std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::Directiv
 	resultSet.init( &ret_index, &ret_distance_sqr );
 	std::vector<double> matched_position( 3 );
 
-	if( m_Orientation == OUTWARD )
+	if( m_Orientation == Orientation::OUTWARD )
 	{
 		m_ReceiverPosition->index->findNeighbors( resultSet, &target_vec[0] );
 		matched_position = m_ReceiverPosition->m_data->at( ret_index );
 	}
-	else if( m_Orientation == INWARD )
+	else if( m_Orientation == Orientation::INWARD )
 	{
 		m_EmitterPosition->index->findNeighbors( resultSet, &target_vec[0] );
 		matched_position = m_EmitterPosition->m_data->at( ret_index );
@@ -122,13 +123,13 @@ std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::Directiv
 	tf.value     = std::valarray<std::complex<double>>( m_N );
 
 	size_t start_index;
-	if( m_ChannelComposition == MONAURAL && m_Orientation == OUTWARD )
+	if( m_Orientation == Orientation::OUTWARD )
 	{
-		start_index = get_flat_index( 0, ret_index, 0 );
+		start_index = get_flat_index( channel, ret_index, 0 );
 	}
-	else if( m_ChannelComposition == BINAURAL && m_Orientation == INWARD )
+	else if( m_Orientation == Orientation::INWARD )
 	{
-		start_index = get_flat_index( ret_index, (int)ear, 0 );
+		start_index = get_flat_index( ret_index, channel, 0 );
 	}
 	else
 	{
