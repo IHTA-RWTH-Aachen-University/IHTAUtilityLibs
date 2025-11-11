@@ -20,9 +20,9 @@ namespace IHTA::Directivity
 		DirectivityOrientation m_Orientation;    // = OUTWARD or INWARD
 
 		// Absolute receiver position
-		std::vector<Direction> m_ReceiverDirection; // ^= ListenerPosition + ReceiverPosition
+		std::unique_ptr<KDTreePositions> m_ReceiverPosition; // ^= ListenerPosition + ReceiverPosition
 		// Absolute emitter position
-		std::vector<Direction> m_EmitterDirection; // ^= SourcePosition + EmitterPosition
+		std::unique_ptr<KDTreePositions> m_EmitterPosition; // ^= SourcePosition + EmitterPosition
 
 		// Frequency Bins
 		double m_SamplingRate;               // = Data_SamplingRate if IR
@@ -35,7 +35,6 @@ namespace IHTA::Directivity
 	private:
 		// Wrapper methods for getting data from flat vector
 		size_t get_flat_index( const size_t measurement, const size_t receiver, const size_t sample );
-		size_t minimize_angular_distance( Direction target, std::vector<Direction>& candidates );
 	};
 
 } // namespace IHTA::Directivity

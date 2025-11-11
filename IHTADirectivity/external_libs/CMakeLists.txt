@@ -60,6 +60,12 @@ CPMAddPackage (
 			${CMAKE_CURRENT_LIST_DIR}/patches/netcdf.patch
 )
 
+CPMAddPackage (
+	NAME nanoflann
+	GITHUB_REPOSITORY jlblancoc/nanoflann
+	GIT_TAG v1.7.1
+)
+
 if (netcdf-c_ADDED)
 	set_property (TARGET dispatch netcdf netcdf3 netcdf4 netcdfhdf5 PROPERTY FOLDER "external_libs/netcdf")
 

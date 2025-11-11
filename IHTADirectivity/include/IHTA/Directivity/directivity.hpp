@@ -23,6 +23,8 @@
 #ifndef INCLUDE_WATCHER_IHTA_DIRECTIVITY
 #define INCLUDE_WATCHER_IHTA_DIRECTIVITY
 
+#include "KDTreeVectorOfVectorsAdaptor.h"
+
 #include <IHTA_directivity_export.h>
 #include <complex>
 #include <filesystem>
@@ -31,6 +33,8 @@
 
 namespace IHTA::Directivity
 {
+	typedef KDTreeVectorOfVectorsAdaptor<std::vector<std::vector<double>>, double> KDTreePositions;
+
 	struct IHTADIRECTIVITY_EXPORT Direction
 	{
 		float azimuth, elevation; // radians
@@ -84,6 +88,10 @@ namespace IHTA::Directivity
 	public:
 		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const Ear ear = LEFT )   = 0;
 		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const Ear ear = LEFT ) = 0;
+
+		// Metadata
+		std::string m_FileName;
+		size_t m_NumEmitters, m_NumReceivers;
 	};
 
 	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
