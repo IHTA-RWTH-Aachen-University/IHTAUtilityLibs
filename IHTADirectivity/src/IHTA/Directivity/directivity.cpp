@@ -327,12 +327,18 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			}
 		}
 
-		directivity->m_EmitterDirection = std::vector<Direction>( num_sources );
-		for( size_t i = 0; i < num_sources; i++ )
+		auto tmp_EmitterPosition = std::vector<std::vector<double>>( num_sources * num_emitters );
+		for( size_t i_src = 0; i_src < num_sources; i_src++ )
 		{
-			directivity->m_EmitterDirection[i] = IHTA::Directivity::convert_position_to_direction(
-			    source_positions[3 * i] + emitter_positions[0], source_positions[3 * i + 1] + emitter_positions[1], source_positions[3 * i + 2] + emitter_positions[2] );
+			for( size_t i_emt = 0; i_emt < num_emitters; i_emt++ )
+			{
+				tmp_EmitterPosition[i_src] =
+				    normalize( source_positions[3 * i_src + 0] + emitter_positions[3 * i_emt + 0], source_positions[3 * i_src + 1] + emitter_positions[3 * i_emt + 1],
+				               source_positions[3 * i_src + 2] + emitter_positions[3 * i_emt + 2] );
+			}
 		}
+		directivity->m_EmitterPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_EmitterPosition ) );
+		directivity->m_NumEmitters     = num_sources;
 
 		// Get receiver directions
 		auto nc_listeners = nc_get_var( nc_file, "ListenerPosition" );
@@ -406,15 +412,19 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			}
 		}
 
-		directivity->m_ReceiverDirection = std::vector<Direction>( num_receivers );
-		for( size_t i = 0; i < num_receivers; i++ )
+		auto tmp_ReceiverPosition = std::vector<std::vector<double>>( num_listeners * num_receivers );
+
+		for( size_t i_lis = 0; i_lis < num_listeners; i_lis++ )
 		{
-			directivity->m_ReceiverDirection[i] = IHTA::Directivity::convert_position_to_direction( listener_positions[0] + receiver_positions[3 * i],
-			                                                                                        listener_positions[1] + receiver_positions[3 * i + 1],
-			                                                                                        listener_positions[2] + receiver_positions[3 * i + 2] );
-			tmp_ReceiverPosition[i]             = normalize( listener_positions[0] + receiver_positions[3 * i], listener_positions[1] + receiver_positions[3 * i + 1],
-			                                                 listener_positions[2] + receiver_positions[3 * i + 2] );
+			for( size_t i_rec = 0; i_rec < num_receivers; i_rec++ )
+			{
+				tmp_ReceiverPosition[i_rec] =
+				    normalize( listener_positions[3 * i_lis + 0] + receiver_positions[3 * i_rec], listener_positions[3 * i_lis + 1] + receiver_positions[3 * i_rec + 1],
+				               listener_positions[3 * i_lis + 2] + receiver_positions[3 * i_rec + 2] );
+			}
 		}
+		directivity->m_ReceiverPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_ReceiverPosition ) );
+		directivity->m_NumReceivers     = num_receivers;
 
 		return directivity;
 	}

@@ -18,11 +18,18 @@ ihta_add_library (
 	TEST_SOURCES tests/test_load_directivity.cpp
 	ADD_UNIT_TEST ${IHTA_DIRECTIVITY_TESTS}
 	TEST_INTERNALS
+	OUT_TEST TEST_TARGET
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE netcdf-cxx4)
+target_link_libraries(${PROJECT_NAME} PRIVATE nanoflann)
 
 target_link_libraries(${PROJECT_NAME}_object PRIVATE netcdf-cxx4)
+target_link_libraries(${PROJECT_NAME}_object PRIVATE nanoflann)
+
+if (IHTA_DIRECTIVITY_TESTS)
+	target_link_libraries(${TEST_TARGET} PRIVATE nanoflann)
+endif ()
 install (TARGETS netcdf-cxx4 EXPORT ${PROJECT_NAME}Targets)
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
