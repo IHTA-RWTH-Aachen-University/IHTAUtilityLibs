@@ -74,7 +74,18 @@ namespace IHTA::Directivity
 	class IHTADIRECTIVITY_EXPORT DirectivityInterface
 	{
 	public:
-		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 )   = 0;
+		/// @brief Retrieve the impulse response of a specific direction.
+		/// @param direction The direction in azimuth and elevation angle in radians.
+		/// @param channel (Optional) The requested channel; e.g. left or right ear (0 or 1).
+		/// @return Pointer to a struct containing all samples of the inpule response and corresponding time stamps. Null pointer if the dataset does not contain an
+		/// impulse response or if the given direction is invalid.
+		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 ) = 0;
+
+		/// @brief Retrieve the transfer function of a specific direction.
+		/// @param direction The direction in azimuth and elevation angle in radians.
+		/// @param channel (Optional) The requested channel; e.g. left or right ear (0 or 1).
+		/// @return Pointer to a struct containing all coefficients of the transfer function and corresponding frequency bins. Null pointer if the dataset does not
+		/// contain a transfer function or if the given direction is invalid.
 		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const size_t channel = 0 ) = 0;
 
 		// Metadata
