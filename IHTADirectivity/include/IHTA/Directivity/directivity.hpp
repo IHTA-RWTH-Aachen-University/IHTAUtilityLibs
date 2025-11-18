@@ -52,6 +52,26 @@ namespace IHTA::Directivity
 		INWARD
 	};
 
+	enum struct DimensionDefiner
+	{
+		NONE,
+		EMITTER,
+		RECEIVER,
+		DATA_REAL,
+		DATA_IR
+	};
+
+	struct SOFAConvention
+	{
+		std::string name;
+		std::vector<std::string> valid_versions;
+		Domain domain;
+		Orientation orientation;
+		std::vector<std::reference_wrapper<size_t>> dimensionality_data;
+		std::vector<std::vector<std::reference_wrapper<size_t>>> dimensionality_source, dimensionality_emitter, dimensionality_listener, dimensionality_receiver;
+		DimensionDefiner definition_E, definition_R, definition_M, definition_N;
+	};
+
 	struct IHTADIRECTIVITY_EXPORT ImpulseResponse
 	{
 		size_t size;

@@ -6,10 +6,13 @@
 #include <netcdf>
 #include <numbers>
 
+using enum IHTA::Directivity::DimensionDefiner;
+
 netCDF::NcVar nc_get_var( const netCDF::NcFile& nc_file, const std::string& name );
 netCDF::NcGroupAtt nc_get_att( const netCDF::NcFile& nc_file, const std::string& name );
 
 std::vector<double> import_sofa_positions( const netCDF::NcVar& nc_var, size_t num );
+void check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::vector<std::reference_wrapper<size_t>>>& vec_dims_conv );
 
 std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load_directivity( std::filesystem::path directivity_file )
 {
@@ -39,39 +42,101 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		FreeFieldDirectivityTF (v1.0 -> v1.1) -> monaural
 		*/
 
-		std::vector<std::tuple<std::string, std::vector<std::string>, Domain, Orientation>> valid_conventions = {
-			{ "SimpleFreeFieldHRIR", { "1.0" }, Domain::TIME, Orientation::INWARD },
-			{ "FreeFieldHRIR", { "1.0" }, Domain::TIME, Orientation::INWARD },
-			{ "SimpleFreeFieldHRTF", { "1.0" }, Domain::FREQUENCY, Orientation::INWARD },
-			{ "FreeFieldHRTF", { "1.0" }, Domain::FREQUENCY, Orientation::INWARD },
-			{ "FreeFieldDirectivityTF", { /* "1.0", */ "1.1" }, Domain::FREQUENCY, Orientation::OUTWARD }
-		};
+		size_t E = -1, R = -1, M = -1, N = -1, C = 3, I = 1;
+		std::vector<SOFAConvention> valid_conventions = { { "SimpleFreeFieldHRIR",
+			                                                { "1.0" },
+			                                                Domain::TIME,
+			                                                Orientation::INWARD,
+			                                                { M, R, N },
+			                                                { { I, C }, { M, C } },
+			                                                { { E, C, I }, { E, C, M } },
+			                                                { { I, C }, { M, C } },
+			                                                { { R, C, I }, { R, C, M } },
+			                                                EMITTER,
+			                                                RECEIVER,
+			                                                DATA_IR,
+			                                                DATA_IR },
+			                                              { "FreeFieldHRIR",
+			                                                { "1.0" },
+			                                                Domain::TIME,
+			                                                Orientation::INWARD,
+			                                                { M, R, N, E },
+			                                                { { I, C }, { M, C } },
+			                                                { { I, C }, { E, C, I }, { E, C, M } },
+			                                                { { I, C }, { M, C } },
+			                                                { { R, C, I }, { R, C, M } },
+			                                                DATA_IR,
+			                                                DATA_IR,
+			                                                DATA_IR,
+			                                                DATA_IR },
+			                                              { "SimpleFreeFieldHRTF",
+			                                                { "1.0" },
+			                                                Domain::FREQUENCY,
+			                                                Orientation::INWARD,
+			                                                { M, R, N },
+			                                                { { I, C }, { M, C } },
+			                                                { { E, C, I }, { E, C, M } },
+			                                                { { I, C }, { M, C } },
+			                                                { { R, C, I }, { R, C, M } },
+			                                                EMITTER,
+			                                                RECEIVER,
+			                                                DATA_REAL,
+			                                                DATA_REAL },
+			                                              { "FreeFieldHRTF",
+			                                                { "1.0" },
+			                                                Domain::FREQUENCY,
+			                                                Orientation::INWARD,
+			                                                { M, R, N, E },
+			                                                { { I, C }, { M, C } },
+			                                                { { I, C }, { E, C, I }, { E, C, M } },
+			                                                { { I, C }, { M, C } },
+			                                                { { R, C, I }, { R, C, M } },
+			                                                DATA_REAL,
+			                                                DATA_REAL,
+			                                                DATA_REAL,
+			                                                DATA_REAL },
+			                                              { "FreeFieldDirectivityTF",
+			                                                { "1.0", "1.1" },
+			                                                Domain::FREQUENCY,
+			                                                Orientation::OUTWARD,
+			                                                { M, R, N },
+			                                                { { I, C }, { M, C } },
+			                                                { { I, C }, { M, C }, { E, C }, { E, C, M } },
+			                                                { { I, C }, { M, C } },
+			                                                { { I, C }, { R, C }, { R, C, M } },
+			                                                EMITTER,
+			                                                DATA_REAL,
+			                                                DATA_REAL,
+			                                                DATA_REAL } };
 
 		// Load convention info
 		auto nc_convention = nc_get_att( nc_file, "SOFAConventions" );
-		std::string convention;
-		nc_convention.getValues( convention );
+		std::string convention_name;
+		nc_convention.getValues( convention_name );
 
 		auto nc_version = nc_get_att( nc_file, "SOFAConventionsVersion" );
-		std::string version;
-		nc_version.getValues( version );
+		std::string convention_version;
+		nc_version.getValues( convention_version );
 
 		// Check validity of convention
 		bool valid = false;
 		Domain domain;
 		Orientation directivity_orientation;
+		SOFAConvention convention;
 		for( size_t c_idx = 0; c_idx < valid_conventions.size( ); c_idx++ )
 		{
-			if( std::get<std::string>( valid_conventions[c_idx] ) != convention )
+			if( valid_conventions[c_idx].name != convention_name )
 			{
 				continue;
 			}
 
-			auto valid_versions = std::get<std::vector<std::string>>( valid_conventions[c_idx] );
+			convention = valid_conventions[c_idx];
 
-			if( /* version not in valid_versions */ std::find( valid_versions.begin( ), valid_versions.end( ), version ) == valid_versions.end( ) )
+			auto valid_versions = convention.valid_versions;
+
+			if( /* version not in valid_versions */ std::find( valid_versions.begin( ), valid_versions.end( ), convention_version ) == valid_versions.end( ) )
 			{
-				throw std::runtime_error( "The convention is supported but its version (" + version + ") is not." );
+				throw std::runtime_error( "The convention is supported but its version (" + convention_version + ") is not." );
 			}
 
 			// Verify domain / data type
@@ -80,42 +145,40 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			{
 				throw std::runtime_error( "The provided file ('" + directivity_file.string( ) + "') does not provide the data type as per convention." );
 			}
-			domain = std::get<Domain>( valid_conventions[c_idx] );
+			domain = convention.domain;
 			std::string data_type;
 			nc_data_type.getValues( data_type );
 			if( domain == Domain::TIME && data_type != "FIR" || domain == Domain::FREQUENCY && data_type != "TF" )
 			{
 				throw std::runtime_error( "The data type provided by the file ('" + directivity_file.string( ) + "') does not match the provided convention (" +
-				                          convention + ")" );
+				                          convention_name + ")" );
 			}
 
-			directivity_orientation = std::get<Orientation>( valid_conventions[c_idx] );
+			directivity_orientation = convention.orientation;
 
 			valid = true;
 			break;
 		}
 		if( valid == false )
 		{
-			throw std::runtime_error( "The convention '" + convention + "' is not supported." );
+			throw std::runtime_error( "The convention '" + convention_name + "' is not supported." );
 		}
 
 		// Create and populate directivity object with data of file
 		auto directivity = std::make_unique<IHTA::Directivity::DirectivityInterfaceSOFA>( );
 
-		// Store file name
+		// Store metadata
 		directivity->m_FileName       = directivity_file.filename( ).string( );
-		directivity->m_SofaConvention = convention + " v" + version;
+		directivity->m_SofaConvention = convention_name + " v" + convention_version;
 		directivity->m_Domain         = domain;
 		directivity->m_Orientation    = directivity_orientation;
+
+		// Import data
 
 		if( domain == Domain::FREQUENCY )
 		{
 			// Get and store the frequency bins for the transfer function
-			auto nc_frequency_bins = nc_file.getVar( "N" );
-			if( nc_frequency_bins.isNull( ) )
-			{
-				throw std::runtime_error( "The provided file ('" + directivity_file.string( ) + "') does not provide frequency bins." );
-			}
+			auto nc_frequency_bins = nc_get_var( nc_file, "N" );
 
 			size_t num_bins              = nc_frequency_bins.getDim( 0 ).getSize( );
 			directivity->m_FrequencyBins = std::vector<double>( num_bins );
@@ -149,35 +212,48 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 				std::cerr << "The provided data in the file ('" << directivity_file.string( )
 				          << "') contains more than one measurement. All but the first measurement will be discared!\n";
 			}
-
-			directivity->m_M = data_num_measurements;
-			directivity->m_R = data_num_receivers;
 			if( data_num_frequencies != num_bins )
 			{
 				throw std::runtime_error( "The number of frequency does not match the frequency dimension in the corresponding data." );
 			}
 
-			std::vector<size_t> start = { 0, 0, 0 };
-			std::vector<size_t> count;
-			size_t data_size;
-			if( directivity_orientation == Orientation::OUTWARD )
+			if( convention.definition_M == DATA_REAL )
 			{
-				// (i) Source directivities only differ in receiver direction, multiple measurements are ignored
-				data_size = data_num_receivers * data_num_frequencies;
-				count     = { 1, data_num_receivers, data_num_frequencies };
+				M = data_num_measurements;
 			}
-			else if( directivity_orientation == Orientation::INWARD )
+			if( convention.definition_R == DATA_REAL )
 			{
-				// (i) HRTFs and HRIRs are addressed by a combination of source and receiver (each measurement resembles a source)
-				data_size = data_num_measurements * data_num_receivers * data_num_frequencies;
-				count     = { data_num_measurements, data_num_receivers, data_num_frequencies };
+				R = data_num_receivers;
 			}
+			if( convention.definition_N == DATA_REAL )
+			{
+				N = data_num_frequencies;
+			}
+
+			// std::vector<size_t> start = { 0, 0, 0 };
+			// std::vector<size_t> count;
+			// size_t data_size;
+			// if( directivity_orientation == Orientation::OUTWARD )
+			// {
+			// 	// (i) Source directivities only differ in receiver direction, multiple measurements are ignored
+			// 	data_size = data_num_receivers * data_num_frequencies;
+			// 	count     = { 1, data_num_receivers, data_num_frequencies };
+			// }
+			// else if( directivity_orientation == Orientation::INWARD )
+			// {
+			// 	// (i) HRTFs and HRIRs are addressed by a combination of source and receiver (each measurement resembles a source)
+			// 	data_size = data_num_measurements * data_num_receivers * data_num_frequencies;
+			// 	count     = { data_num_measurements, data_num_receivers, data_num_frequencies };
+			// }
+			size_t data_size = data_num_measurements * data_num_receivers * data_num_frequencies;
 
 			std::vector<double> tmp_data_real( data_size );
 			std::vector<double> tmp_data_imag( data_size );
 
-			nc_data_real.getVar( start, count, tmp_data_real.data( ) );
-			nc_data_imag.getVar( start, count, tmp_data_imag.data( ) );
+			// nc_data_real.getVar( start, count, tmp_data_real.data( ) );
+			// nc_data_imag.getVar( start, count, tmp_data_imag.data( ) );
+			nc_data_real.getVar( tmp_data_real.data( ) );
+			nc_data_imag.getVar( tmp_data_imag.data( ) );
 
 			// Store complex data vector
 			directivity->m_DataTF = std::vector<std::complex<double>>( data_size );
@@ -205,9 +281,18 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			size_t data_num_receivers    = nc_data_dims[1].getSize( );
 			size_t data_num_samples      = nc_data_dims[2].getSize( );
 
-			directivity->m_M = data_num_measurements;
-			directivity->m_R = data_num_receivers;
-			directivity->m_N = data_num_samples;
+			if( convention.definition_M == DATA_IR )
+			{
+				M = data_num_measurements;
+			}
+			if( convention.definition_R == DATA_IR )
+			{
+				R = data_num_receivers;
+			}
+			if( convention.definition_N == DATA_IR )
+			{
+				N = data_num_samples;
+			}
 
 			std::vector<double> data( data_num_measurements * data_num_receivers * data_num_samples );
 			nc_data.getVar( data.data( ) );
@@ -250,40 +335,59 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		else
 		{
 			// Should not be reached!
-			throw std::runtime_error( "The determined domain is not valid." );
+			throw std::runtime_error( "Impossible error: The determined domain is not valid." );
 		}
 
-		// Get source positions
+		// Get positions
 
-		auto nc_sources     = nc_get_var( nc_file, "SourcePosition" );
-		auto nc_source_dims = nc_sources.getDims( );
-		// The directivity should have 1 source (or as many as there are measurements) with 3 coordinates (each)!
-		if( ( nc_source_dims[0].getSize( ) != 1 && nc_source_dims[0].getSize( ) != directivity->m_M ) || nc_source_dims[1].getSize( ) != 3 )
-		{
-			throw std::runtime_error( "The source positions in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
-		}
-
+		auto nc_sources          = nc_get_var( nc_file, "SourcePosition" );
+		auto nc_source_dims      = nc_sources.getDims( );
 		const size_t num_sources = nc_source_dims[0].getSize( );
-		auto source_positions    = import_sofa_positions( nc_sources, num_sources );
 
-		// Get emitter positions
-
-		auto nc_emitters     = nc_get_var( nc_file, "EmitterPosition" );
-		auto nc_emitter_dims = nc_emitters.getDims( );
-		// The source of the directivity should have at least 1 emitter with 3 coordinates (each) and if given the number of measurements must match the data
-		// dimensions!
-		if( nc_emitter_dims[0].getSize( ) < 1 || nc_emitter_dims[1].getSize( ) != 3 ||
-		    ( nc_source_dims.size( ) > 2 && nc_source_dims[2].getSize( ) != directivity->m_M ) )
+		auto nc_emitters          = nc_get_var( nc_file, "EmitterPosition" );
+		auto nc_emitter_dims      = nc_emitters.getDims( );
+		const size_t num_emitters = nc_emitter_dims[0].getSize( );
+		if( convention.definition_E == EMITTER )
 		{
-			throw std::runtime_error( "The emitter positions in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
+			E = num_emitters;
 		}
 
-		const size_t num_emitters = nc_emitter_dims[0].getSize( );
-		directivity->m_E          = num_emitters;
-		auto emitter_positions    = import_sofa_positions( nc_emitters, num_emitters );
+		auto nc_listeners          = nc_get_var( nc_file, "ListenerPosition" );
+		auto nc_listener_dims      = nc_listeners.getDims( );
+		const size_t num_listeners = nc_listener_dims[0].getSize( );
 
-		// Merge source and emitter positions into single emitter positions set
+		auto nc_receivers          = nc_get_var( nc_file, "ReceiverPosition" );
+		auto nc_receiver_dims      = nc_receivers.getDims( );
+		const size_t num_receivers = nc_receiver_dims[0].getSize( );
+		if( convention.definition_R == RECEIVER )
+		{
+			R = num_receivers;
+		}
 
+		// Set conventional dimensions
+
+		directivity->m_E = E;
+		directivity->m_R = R;
+		directivity->m_M = M;
+		directivity->m_N = N;
+
+		// Check dimensionality
+
+		check_dimensionality( nc_source_dims, convention.dimensionality_source );
+		check_dimensionality( nc_emitter_dims, convention.dimensionality_emitter );
+		check_dimensionality( nc_listener_dims, convention.dimensionality_listener );
+		check_dimensionality( nc_receiver_dims, convention.dimensionality_receiver );
+
+		// Import positions
+
+		auto source_positions   = import_sofa_positions( nc_sources, num_sources );
+		auto emitter_positions  = import_sofa_positions( nc_emitters, num_emitters );
+		auto listener_positions = import_sofa_positions( nc_listeners, num_listeners );
+		auto receiver_positions = import_sofa_positions( nc_receivers, num_receivers );
+
+		// Merge positions into single emitter positions set
+
+		// Emitters
 		auto tmp_EmitterPosition = std::vector<std::vector<double>>( num_sources * num_emitters );
 		for( size_t i_src = 0; i_src < num_sources; i_src++ )
 		{
@@ -297,34 +401,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		directivity->m_EmitterPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_EmitterPosition ) );
 		directivity->m_NumEmitters     = num_sources;
 
-		// Get listener positions
-
-		auto nc_listeners     = nc_get_var( nc_file, "ListenerPosition" );
-		auto nc_listener_dims = nc_listeners.getDims( );
-		// The directivity should have 1 listener (or as many as there are measurements) with 3 coordinates (each)!
-		if( ( nc_listener_dims[0].getSize( ) != 1 && nc_listener_dims[0].getSize( ) != directivity->m_M ) || nc_listener_dims[1].getSize( ) != 3 )
-		{
-			throw std::runtime_error( "The listener positions in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
-		}
-
-		const size_t num_listeners = nc_listener_dims[0].getSize( );
-		auto listener_positions    = import_sofa_positions( nc_listeners, num_listeners );
-
-		// Get receiver positions
-
-		auto nc_receivers     = nc_get_var( nc_file, "ReceiverPosition" );
-		auto nc_receiver_dims = nc_receivers.getDims( );
-		// The listener of the directivity should have as many receivers as the data dimension suggests with 3 coordinates (each)!
-		if( nc_receiver_dims[0].getSize( ) != directivity->m_R || nc_receiver_dims[1].getSize( ) != 3 )
-		{
-			throw std::runtime_error( "The receiver positions in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
-		}
-
-		const size_t num_receivers = nc_receiver_dims[0].getSize( );
-		auto receiver_positions    = import_sofa_positions( nc_receivers, num_receivers );
-
-		// Merge listener and receiver positions into single emitter positions set
-
+		// Receivers
 		auto tmp_ReceiverPosition = std::vector<std::vector<double>>( num_listeners * num_receivers );
 
 		for( size_t i_lis = 0; i_lis < num_listeners; i_lis++ )
@@ -339,6 +416,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		directivity->m_ReceiverPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_ReceiverPosition ) );
 		directivity->m_NumReceivers     = num_receivers;
 
+		// Return directivity
 		return directivity;
 	}
 	else if( ext.compare( ".daff" ) )
@@ -477,4 +555,41 @@ std::vector<double> import_sofa_positions( const netCDF::NcVar& nc_var, size_t n
 	}
 
 	return positions;
+}
+
+void check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::vector<std::reference_wrapper<size_t>>>& vec_dims_conv )
+{
+	bool valid           = false;
+	size_t num_dims_conv = vec_dims_conv.size( );
+	for( auto& dims_conv: vec_dims_conv )
+	{
+		if( dims_file.size( ) >= dims_conv.size( ) ) // Allow extracted dims to be larger if all remaing dimensions are 1
+		{
+			for( size_t i_dim = dims_conv.size( ) + 1; i_dim < dims_file.size( ); i_dim++ )
+			{
+				if( dims_file[i_dim].getSize( ) != 1 )
+				{
+					break;
+				}
+
+			}
+			valid = true;
+			for( size_t i_dim = 0; i_dim < dims_conv.size( ); i_dim++ )
+			{
+				if( dims_conv[i_dim].get( ) != dims_file[i_dim].getSize( ) )
+				{
+					valid = false;
+					break;
+				}
+			}
+			if( valid )
+			{
+				break;
+			}
+		}
+	}
+	if( !valid )
+	{
+		throw std::runtime_error( "The dimensionality of does not conform to the convention." );
+	}
 }
