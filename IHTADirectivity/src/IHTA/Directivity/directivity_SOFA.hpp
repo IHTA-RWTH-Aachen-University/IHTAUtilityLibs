@@ -15,9 +15,6 @@ namespace IHTA::Directivity
 		size_t m_R; // = number of receivers
 		size_t m_N; // = number of samples or frequencies
 
-		Domain m_Domain;           // = TIME OR FREQUENCY,
-		Orientation m_Orientation; // = OUTWARD or INWARD
-
 		// Absolute receiver position
 		std::shared_ptr<KDTreePositions> m_ReceiverPosition; // ^= ListenerPosition + ReceiverPosition
 		// Absolute emitter position
