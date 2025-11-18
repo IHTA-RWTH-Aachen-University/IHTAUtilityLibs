@@ -80,6 +80,9 @@ namespace IHTA::Directivity
 		// Metadata
 		std::string m_FileName, m_SofaConvention;
 		size_t m_NumEmitters, m_NumReceivers;
+
+		Domain m_Domain;           // = TIME OR FREQUENCY,
+		Orientation m_Orientation; // = OUTWARD or INWARD
 	};
 
 	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
