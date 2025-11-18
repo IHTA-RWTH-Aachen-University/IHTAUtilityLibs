@@ -9,6 +9,8 @@
 netCDF::NcVar nc_get_var( const netCDF::NcFile& nc_file, const std::string& name );
 netCDF::NcGroupAtt nc_get_att( const netCDF::NcFile& nc_file, const std::string& name );
 
+std::vector<double> import_sofa_positions( const netCDF::NcVar& nc_var, size_t num );
+
 std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load_directivity( std::filesystem::path directivity_file )
 {
 	std::filesystem::path ext = directivity_file.extension( );
@@ -101,12 +103,10 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		auto directivity = std::make_unique<IHTA::Directivity::DirectivityInterfaceSOFA>( );
 
 		// Store file name
-		directivity->m_FileName = directivity_file.filename( ).string( );
-
-		directivity->m_SofaConvention = convention;
-
-		directivity->m_Domain             = domain;
-		directivity->m_Orientation        = directivity_orientation;
+		directivity->m_FileName       = directivity_file.filename( ).string( );
+		directivity->m_SofaConvention = convention + " v" + version;
+		directivity->m_Domain         = domain;
+		directivity->m_Orientation    = directivity_orientation;
 
 		if( domain == Domain::FREQUENCY )
 		{
@@ -253,10 +253,9 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			throw std::runtime_error( "The determined domain is not valid." );
 		}
 
-		// Get emitter directions
-		auto nc_sources  = nc_get_var( nc_file, "SourcePosition" );
-		auto nc_emitters = nc_get_var( nc_file, "EmitterPosition" );
+		// Get source positions
 
+		auto nc_sources     = nc_get_var( nc_file, "SourcePosition" );
 		auto nc_source_dims = nc_sources.getDims( );
 		// The directivity should have 1 source (or as many as there are measurements) with 3 coordinates (each)!
 		if( ( nc_source_dims[0].getSize( ) != 1 && nc_source_dims[0].getSize( ) != directivity->m_M ) || nc_source_dims[1].getSize( ) != 3 )
@@ -264,6 +263,12 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			throw std::runtime_error( "The source positions in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
 		}
 
+		const size_t num_sources = nc_source_dims[0].getSize( );
+		auto source_positions    = import_sofa_positions( nc_sources, num_sources );
+
+		// Get emitter positions
+
+		auto nc_emitters     = nc_get_var( nc_file, "EmitterPosition" );
 		auto nc_emitter_dims = nc_emitters.getDims( );
 		// The source of the directivity should have at least 1 emitter with 3 coordinates (each) and if given the number of measurements must match the data
 		// dimensions!
@@ -273,58 +278,11 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			throw std::runtime_error( "The emitter positions in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
 		}
 
-		const size_t num_sources = nc_source_dims[0].getSize( );
-		std::vector<double> source_positions( num_sources * 3 );
-		nc_sources.getVar( source_positions.data( ) );
-
-		auto nc_sources_type = nc_sources.getAtt( "Type" );
-		std::string sources_type;
-		nc_sources_type.getValues( sources_type );
-
-		if( sources_type != "cartesian" )
-		{
-			if( sources_type == "spherical" )
-			{
-				for( size_t i = 0; i < source_positions.size( ) / 3; i++ )
-				{
-					std::vector<double> cart    = convert_spherical_to_cartesian_deg( source_positions[3 * i], source_positions[3 * i + 1], source_positions[3 * i + 2] );
-					source_positions[3 * i]     = cart[0];
-					source_positions[3 * i + 1] = cart[1];
-					source_positions[3 * i + 2] = cart[2];
-				}
-			}
-			else
-			{
-				throw std::runtime_error( "Unsupported position type." );
-			}
-		}
-
 		const size_t num_emitters = nc_emitter_dims[0].getSize( );
 		directivity->m_E          = num_emitters;
-		std::vector<double> emitter_positions( num_emitters * 3 );
-		nc_emitters.getVar( emitter_positions.data( ) );
+		auto emitter_positions    = import_sofa_positions( nc_emitters, num_emitters );
 
-		auto nc_emitters_type = nc_emitters.getAtt( "Type" );
-		std::string emitters_type;
-		nc_emitters_type.getValues( emitters_type );
-
-		if( emitters_type != "cartesian" )
-		{
-			if( emitters_type == "spherical" )
-			{
-				for( size_t i = 0; i < emitter_positions.size( ) / 3; i++ )
-				{
-					std::vector<double> cart = convert_spherical_to_cartesian_deg( emitter_positions[3 * i], emitter_positions[3 * i + 1], emitter_positions[3 * i + 2] );
-					emitter_positions[3 * i] = cart[0];
-					emitter_positions[3 * i + 1] = cart[1];
-					emitter_positions[3 * i + 2] = cart[2];
-				}
-			}
-			else
-			{
-				throw std::runtime_error( "Unsupported position type." );
-			}
-		}
+		// Merge source and emitter positions into single emitter positions set
 
 		auto tmp_EmitterPosition = std::vector<std::vector<double>>( num_sources * num_emitters );
 		for( size_t i_src = 0; i_src < num_sources; i_src++ )
@@ -339,10 +297,9 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		directivity->m_EmitterPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_EmitterPosition ) );
 		directivity->m_NumEmitters     = num_sources;
 
-		// Get receiver directions
-		auto nc_listeners = nc_get_var( nc_file, "ListenerPosition" );
-		auto nc_receivers = nc_get_var( nc_file, "ReceiverPosition" );
+		// Get listener positions
 
+		auto nc_listeners     = nc_get_var( nc_file, "ListenerPosition" );
 		auto nc_listener_dims = nc_listeners.getDims( );
 		// The directivity should have 1 listener (or as many as there are measurements) with 3 coordinates (each)!
 		if( ( nc_listener_dims[0].getSize( ) != 1 && nc_listener_dims[0].getSize( ) != directivity->m_M ) || nc_listener_dims[1].getSize( ) != 3 )
@@ -350,6 +307,12 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			throw std::runtime_error( "The listener positions in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
 		}
 
+		const size_t num_listeners = nc_listener_dims[0].getSize( );
+		auto listener_positions    = import_sofa_positions( nc_listeners, num_listeners );
+
+		// Get receiver positions
+
+		auto nc_receivers     = nc_get_var( nc_file, "ReceiverPosition" );
 		auto nc_receiver_dims = nc_receivers.getDims( );
 		// The listener of the directivity should have as many receivers as the data dimension suggests with 3 coordinates (each)!
 		if( nc_receiver_dims[0].getSize( ) != directivity->m_R || nc_receiver_dims[1].getSize( ) != 3 )
@@ -357,59 +320,10 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			throw std::runtime_error( "The receiver positions in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
 		}
 
-		const size_t num_listeners = nc_listener_dims[0].getSize( );
-		std::vector<double> listener_positions( num_listeners * 3 );
-		nc_listeners.getVar( listener_positions.data( ) );
-
-		auto nc_listeners_type = nc_listeners.getAtt( "Type" );
-		std::string listeners_type;
-		nc_listeners_type.getValues( listeners_type );
-
-		if( listeners_type != "cartesian" )
-		{
-			if( listeners_type == "spherical" )
-			{
-				for( size_t i = 0; i < listener_positions.size( ) / 3; i++ )
-				{
-					std::vector<double> cart =
-					    convert_spherical_to_cartesian_deg( listener_positions[3 * i], listener_positions[3 * i + 1], listener_positions[3 * i + 2] );
-					listener_positions[3 * i]     = cart[0];
-					listener_positions[3 * i + 1] = cart[1];
-					listener_positions[3 * i + 2] = cart[2];
-				}
-			}
-			else
-			{
-				throw std::runtime_error( "Unsupported position type." );
-			}
-		}
-
 		const size_t num_receivers = nc_receiver_dims[0].getSize( );
-		std::vector<double> receiver_positions( num_receivers * 3 );
-		nc_receivers.getVar( receiver_positions.data( ) );
+		auto receiver_positions    = import_sofa_positions( nc_receivers, num_receivers );
 
-		auto nc_receivers_type = nc_receivers.getAtt( "Type" );
-		std::string receivers_type;
-		nc_receivers_type.getValues( receivers_type );
-
-		if( receivers_type != "cartesian" )
-		{
-			if( receivers_type == "spherical" )
-			{
-				for( size_t i = 0; i < receiver_positions.size( ) / 3; i++ )
-				{
-					std::vector<double> cart =
-					    convert_spherical_to_cartesian_deg( receiver_positions[3 * i], receiver_positions[3 * i + 1], receiver_positions[3 * i + 2] );
-					receiver_positions[3 * i]     = cart[0];
-					receiver_positions[3 * i + 1] = cart[1];
-					receiver_positions[3 * i + 2] = cart[2];
-				}
-			}
-			else
-			{
-				throw std::runtime_error( "Unsupported position type." );
-			}
-		}
+		// Merge listener and receiver positions into single emitter positions set
 
 		auto tmp_ReceiverPosition = std::vector<std::vector<double>>( num_listeners * num_receivers );
 
@@ -470,28 +384,7 @@ IHTA::Directivity::Direction IHTA::Directivity::convert_position_to_direction( d
 	return { az, el };
 }
 
-std::vector<double> IHTA::Directivity::convert_spherical_to_cartesian_deg( double azimuth_deg, double elevation_deg, double radius /* = 1 */ )
-{
-	if( std::isnan( azimuth_deg ) )
-	{
-		if( std::isnan( elevation_deg ) )
-		{
-			return std::vector<double>( 3, std::numeric_limits<double>::quiet_NaN( ) );
-		}
-		azimuth_deg = 0;
-	}
-	const auto pi = std::numbers::pi_v<float>;
-	azimuth_deg   = azimuth_deg * pi / 180;
-	elevation_deg = elevation_deg * pi / 180;
-
-	double x = radius * cos( azimuth_deg ) * cos( elevation_deg );
-	double y = radius * sin( azimuth_deg ) * cos( elevation_deg );
-	double z = radius * sin( elevation_deg );
-
-	return { x, y, z };
-}
-
-std::vector<double> IHTA::Directivity::convert_spherical_to_cartesian( double azimuth, double elevation, double radius /* = 1 */ )
+std::vector<double> IHTA::Directivity::convert_direction_to_position( double azimuth, double elevation )
 {
 	if( std::isnan( azimuth ) )
 	{
@@ -502,9 +395,9 @@ std::vector<double> IHTA::Directivity::convert_spherical_to_cartesian( double az
 		azimuth = 0;
 	}
 
-	double x = radius * cos( azimuth ) * cos( elevation );
-	double y = radius * sin( azimuth ) * cos( elevation );
-	double z = radius * sin( elevation );
+	double x = cos( azimuth ) * cos( elevation );
+	double y = sin( azimuth ) * cos( elevation );
+	double z = sin( elevation );
 
 	return { x, y, z };
 }
@@ -533,4 +426,55 @@ netCDF::NcGroupAtt nc_get_att( const netCDF::NcFile& nc_file, const std::string&
 		throw std::runtime_error( "The provided file does not provide the attribute '" + name + "'." );
 	}
 	return nc_att;
+}
+
+std::vector<double> import_sofa_positions( const netCDF::NcVar& nc_var, size_t num )
+{
+	const auto pi = std::numbers::pi_v<float>;
+	std::vector<double> positions( num * 3 );
+	nc_var.getVar( positions.data( ) );
+
+	auto nc_var_type = nc_var.getAtt( "Type" );
+	std::string type;
+	nc_var_type.getValues( type );
+
+	if( type != "cartesian" )
+	{
+		if( type == "spherical" )
+		{
+			auto nc_var_unit = nc_var.getAtt( "Units" );
+			std::string unit;
+			nc_var_unit.getValues( unit );
+
+			for( size_t i = 0; i < positions.size( ) / 3; i++ )
+			{
+				float azimuth   = positions[3 * i];
+				float elevation = positions[3 * i + 1];
+
+				if( unit != "radians, radians, meter" || unit != "radians, radians, metre" )
+				{
+					if( unit == "degree, degree, meter" || unit == "degree, degree, metre" )
+					{
+						azimuth   = azimuth * pi / 180;
+						elevation = elevation * pi / 180;
+					}
+					else
+					{
+						throw std::runtime_error( "Unsupported unit '" + unit + "'." );
+					}
+				}
+
+				std::vector<double> cart = IHTA::Directivity::convert_direction_to_position( azimuth, elevation );
+				positions[3 * i]         = cart[0];
+				positions[3 * i + 1]     = cart[1];
+				positions[3 * i + 2]     = cart[2];
+			}
+		}
+		else
+		{
+			throw std::runtime_error( "Unsupported coordinates type '" + type + "'." );
+		}
+	}
+
+	return positions;
 }
