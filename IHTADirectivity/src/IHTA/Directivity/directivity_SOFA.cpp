@@ -93,7 +93,7 @@ void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t
 	bool elevation_valid = -pi / 2 <= direction.elevation && direction.elevation <= pi / 2;
 	if( !( azimuth_valid && elevation_valid ) )
 	{
-		throw std::runtime_error( "Direction was invalid." );
+		throw std::runtime_error( "The given direction was invalid: ( " + std::to_string( direction.azimuth ) + ", " + std::to_string( direction.elevation ) + " )" );
 	}
 
 	std::shared_ptr<KDTreePositions> canditate_positions;
@@ -108,7 +108,7 @@ void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t
 	else
 	{
 		// Should never be reached
-		throw std::runtime_error( "Directivity orientation is invalid" );
+		throw std::runtime_error( "Impossible error: Directivity orientation is invalid." );
 	}
 
 	auto target_vec = convert_direction_to_position( direction.azimuth, direction.elevation );
@@ -135,8 +135,8 @@ size_t IHTA::Directivity::DirectivityInterfaceSOFA::get_flat_index( const size_t
 	}
 	else
 	{
-		// Should not be reachd as long as input files conform to their convention
-		throw std::runtime_error( "The combination of channel configuration and orientation is not supported." );
+		// Should never be reached
+		throw std::runtime_error( "Impossible error: Directivity orientation is invalid." );
 	}
 
 	if( receiver > m_R - 1 || sample > m_N - 1 )
@@ -164,13 +164,13 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 	    valid conventions:
 
 	    --- Impulse Responses ---
-	    SimpleFreeFieldHRIR (v0.4 -> v1.0) -> binaural
-	    FreeFieldHRIR (v1.0) -> binaural
+	    SimpleFreeFieldHRIR (v0.4 -> v1.0)
+	    FreeFieldHRIR (v1.0)
 
 	    --- Transfer Functions ---
-	    SimpleFreeFieldHRTF (v1.0) -> binaural
-	    FreeFieldHRTF (v1.0) -> binaural
-	    FreeFieldDirectivityTF (v1.0 -> v1.1) -> monaural
+	    SimpleFreeFieldHRTF (v1.0)
+	    FreeFieldHRTF (v1.0)
+	    FreeFieldDirectivityTF (v1.0 -> v1.1)
 	    */
 
 	size_t E = -1, R = -1, M = -1, N = -1, C = 3, I = 1;
@@ -267,22 +267,22 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 
 		if( /* version not in valid_versions */ std::find( valid_versions.begin( ), valid_versions.end( ), convention_version ) == valid_versions.end( ) )
 		{
-			throw std::runtime_error( "The convention is supported but its version (" + convention_version + ") is not." );
+			throw std::runtime_error( "The convention is supported but version " + convention_version + " is not." );
 		}
 
 		// Verify domain / data type
 		netCDF::NcGroupAtt nc_data_type = nc_file.getAtt( "DataType" );
 		if( nc_convention.isNull( ) )
 		{
-			throw std::runtime_error( "The provided file ('" + directivity_file.string( ) + "') does not provide the data type as per convention." );
+			throw std::runtime_error( "The provided file does not provide the data type as per convention." );
 		}
 		domain = convention.domain;
 		std::string data_type;
 		nc_data_type.getValues( data_type );
 		if( domain == Domain::TIME && data_type != "FIR" || domain == Domain::FREQUENCY && data_type != "TF" )
 		{
-			throw std::runtime_error( "The data type provided by the file ('" + directivity_file.string( ) + "') does not match the provided convention (" +
-			                          convention_name + ")" );
+			throw std::runtime_error( "The data type provided by the file does not match the convention " +
+			                          convention_name + "." );
 		}
 
 		directivity_orientation = convention.orientation;
@@ -325,11 +325,11 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		auto nc_data_dims = nc_data_real.getDims( );
 		if( nc_data_dims != nc_data_imag.getDims( ) )
 		{
-			throw std::runtime_error( "The provided real and imaginary data in the file ('" + directivity_file.string( ) + "') do not have the same size." );
+			throw std::runtime_error( "The provided real and imaginary data do not have the same size." );
 		}
 		if( nc_data_dims.size( ) != 3 )
 		{
-			throw std::runtime_error( "The provided real and imaginary data in the file ('" + directivity_file.string( ) + "') do not have the right dimensionality." );
+			throw std::runtime_error( "The provided real and imaginary data do not have the correct number of dimensions." );
 		}
 
 		size_t data_num_measurements = nc_data_dims[0].getSize( );
@@ -344,7 +344,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		// }
 		if( data_num_frequencies != num_bins )
 		{
-			throw std::runtime_error( "The number of frequency does not match the frequency dimension in the corresponding data." );
+			throw std::runtime_error( "The number of frequencies does not match the frequency dimension in the corresponding data." );
 		}
 
 		if( convention.definition_M == DATA_REAL )
@@ -404,7 +404,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		auto nc_data_dims = nc_data.getDims( );
 		if( nc_data_dims.size( ) != 3 )
 		{
-			throw std::runtime_error( "The provided data in the file ('" + directivity_file.string( ) + "') does not have the right dimensionality." );
+			throw std::runtime_error( "The provided data does not have the correct number of dimensions." );
 		}
 
 		size_t data_num_measurements = nc_data_dims[0].getSize( );
@@ -432,7 +432,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		auto nc_data_delay_dims = nc_data_delay.getDims( );
 		if( nc_data_delay_dims.size( ) != 2 )
 		{
-			throw std::runtime_error( "The provided data delay in the file ('" + directivity_file.string( ) + "') does not have the right dimensionality." );
+			throw std::runtime_error( "The provided data delay does not have the correct number of dimensions." );
 		}
 
 		size_t delay_num_measurements = nc_data_delay_dims[0].getSize( );
@@ -714,6 +714,6 @@ void check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<st
 	}
 	if( !valid )
 	{
-		throw std::runtime_error( "The dimensionality of does not conform to the convention." );
+		throw std::runtime_error( "The dimensionality does not conform to the convention." );
 	}
 }
