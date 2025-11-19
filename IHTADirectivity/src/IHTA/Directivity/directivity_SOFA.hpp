@@ -33,4 +33,6 @@ namespace IHTA::Directivity
 		size_t get_flat_index( const size_t measurement, const size_t receiver, const size_t sample = 0 );
 	};
 
+	std::unique_ptr<DirectivityInterface> load_directivity_sofa( std::filesystem::path directivity_file );
+
 } // namespace IHTA::Directivity
