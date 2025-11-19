@@ -9,16 +9,23 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 {
 	std::filesystem::path ext = directivity_file.extension( );
 
-	if( ext.string( ) == ".sofa" )
+	try
 	{
-		return load_directivity_sofa( directivity_file );
+		if( ext.string( ) == ".sofa" )
+		{
+			return load_directivity_sofa( directivity_file );
+		}
+		else if( ext.compare( ".daff" ) )
+		{
+			return load_directivity_daff( directivity_file );
+		}
+		else
+		{
+			return nullptr;
+		}
 	}
-	else if( ext.compare( ".daff" ) )
+	catch( const std::exception& e )
 	{
-		return load_directivity_daff( directivity_file );
-	}
-	else
-	{
-		return nullptr;
+		throw std::runtime_error( "Error while loading the directivity '" + directivity_file.filename( ).string( ) + "': " + std::string( e.what( ) ) );
 	}
 }
