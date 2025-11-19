@@ -206,12 +206,12 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			size_t data_num_receivers    = nc_data_dims[1].getSize( );
 			size_t data_num_frequencies  = nc_data_dims[2].getSize( );
 
-			// Number of measurements should be 1! All other measurements are discarded.
-			if( data_num_measurements != 1 )
-			{
-				std::cerr << "The provided data in the file ('" << directivity_file.string( )
-				          << "') contains more than one measurement. All but the first measurement will be discared!\n";
-			}
+			// // Number of measurements should be 1! All other measurements are discarded.
+			// if( data_num_measurements != 1 )
+			// {
+			// 	std::cerr << "The provided data in the file ('" << directivity_file.string( )
+			// 	          << "') contains more than one measurement. All but the first measurement will be discared!\n";
+			// }
 			if( data_num_frequencies != num_bins )
 			{
 				throw std::runtime_error( "The number of frequency does not match the frequency dimension in the corresponding data." );
@@ -370,6 +370,14 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		directivity->m_R = R;
 		directivity->m_M = M;
 		directivity->m_N = N;
+		if( directivity_orientation == Orientation::OUTWARD )
+		{
+			directivity->m_NumChannels = M;
+		}
+		if( directivity_orientation == Orientation::INWARD )
+		{
+			directivity->m_NumChannels = R;
+		}
 
 		// Check dimensionality
 
@@ -571,7 +579,6 @@ void check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<st
 				{
 					break;
 				}
-
 			}
 			valid = true;
 			for( size_t i_dim = 0; i_dim < dims_conv.size( ); i_dim++ )

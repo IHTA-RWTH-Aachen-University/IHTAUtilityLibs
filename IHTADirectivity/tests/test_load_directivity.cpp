@@ -16,24 +16,25 @@ TEST_CASE( "Load Directivity" )
 
 	SECTION( "Verifiy metadata on real data sets" )
 	{
-		// filename, TF/IR, num bins/samples, num emitters, num receivers
-		std::vector<std::tuple<std::string, std::string, size_t, size_t, size_t>> sofas = { { "ITA_Dodecahedron.sofa", "TF", 31, 1, 614 },
-			                                                                                { "mit_kemar_large_pinna.sofa", "IR", 512, 710, 2 },
-			                                                                                { "FABIAN_HRIR_measured_HATO_0.sofa", "IR", 256, 11950, 2 },
-			                                                                                { "SimpleFreeFieldHRTF_1.0.sofa", "TF", 4, 1550, 2 },
-			                                                                                { "FreeFieldHRTF_2.0.sofa", "TF", 129, 2354, 2 },
-			                                                                                { "FreeFieldDirectivityTF_1.1.sofa", "TF", 31, 1, 614 },
-			                                                                                { "Trumpet_modern_a4_fortissimo.sofa", "TF", 45, 1, 32 },
-			                                                                                { "qu_kemar_anechoic_0.5m.sofa", "FIR", 2048, 360, 2 }
-		};
+		// default values, determined via sofar
+		// filename, TF/IR, num bins/samples, num emitters, num receivers, num channels (measurements or left/right)
+		std::vector<std::tuple<std::string, std::string, size_t, size_t, size_t, size_t>> sofas = { { "ITA_Dodecahedron.sofa", "TF", 31, 1, 614, 3 },
+			                                                                                        { "mit_kemar_large_pinna.sofa", "IR", 512, 710, 2, 2 },
+			                                                                                        { "FABIAN_HRIR_measured_HATO_0.sofa", "IR", 256, 11950, 2, 2 },
+			                                                                                        { "SimpleFreeFieldHRTF_1.0.sofa", "TF", 4, 1550, 2, 2 },
+			                                                                                        { "FreeFieldHRTF_2.0.sofa", "TF", 129, 2354, 2, 2 },
+			                                                                                        { "FreeFieldDirectivityTF_1.1.sofa", "TF", 31, 1, 614, 3 },
+			                                                                                        { "Trumpet_modern_a4_fortissimo.sofa", "TF", 45, 1, 32, 1 },
+			                                                                                        { "qu_kemar_anechoic_0.5m.sofa", "FIR", 2048, 360, 2, 2 } };
 
 		for( size_t i = 0; i < sofas.size( ); i++ )
 		{
 			auto directivity = IHTA::Directivity::load_directivity( path_resources + std::get<0>( sofas[i] ) );
 			REQUIRE( directivity != nullptr );
 
-			// Check number of bins / samples using dummy direction
 			IHTA::Directivity::Direction direction = { 0, 0 };
+
+			// Check number of bins / samples using dummy direction
 			if( std::get<1>( sofas[i] ) == "TF" )
 			{
 				auto tf = directivity->get_transfer_function( direction );
@@ -48,7 +49,7 @@ TEST_CASE( "Load Directivity" )
 				}
 			}
 
-			if( std::get<1>( sofas[i] ) == "IR" )
+			else if( std::get<1>( sofas[i] ) == "IR" )
 			{
 				auto ir = directivity->get_impulse_response( direction );
 				{
@@ -72,6 +73,28 @@ TEST_CASE( "Load Directivity" )
 				size_t num_receiver_exp = std::get<4>( sofas[i] );
 				INFO( "Expected " + std::to_string( num_receiver_exp ) + " receivers\nReceived " + std::to_string( directivity->m_NumEmitters ) + " receivers" );
 				CHECK( directivity->m_NumReceivers == num_receiver_exp );
+			}
+
+			// Check number of channels
+			{
+				size_t num_channels_exp = std::get<5>( sofas[i] );
+				INFO( "Expected " + std::to_string( directivity->m_NumChannels ) + " emitters\nReceived " + std::to_string( num_channels_exp ) + " emitters" );
+				CHECK( num_channels_exp == directivity->m_NumChannels );
+			}
+
+			// Check availability of all channels
+			for( size_t i_chn = 0; i_chn < std::get<5>( sofas[i] ); i_chn++ )
+			{
+				if( std::get<1>( sofas[i] ) == "TF" )
+				{
+					auto tf = directivity->get_transfer_function( direction, i_chn );
+					CHECK( tf != nullptr );
+				}
+				else if( std::get<1>( sofas[i] ) == "IR" )
+				{
+					auto ir = directivity->get_impulse_response( direction, i_chn );
+					CHECK( ir != nullptr );
+				}
 			}
 		}
 	}

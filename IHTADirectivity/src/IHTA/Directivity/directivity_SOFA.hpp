@@ -5,8 +5,8 @@ namespace IHTA::Directivity
 	class IHTADIRECTIVITY_EXPORT DirectivityInterfaceSOFA : public DirectivityInterface
 	{
 	public:
-		std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel );
-		std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const size_t channel );
+		std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 );
+		std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const size_t channel = 0 );
 
 		// public but considered private, only parent class DirectivityInterface will be handled
 
