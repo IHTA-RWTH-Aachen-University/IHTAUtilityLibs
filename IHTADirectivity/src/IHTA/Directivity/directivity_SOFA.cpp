@@ -11,6 +11,12 @@ std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Directivi
 		return nullptr;
 	}
 
+	if( m_NumChannels <= channel )
+	{
+		std::cout << "Channel ID is too large. Only " << m_NumChannels << " channels exist.\n";
+		return nullptr;
+	}
+
 	size_t ret_index;
 	std::vector<double> matched_position( 3 );
 
@@ -39,6 +45,12 @@ std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::Directiv
 {
 	if( m_Domain != Domain::FREQUENCY )
 	{
+		return nullptr;
+	}
+
+	if( m_NumChannels <= channel )
+	{
+		std::cout << "Channel ID is too large. Only " << m_NumChannels << " channels exist.\n";
 		return nullptr;
 	}
 
@@ -90,7 +102,7 @@ void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t
 		throw std::runtime_error( "Directivity orientation is invalid" );
 	}
 
-	auto target_vec = convert_spherical_to_cartesian( direction.azimuth, direction.elevation );
+	auto target_vec = convert_direction_to_position( direction.azimuth, direction.elevation );
 	nanoflann::KNNResultSet<double> result_set( 1 );
 	double ret_distance_sqr;
 	result_set.init( &ret_index, &ret_distance_sqr );

@@ -114,6 +114,7 @@ namespace IHTA::Directivity
 
 		Domain m_Domain;           // = TIME OR FREQUENCY,
 		Orientation m_Orientation; // = OUTWARD or INWARD
+		size_t m_NumChannels; // (m_Orientation == OUTWARD): = m_M or (m_Orientation == INWARD): = m_R
 	};
 
 	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
