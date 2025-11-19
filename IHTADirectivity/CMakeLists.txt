@@ -11,7 +11,7 @@ add_subdirectory (external_libs)
 ihta_add_library (
 	NAME ${PROJECT_NAME}
 	LIBRARY_TYPE SHARED
-	SOURCES src/IHTA/Directivity/directivity.cpp src/IHTA/Directivity/directivity_SOFA.hpp src/IHTA/Directivity/directivity_SOFA.cpp
+	SOURCES src/IHTA/Directivity/directivity.cpp src/IHTA/Directivity/directivity_SOFA.hpp src/IHTA/Directivity/directivity_SOFA.cpp src/IHTA/Directivity/directivity_DAFF.hpp src/IHTA/Directivity/directivity_DAFF.cpp
 	NAMESPACE IHTA
 	IDE_FOLDER IHTAUtilityLibs
 	OUT_LIB LIB_TARGET
