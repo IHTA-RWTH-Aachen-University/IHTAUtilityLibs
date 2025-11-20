@@ -11,7 +11,8 @@ netCDF::NcVar nc_get_var( const netCDF::NcFile& nc_file, const std::string& name
 netCDF::NcGroupAtt nc_get_att( const netCDF::NcFile& nc_file, const std::string& name );
 
 std::vector<double> import_sofa_positions( const netCDF::NcVar& nc_var, size_t num );
-void check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::vector<std::reference_wrapper<size_t>>>& vec_dims_conv );
+bool check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::vector<std::reference_wrapper<size_t>>>& vec_dims_conv );
+bool check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::reference_wrapper<size_t>>& dims_conv );
 
 std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::DirectivityInterfaceSOFA::get_impulse_response( const Direction& direction, const size_t channel )
 {
@@ -281,8 +282,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		nc_data_type.getValues( data_type );
 		if( domain == Domain::TIME && data_type != "FIR" || domain == Domain::FREQUENCY && data_type != "TF" )
 		{
-			throw std::runtime_error( "The data type provided by the file does not match the convention " +
-			                          convention_name + "." );
+			throw std::runtime_error( "The data type provided by the file does not match the convention " + convention_name + "." );
 		}
 
 		directivity_orientation = convention.orientation;
@@ -327,21 +327,11 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		{
 			throw std::runtime_error( "The provided real and imaginary data do not have the same size." );
 		}
-		if( nc_data_dims.size( ) != 3 )
-		{
-			throw std::runtime_error( "The provided real and imaginary data do not have the correct number of dimensions." );
-		}
 
 		size_t data_num_measurements = nc_data_dims[0].getSize( );
 		size_t data_num_receivers    = nc_data_dims[1].getSize( );
 		size_t data_num_frequencies  = nc_data_dims[2].getSize( );
 
-		// // Number of measurements should be 1! All other measurements are discarded.
-		// if( data_num_measurements != 1 )
-		// {
-		// 	std::cerr << "The provided data in the file ('" << directivity_file.string( )
-		// 	          << "') contains more than one measurement. All but the first measurement will be discared!\n";
-		// }
 		if( data_num_frequencies != num_bins )
 		{
 			throw std::runtime_error( "The number of frequencies does not match the frequency dimension in the corresponding data." );
@@ -360,21 +350,12 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			N = data_num_frequencies;
 		}
 
-		// std::vector<size_t> start = { 0, 0, 0 };
-		// std::vector<size_t> count;
-		// size_t data_size;
-		// if( directivity_orientation == Orientation::OUTWARD )
+		// @TODO: Cannot work here if R is defined later by the receiver position dimensions...
+		// if( !check_dimensionality( nc_data_dims, convention.dimensionality_data ) )
 		// {
-		// 	// (i) Source directivities only differ in receiver direction, multiple measurements are ignored
-		// 	data_size = data_num_receivers * data_num_frequencies;
-		// 	count     = { 1, data_num_receivers, data_num_frequencies };
+		// 	throw std::runtime_error( "The provided real and imaginary data do not have the correct dimensionality." );
 		// }
-		// else if( directivity_orientation == Orientation::INWARD )
-		// {
-		// 	// (i) HRTFs and HRIRs are addressed by a combination of source and receiver (each measurement resembles a source)
-		// 	data_size = data_num_measurements * data_num_receivers * data_num_frequencies;
-		// 	count     = { data_num_measurements, data_num_receivers, data_num_frequencies };
-		// }
+
 		size_t data_size = data_num_measurements * data_num_receivers * data_num_frequencies;
 
 		std::vector<double> tmp_data_real( data_size );
@@ -511,10 +492,22 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 
 	// Check dimensionality
 
-	check_dimensionality( nc_source_dims, convention.dimensionality_source );
-	check_dimensionality( nc_emitter_dims, convention.dimensionality_emitter );
-	check_dimensionality( nc_listener_dims, convention.dimensionality_listener );
-	check_dimensionality( nc_receiver_dims, convention.dimensionality_receiver );
+	if( !check_dimensionality( nc_source_dims, convention.dimensionality_source ) )
+	{
+		throw std::runtime_error( "The dimensionality of the sources does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_emitter_dims, convention.dimensionality_emitter ) )
+	{
+		throw std::runtime_error( "The dimensionality of the emitters does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_listener_dims, convention.dimensionality_listener ) )
+	{
+		throw std::runtime_error( "The dimensionality of the listeners does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_receiver_dims, convention.dimensionality_receiver ) )
+	{
+		throw std::runtime_error( "The dimensionality of the receivers does not conform to the convention." );
+	}
 
 	// Import positions
 
@@ -682,38 +675,46 @@ std::vector<double> import_sofa_positions( const netCDF::NcVar& nc_var, size_t n
 	return positions;
 }
 
-void check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::vector<std::reference_wrapper<size_t>>>& vec_dims_conv )
+bool check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::vector<std::reference_wrapper<size_t>>>& vec_dims_conv )
 {
-	bool valid           = false;
 	size_t num_dims_conv = vec_dims_conv.size( );
 	for( auto& dims_conv: vec_dims_conv )
 	{
-		if( dims_file.size( ) >= dims_conv.size( ) ) // Allow extracted dims to be larger if all remaing dimensions are 1
+		if( check_dimensionality( dims_file, dims_conv ) )
 		{
-			for( size_t i_dim = dims_conv.size( ) + 1; i_dim < dims_file.size( ); i_dim++ )
-			{
-				if( dims_file[i_dim].getSize( ) != 1 )
-				{
-					break;
-				}
-			}
-			valid = true;
-			for( size_t i_dim = 0; i_dim < dims_conv.size( ); i_dim++ )
-			{
-				if( dims_conv[i_dim].get( ) != dims_file[i_dim].getSize( ) )
-				{
-					valid = false;
-					break;
-				}
-			}
-			if( valid )
-			{
-				break;
-			}
+			return true;
 		}
 	}
-	if( !valid )
+
+	return false;
+}
+
+bool check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::reference_wrapper<size_t>>& dims_conv )
+{
+	// Number of dimensions cannot be smaller than expected
+	if( dims_file.size( ) < dims_conv.size( ) )
 	{
-		throw std::runtime_error( "The dimensionality does not conform to the convention." );
+		return false;
 	}
+
+	// If number of dimensions is larger than expected make sure extra dimensions are 1!
+	for( size_t i_dim = dims_conv.size( ) + 1; i_dim < dims_file.size( ); i_dim++ )
+	{
+		if( dims_file[i_dim].getSize( ) != 1 )
+		{
+			return false;
+		}
+	}
+
+	// Check each dimension size
+	for( size_t i_dim = 0; i_dim < dims_conv.size( ); i_dim++ )
+	{
+		if( dims_conv[i_dim].get( ) != dims_file[i_dim].getSize( ) )
+		{
+			return false;
+		}
+	}
+
+	// All dimensions check out
+	return true;
 }
