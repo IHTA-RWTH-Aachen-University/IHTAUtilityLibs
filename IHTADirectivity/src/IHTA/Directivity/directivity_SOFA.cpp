@@ -5,8 +5,6 @@
 #include <netcdf>
 #include <numbers>
 
-using enum IHTA::Directivity::DimensionDefiner;
-
 netCDF::NcVar nc_get_var( const netCDF::NcFile& nc_file, const std::string& name );
 netCDF::NcGroupAtt nc_get_att( const netCDF::NcFile& nc_file, const std::string& name );
 
@@ -166,11 +164,11 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 
 	    --- Impulse Responses ---
 	    SimpleFreeFieldHRIR (v0.4 -> v1.0)
-	    FreeFieldHRIR (v1.0)
+	    ~~FreeFieldHRIR (v1.0)~~
 
 	    --- Transfer Functions ---
 	    SimpleFreeFieldHRTF (v1.0)
-	    FreeFieldHRTF (v1.0)
+	    ~~FreeFieldHRTF (v1.0)~~
 	    FreeFieldDirectivityTF (v1.0 -> v1.1)
 	    */
 
@@ -184,11 +182,11 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		                                                { { E, C, I }, { E, C, M } },
 		                                                { { I, C }, { M, C } },
 		                                                { { R, C, I }, { R, C, M } },
-		                                                EMITTER,
-		                                                RECEIVER,
-		                                                DATA_IR,
-		                                                DATA_IR },
-		                                              { "FreeFieldHRIR",
+		                                                DimensionDefiner::EMITTER,
+		                                                DimensionDefiner::RECEIVER,
+		                                                DimensionDefiner::DATA_IR,
+		                                                DimensionDefiner::DATA_IR },
+		                                              /* { "FreeFieldHRIR",
 		                                                { "1.0" },
 		                                                Domain::TIME,
 		                                                Orientation::INWARD,
@@ -197,10 +195,10 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		                                                { { I, C }, { E, C, I }, { E, C, M } },
 		                                                { { I, C }, { M, C } },
 		                                                { { R, C, I }, { R, C, M } },
-		                                                DATA_IR,
-		                                                DATA_IR,
-		                                                DATA_IR,
-		                                                DATA_IR },
+		                                                DimensionDefiner::DATA_IR,
+		                                                DimensionDefiner::DATA_IR,
+		                                                DimensionDefiner::DATA_IR,
+		                                                DimensionDefiner::DATA_IR }, */
 		                                              { "SimpleFreeFieldHRTF",
 		                                                { "1.0" },
 		                                                Domain::FREQUENCY,
@@ -210,11 +208,11 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		                                                { { E, C, I }, { E, C, M } },
 		                                                { { I, C }, { M, C } },
 		                                                { { R, C, I }, { R, C, M } },
-		                                                EMITTER,
-		                                                RECEIVER,
-		                                                DATA_REAL,
-		                                                DATA_REAL },
-		                                              { "FreeFieldHRTF",
+		                                                DimensionDefiner::EMITTER,
+		                                                DimensionDefiner::RECEIVER,
+		                                                DimensionDefiner::DATA_REAL,
+		                                                DimensionDefiner::DATA_REAL },
+		                                              /* { "FreeFieldHRTF",
 		                                                { "1.0" },
 		                                                Domain::FREQUENCY,
 		                                                Orientation::INWARD,
@@ -223,10 +221,10 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		                                                { { I, C }, { E, C, I }, { E, C, M } },
 		                                                { { I, C }, { M, C } },
 		                                                { { R, C, I }, { R, C, M } },
-		                                                DATA_REAL,
-		                                                DATA_REAL,
-		                                                DATA_REAL,
-		                                                DATA_REAL },
+		                                                DimensionDefiner::DATA_REAL,
+		                                                DimensionDefiner::DATA_REAL,
+		                                                DimensionDefiner::DATA_REAL,
+		                                                DimensionDefiner::DATA_REAL }, */
 		                                              { "FreeFieldDirectivityTF",
 		                                                { "1.0", "1.1" },
 		                                                Domain::FREQUENCY,
@@ -236,10 +234,10 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		                                                { { I, C }, { M, C }, { E, C }, { E, C, M } },
 		                                                { { I, C }, { M, C } },
 		                                                { { I, C }, { R, C }, { R, C, M } },
-		                                                EMITTER,
-		                                                DATA_REAL,
-		                                                DATA_REAL,
-		                                                DATA_REAL } };
+		                                                DimensionDefiner::EMITTER,
+		                                                DimensionDefiner::DATA_REAL,
+		                                                DimensionDefiner::DATA_REAL,
+		                                                DimensionDefiner::DATA_REAL } };
 
 	// Load convention info
 	auto nc_convention = nc_get_att( nc_file, "SOFAConventions" );
@@ -305,7 +303,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 	directivity->m_Orientation    = directivity_orientation;
 
 	// Import data
-
+	std::vector<netCDF::NcDim> nc_data_dims;
 	if( domain == Domain::FREQUENCY )
 	{
 		// Get and store the frequency bins for the transfer function
@@ -315,17 +313,20 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		directivity->m_FrequencyBins = std::vector<double>( num_bins );
 
 		nc_frequency_bins.getVar( directivity->m_FrequencyBins.data( ) );
-		directivity->m_N = num_bins;
 
 		// Get data vectors
 		auto nc_data_real = nc_get_var( nc_file, "Data.Real" );
 		auto nc_data_imag = nc_get_var( nc_file, "Data.Imag" );
 
 		// Check dimensions
-		auto nc_data_dims = nc_data_real.getDims( );
+		nc_data_dims = nc_data_real.getDims( );
 		if( nc_data_dims != nc_data_imag.getDims( ) )
 		{
 			throw std::runtime_error( "The provided real and imaginary data do not have the same size." );
+		}
+		if( nc_data_dims.size( ) != convention.dimensionality_data.size( ) )
+		{
+			throw std::runtime_error( "The provided data does not have the correct number of dimensions." );
 		}
 
 		size_t data_num_measurements = nc_data_dims[0].getSize( );
@@ -337,15 +338,15 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 			throw std::runtime_error( "The number of frequencies does not match the frequency dimension in the corresponding data." );
 		}
 
-		if( convention.definition_M == DATA_REAL )
+		if( convention.definition_M == DimensionDefiner::DATA_REAL )
 		{
 			M = data_num_measurements;
 		}
-		if( convention.definition_R == DATA_REAL )
+		if( convention.definition_R == DimensionDefiner::DATA_REAL )
 		{
 			R = data_num_receivers;
 		}
-		if( convention.definition_N == DATA_REAL )
+		if( convention.definition_N == DimensionDefiner::DATA_REAL )
 		{
 			N = data_num_frequencies;
 		}
@@ -382,8 +383,8 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		// Get data
 		auto nc_data = nc_get_var( nc_file, "Data.IR" );
 
-		auto nc_data_dims = nc_data.getDims( );
-		if( nc_data_dims.size( ) != 3 )
+		nc_data_dims = nc_data.getDims( );
+		if( nc_data_dims.size( ) != convention.dimensionality_data.size( ) )
 		{
 			throw std::runtime_error( "The provided data does not have the correct number of dimensions." );
 		}
@@ -392,15 +393,15 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		size_t data_num_receivers    = nc_data_dims[1].getSize( );
 		size_t data_num_samples      = nc_data_dims[2].getSize( );
 
-		if( convention.definition_M == DATA_IR )
+		if( convention.definition_M == DimensionDefiner::DATA_IR )
 		{
 			M = data_num_measurements;
 		}
-		if( convention.definition_R == DATA_IR )
+		if( convention.definition_R == DimensionDefiner::DATA_IR )
 		{
 			R = data_num_receivers;
 		}
-		if( convention.definition_N == DATA_IR )
+		if( convention.definition_N == DimensionDefiner::DATA_IR )
 		{
 			N = data_num_samples;
 		}
@@ -458,7 +459,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 	auto nc_emitters          = nc_get_var( nc_file, "EmitterPosition" );
 	auto nc_emitter_dims      = nc_emitters.getDims( );
 	const size_t num_emitters = nc_emitter_dims[0].getSize( );
-	if( convention.definition_E == EMITTER )
+	if( convention.definition_E == DimensionDefiner::EMITTER )
 	{
 		E = num_emitters;
 	}
@@ -470,7 +471,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 	auto nc_receivers          = nc_get_var( nc_file, "ReceiverPosition" );
 	auto nc_receiver_dims      = nc_receivers.getDims( );
 	const size_t num_receivers = nc_receiver_dims[0].getSize( );
-	if( convention.definition_R == RECEIVER )
+	if( convention.definition_R == DimensionDefiner::RECEIVER )
 	{
 		R = num_receivers;
 	}
@@ -488,25 +489,6 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 	if( directivity_orientation == Orientation::INWARD )
 	{
 		directivity->m_NumChannels = R;
-	}
-
-	// Check dimensionality
-
-	if( !check_dimensionality( nc_source_dims, convention.dimensionality_source ) )
-	{
-		throw std::runtime_error( "The dimensionality of the sources does not conform to the convention." );
-	}
-	if( !check_dimensionality( nc_emitter_dims, convention.dimensionality_emitter ) )
-	{
-		throw std::runtime_error( "The dimensionality of the emitters does not conform to the convention." );
-	}
-	if( !check_dimensionality( nc_listener_dims, convention.dimensionality_listener ) )
-	{
-		throw std::runtime_error( "The dimensionality of the listeners does not conform to the convention." );
-	}
-	if( !check_dimensionality( nc_receiver_dims, convention.dimensionality_receiver ) )
-	{
-		throw std::runtime_error( "The dimensionality of the receivers does not conform to the convention." );
 	}
 
 	// Import positions
@@ -546,6 +528,29 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 	}
 	directivity->m_ReceiverPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_ReceiverPosition ) );
 	directivity->m_NumReceivers     = num_receivers;
+
+	// Check dimensionality
+
+	if( !check_dimensionality( nc_data_dims, convention.dimensionality_data ) )
+	{
+		throw std::runtime_error( "The dimensionality of the data does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_source_dims, convention.dimensionality_source ) )
+	{
+		throw std::runtime_error( "The dimensionality of the sources does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_emitter_dims, convention.dimensionality_emitter ) )
+	{
+		throw std::runtime_error( "The dimensionality of the emitters does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_listener_dims, convention.dimensionality_listener ) )
+	{
+		throw std::runtime_error( "The dimensionality of the listeners does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_receiver_dims, convention.dimensionality_receiver ) )
+	{
+		throw std::runtime_error( "The dimensionality of the receivers does not conform to the convention." );
+	}
 
 	// Return directivity
 	return directivity;
