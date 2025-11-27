@@ -116,7 +116,9 @@ namespace IHTA::Directivity
 		Orientation m_Orientation; // = OUTWARD or INWARD
 		size_t m_NumChannels; // (m_Orientation == OUTWARD): = m_M or (m_Orientation == INWARD): = m_R
 	};
-
+	/// @brief Loads the contents of a directivity file. Currently supported are .sofa (.daff tbd).
+	/// @param directivity_file Path to the directivity file.
+	/// @return Unique pointer to the directivity interface.
 	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
 	Direction convert_position_to_direction( double x, double y, double z );
 	std::vector<double> convert_direction_to_position( double azimuth, double elevation );

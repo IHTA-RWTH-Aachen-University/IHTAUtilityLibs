@@ -41,7 +41,7 @@ std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Directivi
 
 	for( size_t i = 0; i < m_N; i++ )
 	{
-		impulse_response.time     = i / m_SamplingRate; // @Q: 'i / m_SamplingRate' OR '( i + 1 ) / m_SamplingRate'?
+		impulse_response.time     = i / m_SamplingRate;
 		impulse_response.value[i] = m_DataIR[start_index + i];
 	}
 
@@ -266,7 +266,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 
 		if( /* version not in valid_versions */ std::find( valid_versions.begin( ), valid_versions.end( ), convention_version ) == valid_versions.end( ) )
 		{
-			throw std::runtime_error( "The convention is supported but version " + convention_version + " is not." );
+			throw std::runtime_error( "The SOFA convention is supported but version " + convention_version + " is not." );
 		}
 
 		// Verify domain / data type
@@ -280,7 +280,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		nc_data_type.getValues( data_type );
 		if( domain == Domain::TIME && data_type != "FIR" || domain == Domain::FREQUENCY && data_type != "TF" )
 		{
-			throw std::runtime_error( "The data type provided by the file does not match the convention " + convention_name + "." );
+			throw std::runtime_error( "The data type provided by the file does not match the SOFA convention " + convention_name + "." );
 		}
 
 		directivity_orientation = convention.orientation;
@@ -290,7 +290,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 	}
 	if( valid == false )
 	{
-		throw std::runtime_error( "The convention '" + convention_name + "' is not supported." );
+		throw std::runtime_error( "The SOFA convention '" + convention_name + "' is not supported." );
 	}
 
 	// Create and populate directivity object with data of file
@@ -350,12 +350,6 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		{
 			N = data_num_frequencies;
 		}
-
-		// @TODO: Cannot work here if R is defined later by the receiver position dimensions...
-		// if( !check_dimensionality( nc_data_dims, convention.dimensionality_data ) )
-		// {
-		// 	throw std::runtime_error( "The provided real and imaginary data do not have the correct dimensionality." );
-		// }
 
 		size_t data_size = data_num_measurements * data_num_receivers * data_num_frequencies;
 
@@ -476,6 +470,29 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		R = num_receivers;
 	}
 
+	// Check dimensionality
+
+	if( !check_dimensionality( nc_data_dims, convention.dimensionality_data ) )
+	{
+		throw std::runtime_error( "The dimensionality of the data does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_source_dims, convention.dimensionality_source ) )
+	{
+		throw std::runtime_error( "The dimensionality of the sources does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_emitter_dims, convention.dimensionality_emitter ) )
+	{
+		throw std::runtime_error( "The dimensionality of the emitters does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_listener_dims, convention.dimensionality_listener ) )
+	{
+		throw std::runtime_error( "The dimensionality of the listeners does not conform to the convention." );
+	}
+	if( !check_dimensionality( nc_receiver_dims, convention.dimensionality_receiver ) )
+	{
+		throw std::runtime_error( "The dimensionality of the receivers does not conform to the convention." );
+	}
+
 	// Set conventional dimensions
 
 	directivity->m_E = E;
@@ -528,29 +545,6 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 	}
 	directivity->m_ReceiverPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_ReceiverPosition ) );
 	directivity->m_NumReceivers     = num_receivers;
-
-	// Check dimensionality
-
-	if( !check_dimensionality( nc_data_dims, convention.dimensionality_data ) )
-	{
-		throw std::runtime_error( "The dimensionality of the data does not conform to the convention." );
-	}
-	if( !check_dimensionality( nc_source_dims, convention.dimensionality_source ) )
-	{
-		throw std::runtime_error( "The dimensionality of the sources does not conform to the convention." );
-	}
-	if( !check_dimensionality( nc_emitter_dims, convention.dimensionality_emitter ) )
-	{
-		throw std::runtime_error( "The dimensionality of the emitters does not conform to the convention." );
-	}
-	if( !check_dimensionality( nc_listener_dims, convention.dimensionality_listener ) )
-	{
-		throw std::runtime_error( "The dimensionality of the listeners does not conform to the convention." );
-	}
-	if( !check_dimensionality( nc_receiver_dims, convention.dimensionality_receiver ) )
-	{
-		throw std::runtime_error( "The dimensionality of the receivers does not conform to the convention." );
-	}
 
 	// Return directivity
 	return directivity;
