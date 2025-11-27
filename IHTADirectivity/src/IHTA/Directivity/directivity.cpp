@@ -15,7 +15,7 @@ std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load
 		{
 			return load_directivity_sofa( directivity_file );
 		}
-		else if( ext.compare( ".daff" ) )
+		else if( ext.string( ) == ".daff" )
 		{
 			return load_directivity_daff( directivity_file );
 		}
