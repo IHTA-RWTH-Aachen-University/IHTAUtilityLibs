@@ -6,13 +6,14 @@
 #include <sstream>
 #include <string>
 
-TEST_CASE( "Load Directivity" )
+
+// @TODO: Constant for relative path? -> "./resources/"
+std::string path_resources = "C:/Users/Tillmann/Documents/libraries/ihtautilitylibs/IHTADirectivity/tests/resources/";
+
+TEST_CASE( "Load SOFA" )
 {
 	const auto pi                 = std::numbers::pi_v<float>;
 	const float dir_cmp_tolerance = 0.000001; // float precision
-
-	// @TODO: Constant for relative path? -> "./resources/"
-	std::string path_resources = "C:/Users/Tillmann/Documents/libraries/ihtautilitylibs/IHTADirectivity/tests/resources/";
 
 	SECTION( "Verifiy metadata on real data sets" )
 	{
@@ -163,4 +164,12 @@ TEST_CASE( "Load Directivity" )
 			}
 		}
 	}
+}
+
+TEST_CASE( "Load DAFF" )
+{
+	std::vector<std::tuple<std::string, std::string, size_t, size_t, size_t, size_t>> daffs = { { "ITAKunstkopfAcademicFreeFieldEqualized.v17.ir.daff", "X", 0, 0, 0, 0 },
+		                                                                                        { "ITAKunstkopfAcademicStandard.v17.ir.daff", "X", 0, 0, 0, 0 } };
+
+	auto directivity = IHTA::Directivity::load_directivity( path_resources + std::get<0>( daffs[0] ) );
 }
