@@ -23,9 +23,11 @@ ihta_add_library (
 
 target_link_libraries(${PROJECT_NAME} PRIVATE netcdf-cxx4)
 target_link_libraries(${PROJECT_NAME} PRIVATE nanoflann)
+target_link_libraries(${PROJECT_NAME} PRIVATE DAFF)
 
 target_link_libraries(${PROJECT_NAME}_object PRIVATE netcdf-cxx4)
 target_link_libraries(${PROJECT_NAME}_object PRIVATE nanoflann)
+target_link_libraries(${PROJECT_NAME}_object PRIVATE DAFF)
 
 if (IHTA_DIRECTIVITY_TESTS)
 	target_link_libraries(${TEST_TARGET} PRIVATE nanoflann)
