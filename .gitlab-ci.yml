@@ -95,7 +95,7 @@ IHTA-instrumentation-unit-test:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         paths:
-          - IHTAInstrumentation/*
+          - IHTAInstrumentation/**/*
       allow_failure: true
     - if: $CI_COMMIT_REF_NAME == "main"
     - if: $CI_COMMIT_REF_NAME == "develop"
@@ -108,7 +108,7 @@ IHTA-fft-unit-test:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         paths:
-          - IHTAFFT/*
+          - IHTAFFT/**/*
       allow_failure: true
     - if: $CI_COMMIT_REF_NAME == "main"
     - if: $CI_COMMIT_REF_NAME == "develop"
