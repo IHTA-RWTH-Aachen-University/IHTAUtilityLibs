@@ -65,7 +65,8 @@
                 "DEVELOPER_MODE": "TRUE",
                 "DOXYGEN_ADD_DEV_DOC": "TRUE",
                 "IHTAINSTRUMENTATION_TESTS": "TRUE",
-                "IHTA_FFT_TESTS": "TRUE"
+                "IHTA_FFT_TESTS": "TRUE",
+                "IHTA_DIRECTIVITY_TESTS": "TRUE"
             }
         },
         {
@@ -76,7 +77,8 @@
                 "WITH_IHTA_TRACKING": "TRUE",
                 "IHTATRACKING_APPS": "TRUE",
                 "WITH_IHTA_PROFILER": "TRUE",
-                "WITH_IHTA_INSTRUMENTATION": "TRUE"
+                "WITH_IHTA_INSTRUMENTATION": "TRUE",
+                "WITH_IHTA_DIRECTIVITY": "TRUE"
             }
         },
         {
