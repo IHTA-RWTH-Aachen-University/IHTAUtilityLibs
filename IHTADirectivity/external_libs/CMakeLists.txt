@@ -60,15 +60,6 @@ CPMAddPackage (
 			${CMAKE_CURRENT_LIST_DIR}/patches/netcdf.patch
 )
 
-CPMAddPackage (
-	NAME nanoflann
-	GITHUB_REPOSITORY jlblancoc/nanoflann
-	GIT_TAG v1.7.1
-	OPTIONS "MASTER_PROJECT_HAS_TARGET_UNINSTALL ON"
-	PATCHES
-		${CMAKE_CURRENT_LIST_DIR}/patches/nanoflann.patch
-)
-
 if (netcdf-c_ADDED)
 	set_property (TARGET dispatch netcdf netcdf3 netcdf4 netcdfhdf5 PROPERTY FOLDER "external_libs/netcdf")
 
@@ -109,3 +100,12 @@ if (netcdf-cxx4_ADDED)
 	set_property (TARGET netcdf-cxx4 PROPERTY FOLDER "external_libs/netcdf")
 	set_property (TARGET netcdf-cxx4 PROPERTY WINDOWS_EXPORT_ALL_SYMBOLS TRUE)
 endif ()
+
+CPMAddPackage (
+	NAME nanoflann
+	GITHUB_REPOSITORY jlblancoc/nanoflann
+	GIT_TAG v1.7.1
+	OPTIONS "MASTER_PROJECT_HAS_TARGET_UNINSTALL ON"
+	PATCHES
+		${CMAKE_CURRENT_LIST_DIR}/patches/nanoflann.patch
+)
