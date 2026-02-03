@@ -56,8 +56,7 @@ CPMAddPackage (
 			"NETCDF_ENABLE_NCZARR_ZIP OFF"
 			"NETCDF_ENABLE_NCZARR OFF"
 			"BUILD_SHARED_LIBS OFF"
-			PATCHES
-			${CMAKE_CURRENT_LIST_DIR}/patches/netcdf.patch
+	PATCHES ${CMAKE_CURRENT_LIST_DIR}/patches/netcdf.patch
 )
 
 if (netcdf-c_ADDED)
@@ -106,6 +105,5 @@ CPMAddPackage (
 	GITHUB_REPOSITORY jlblancoc/nanoflann
 	GIT_TAG v1.7.1
 	OPTIONS "MASTER_PROJECT_HAS_TARGET_UNINSTALL ON"
-	PATCHES
-		${CMAKE_CURRENT_LIST_DIR}/patches/nanoflann.patch
+	PATCHES ${CMAKE_CURRENT_LIST_DIR}/patches/nanoflann.patch
 )

@@ -11,7 +11,9 @@ add_subdirectory (external_libs)
 ihta_add_library (
 	NAME ${PROJECT_NAME}
 	LIBRARY_TYPE SHARED
-	SOURCES src/IHTA/Directivity/directivity.cpp src/IHTA/Directivity/directivity_SOFA.hpp src/IHTA/Directivity/directivity_SOFA.cpp src/IHTA/Directivity/directivity_DAFF.hpp src/IHTA/Directivity/directivity_DAFF.cpp
+	SOURCES src/IHTA/Directivity/directivity.cpp src/IHTA/Directivity/directivity_SOFA.hpp
+			src/IHTA/Directivity/directivity_SOFA.cpp src/IHTA/Directivity/directivity_DAFF.hpp
+			src/IHTA/Directivity/directivity_DAFF.cpp
 	NAMESPACE IHTA
 	IDE_FOLDER IHTAUtilityLibs
 	OUT_LIB LIB_TARGET
@@ -21,18 +23,18 @@ ihta_add_library (
 	OUT_TEST TEST_TARGET
 )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE netcdf-cxx4)
-target_link_libraries(${PROJECT_NAME} PRIVATE nanoflann)
+target_link_libraries (${PROJECT_NAME} PRIVATE netcdf-cxx4)
+target_link_libraries (${PROJECT_NAME} PRIVATE nanoflann)
 
-target_link_libraries(${PROJECT_NAME}_object PRIVATE netcdf-cxx4)
-target_link_libraries(${PROJECT_NAME}_object PRIVATE nanoflann)
+target_link_libraries (${PROJECT_NAME}_object PRIVATE netcdf-cxx4)
+target_link_libraries (${PROJECT_NAME}_object PRIVATE nanoflann)
 
 if (IHTA_DIRECTIVITY_TESTS)
-	target_link_libraries(${TEST_TARGET} PRIVATE nanoflann)
+	target_link_libraries (${TEST_TARGET} PRIVATE nanoflann)
 endif ()
 install (TARGETS netcdf-cxx4 EXPORT ${PROJECT_NAME}Targets)
 
-target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
+target_compile_features (${PROJECT_NAME} PUBLIC cxx_std_20)
 
 packageProject (
 	NAME ${PROJECT_NAME}
