@@ -2,7 +2,7 @@
 
 namespace IHTA::Directivity
 {
-	class IHTADIRECTIVITY_EXPORT DirectivityInterfaceSOFA : public DirectivityInterface
+	class DirectivityInterfaceSOFA : public DirectivityInterface
 	{
 	public:
 		std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 );
