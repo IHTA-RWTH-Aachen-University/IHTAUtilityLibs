@@ -411,6 +411,28 @@ namespace IHTA::FFT
 		auto output_vector = irfft( input_vector );
 		return std::valarray<T>( output_vector.data( ), output_vector.size( ) );
 	}
+
+	template<typename T>
+	void rfft(const T* input, std::complex<T>* output, std::size_t size)
+	{
+		pocketfft::shape_t axes           = { 0 };
+		pocketfft::shape_t shape          = { size };
+		pocketfft::stride_t stride_input  = { sizeof( T ) };
+		pocketfft::stride_t stride_output = { sizeof( std::complex<T> ) };
+
+		pocketfft::r2c( shape, stride_input, stride_output, axes, pocketfft::FORWARD, input, output, static_cast<T>( 1.0 ) );
+	}
+
+	template<typename T>
+	void irfft(const std::complex<T>* input, T* output, std::size_t size)
+	{
+		pocketfft::shape_t axes           = { 0 };
+		pocketfft::shape_t shape          = { size };
+		pocketfft::stride_t stride_input  = { sizeof( std::complex<T> ) };
+		pocketfft::stride_t stride_output = { sizeof( T ) };
+
+		pocketfft::c2r( shape, stride_input, stride_output, axes, pocketfft::BACKWARD, input, output, static_cast<T>( 1.0 / size ) );
+	}
 } // namespace IHTA::FFT
 
 #endif

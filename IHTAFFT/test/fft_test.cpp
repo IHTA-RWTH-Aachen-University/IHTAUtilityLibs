@@ -133,6 +133,37 @@ TEST_CASE( "IHTA::FFT/fft/valarray", "[IHTAFFT][fft][valarray][PrioHigh]" )
 	}
 }
 
+TEST_CASE( "IHTA::FFT/fft/raw_ptr", "[IHTAFFT][fft][raw_ptr][PrioHigh]" )
+{
+	auto input_data         = read_data_file<float>( "input_data.txt" );
+	auto complex_input_data = read_complex_data_file<float>( "complex_input_data.txt" );
+
+	auto [expected_complex_fft_result_real, expected_complex_fft_result_imag]   = split_complex_vector( read_complex_data_file<float>( "complex_fft_result.txt" ) );
+	auto [expected_complex_ifft_result_real, expected_complex_ifft_result_imag] = split_complex_vector( read_complex_data_file<float>( "complex_ifft_result.txt" ) );
+
+	auto [expected_fft_result_real, expected_fft_result_imag]   = split_complex_vector( read_complex_data_file<float>( "fft_result.txt" ) );
+	auto [expected_ifft_result_real, expected_ifft_result_imag] = split_complex_vector( read_complex_data_file<float>( "ifft_result.txt" ) );
+
+	auto [expected_rfft_result_real, expected_rfft_result_imag] = split_complex_vector( read_complex_data_file<float>( "rfft_result.txt" ) );
+	auto expected_irfft_result                                  = read_data_file<float>( "irfft_result.txt" );
+
+	SECTION( "rfft" )
+	{
+		std::vector<std::complex<float>> rfft_result( ( input_data.size( ) / 2 ) + 1, std::complex<float>( 0, 0 ) );
+		IHTA::FFT::rfft( input_data.data( ), rfft_result.data( ), input_data.size( ) );
+		auto [rfft_result_real, rfft_result_imag] = split_complex_vector( rfft_result );
+		compare_vectors( expected_rfft_result_real, rfft_result_real, EPSILON );
+		compare_vectors( expected_rfft_result_imag, rfft_result_imag, EPSILON );
+	}
+
+	SECTION( "irfft" )
+	{
+		std::vector<float> irfft_result( ( complex_input_data.size( ) - 1 ) * 2, 0.f );
+		IHTA::FFT::irfft( complex_input_data.data( ), irfft_result.data( ), irfft_result.size( ) );
+		compare_vectors( expected_irfft_result, irfft_result, EPSILON );
+	}
+}
+
 TEST_CASE( "IHTA::FFT/fft/exception", "[IHTAFFT][fft][exception][PrioHigh]" )
 {
 	auto input_data      = read_data_file<float>( "input_data.txt" );
