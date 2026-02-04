@@ -33,3 +33,17 @@ index d58d7f7a..9a2af768 100644
  STRING(REGEX REPLACE "#include[ ]+\"ncproplist.h\"" "" PLISTC1 "${PLISTC0}")
  file(APPEND ${CMAKE_CURRENT_BINARY_DIR}/netcdf_proplist.h "${PLISTC1}")
  file(APPEND ${CMAKE_CURRENT_BINARY_DIR}/netcdf_proplist.h "#endif /*NETCDF_PROPLIST_H*/\n")
+diff --git a/libsrc/ncx.h b/libsrc/ncx.h
+index 13e463dd..9964ca5a 100644
+--- a/libsrc/ncx.h
++++ b/libsrc/ncx.h
+@@ -332,6 +332,9 @@ extern int ncx_put_int_int(void *xp, const int *ip, void *fillp);
+  *
+  */
+ 
++#define longlong int64_t
++#define ulonglong uint64_t
++
+ /*---- schar ----------------------------------------------------------------*/
+ extern int
+ ncx_getn_schar_schar (const void **xpp, size_t nelems, schar  *ip);
