@@ -35,23 +35,35 @@ namespace IHTA::Directivity
 {
 	typedef KDTreeVectorOfVectorsAdaptor<std::vector<std::vector<double>>, double> KDTreePositions;
 
+	///
+	/// \brief Struct representing a direction in azimuth and elevation angles (in radians).
+	///
 	struct IHTADIRECTIVITY_EXPORT Direction
 	{
 		float azimuth, elevation; // radians
 	};
 
+	///
+	/// \brief Enumeration of supported data domains.
+	///
 	enum struct Domain
 	{
 		TIME      = 0,
 		FREQUENCY = 1
 	};
 
+	///
+	/// \brief Enumeration of supported orientations.
+	///
 	enum struct Orientation
 	{
 		OUTWARD,
 		INWARD
 	};
 
+	///
+	/// \brief Enumeration to define which dimension defines what.
+	///
 	enum struct DimensionDefiner
 	{
 		NONE,
@@ -61,6 +73,9 @@ namespace IHTA::Directivity
 		DATA_IR
 	};
 
+	///
+	/// \brief Struct defining a SOFA convention.
+	///
 	struct SOFAConvention
 	{
 		std::string name;
@@ -72,40 +87,49 @@ namespace IHTA::Directivity
 		DimensionDefiner definition_E, definition_R, definition_M, definition_N;
 	};
 
+	///
+	/// \brief Struct representing an impulse response.
+	///
 	struct IHTADIRECTIVITY_EXPORT ImpulseResponse
 	{
 		size_t size;
 		std::valarray<double> value, time; // need to have same length
 		Direction direction;
-
-		// ...
 	};
 
+	///
+	/// \brief Struct representing a transfer function.
+	///
 	struct IHTADIRECTIVITY_EXPORT TransferFunction
 	{
 		size_t size;
 		std::valarray<std::complex<double>> value;
 		std::valarray<double> frequency;
 		Direction direction;
-
-		// ...
 	};
 
+	///
+	/// \brief Abstract base class for directivity interfaces.
+	///
 	class IHTADIRECTIVITY_EXPORT DirectivityInterface
 	{
 	public:
-		/// @brief Retrieve the impulse response of a specific direction.
-		/// @param direction The direction in azimuth and elevation angle in radians.
-		/// @param channel (Optional) The requested channel; e.g. left or right ear (0 or 1).
-		/// @return Pointer to a struct containing all samples of the inpule response and corresponding time stamps. Null pointer if the dataset does not contain an
+		///
+		/// \brief Retrieve the impulse response of a specific direction.
+		/// \param direction The direction in azimuth and elevation angle in radians.
+		/// \param channel (Optional) The requested channel; e.g. left or right ear (0 or 1).
+		/// \return Pointer to a struct containing all samples of the impulse response and corresponding time stamps. Null pointer if the dataset does not contain an
 		/// impulse response or if the given direction is invalid.
+		///
 		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 ) = 0;
 
-		/// @brief Retrieve the transfer function of a specific direction.
-		/// @param direction The direction in azimuth and elevation angle in radians.
-		/// @param channel (Optional) The requested channel; e.g. left or right ear (0 or 1).
-		/// @return Pointer to a struct containing all coefficients of the transfer function and corresponding frequency bins. Null pointer if the dataset does not
+		///
+		/// \brief Retrieve the transfer function of a specific direction.
+		/// \param direction The direction in azimuth and elevation angle in radians.
+		/// \param channel (Optional) The requested channel; e.g. left or right ear (0 or 1).
+		/// \return Pointer to a struct containing all coefficients of the transfer function and corresponding frequency bins. Null pointer if the dataset does not
 		/// contain a transfer function or if the given direction is invalid.
+		///
 		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const size_t channel = 0 ) = 0;
 
 		// Metadata
@@ -114,14 +138,40 @@ namespace IHTA::Directivity
 
 		Domain m_Domain;           // = TIME OR FREQUENCY,
 		Orientation m_Orientation; // = OUTWARD or INWARD
-		size_t m_NumChannels; // (m_Orientation == OUTWARD): = m_M or (m_Orientation == INWARD): = m_R
+		size_t m_NumChannels;      // (m_Orientation == OUTWARD): = m_M or (m_Orientation == INWARD): = m_R
 	};
-	/// @brief Loads the contents of a directivity file. Currently supported are .sofa (.daff tbd).
-	/// @param directivity_file Path to the directivity file.
-	/// @return Unique pointer to the directivity interface.
+
+	///
+	/// \brief Loads the contents of a directivity file. Currently supported are .sofa (.daff tbd).
+	/// \param directivity_file Path to the directivity file.
+	/// \return Unique pointer to the directivity interface.
+	///
 	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
+
+	///
+	/// \brief Converts a 3D position to a direction in azimuth and elevation angles.
+	/// \param x X coordinate of the position.
+	/// \param y Y coordinate of the position.
+	/// \param z Z coordinate of the position.
+	/// \return Direction struct containing azimuth and elevation in radians.
+	///
 	Direction convert_position_to_direction( double x, double y, double z );
+
+	///
+	/// \brief Converts a direction in azimuth and elevation angles to a 3D position.
+	/// \param azimuth Azimuth angle in radians.
+	/// \param elevation Elevation angle in radians.
+	/// \return Vector containing the X, Y, and Z coordinates of the position.
+	///
 	std::vector<double> convert_direction_to_position( double azimuth, double elevation );
+
+	///
+	/// \brief Normalizes a 3D vector.
+	/// \param x X coordinate of the vector.
+	/// \param y Y coordinate of the vector.
+	/// \param z Z coordinate of the vector.
+	/// \return Normalized vector as a std::vector<double>.
+	///
 	std::vector<double> normalize( double x, double y, double z );
 } // namespace IHTA::Directivity
 
