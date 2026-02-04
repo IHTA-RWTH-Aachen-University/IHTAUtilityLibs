@@ -31,21 +31,20 @@ std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Directivi
 	find_closest_direction( ret_index, matched_position, direction );
 
 	// Create and return IHTA::Directivity::ImpulseResponse using m_Data at found indices
-	ImpulseResponse impulse_response;
-	impulse_response.direction = convert_position_to_direction( matched_position[0], matched_position[1], matched_position[2] );
-	impulse_response.size      = m_N;
-	impulse_response.time      = std::valarray<double>( m_N );
-	impulse_response.value     = std::valarray<double>( m_N );
-
-	size_t start_index = get_flat_index( ret_index, channel );
+	auto impulse_response       = std::make_unique<ImpulseResponse>( );
+	impulse_response->direction = convert_position_to_direction( matched_position[0], matched_position[1], matched_position[2] );
+	impulse_response->size      = m_N;
+	impulse_response->time      = std::valarray<double>( m_N );
+	impulse_response->value     = std::valarray<double>( m_N );
+	size_t start_index          = get_flat_index( ret_index, channel );
 
 	for( size_t i = 0; i < m_N; i++ )
 	{
-		impulse_response.time     = i / m_SamplingRate;
-		impulse_response.value[i] = m_DataIR[start_index + i];
+		impulse_response->time[i]  = i / m_SamplingRate;
+		impulse_response->value[i] = m_DataIR[start_index + i];
 	}
 
-	return std::make_unique<ImpulseResponse>( impulse_response );
+	return impulse_response;
 }
 
 std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::DirectivityInterfaceSOFA::get_transfer_function( const Direction& direction,
@@ -68,20 +67,19 @@ std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::Directiv
 	find_closest_direction( ret_index, matched_position, direction );
 
 	// Create and return IHTA::Directivity::TransferFunction using m_Data at found indices and m_FrequencyBins
-	TransferFunction transfer_function;
-	transfer_function.direction = convert_position_to_direction( matched_position[0], matched_position[1], matched_position[2] );
-	transfer_function.size      = m_N;
-	transfer_function.frequency = std::valarray<double>( m_N );
-	transfer_function.value     = std::valarray<std::complex<double>>( m_N );
-
+	auto transfer_function = std::make_unique<TransferFunction>( );
+	transfer_function->direction = convert_position_to_direction( matched_position[0], matched_position[1], matched_position[2] );
+	transfer_function->size      = m_N;
+	transfer_function->frequency = std::valarray<double>( m_N );
+	transfer_function->value     = std::valarray<std::complex<double>>( m_N );
 	size_t start_index = get_flat_index( ret_index, channel );
 
 	for( size_t i = 0; i < m_N; i++ )
 	{
-		transfer_function.frequency[i] = m_FrequencyBins[i];
-		transfer_function.value[i]     = m_DataTF[start_index + i];
+		transfer_function->frequency[i] = m_FrequencyBins[i];
+		transfer_function->value[i]     = m_DataTF[start_index + i];
 	}
-	return std::make_unique<TransferFunction>( transfer_function );
+	return transfer_function;
 }
 
 void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t& ret_index, std::vector<double>& matched_position, Direction direction )
