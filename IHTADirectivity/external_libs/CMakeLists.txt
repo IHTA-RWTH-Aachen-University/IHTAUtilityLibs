@@ -104,6 +104,8 @@ CPMAddPackage (
 	NAME nanoflann
 	GITHUB_REPOSITORY jlblancoc/nanoflann
 	GIT_TAG v1.7.1
-	OPTIONS "MASTER_PROJECT_HAS_TARGET_UNINSTALL ON"
+	OPTIONS "MASTER_PROJECT_HAS_TARGET_UNINSTALL ON" "NANOFLANN_BUILD_TESTS OFF"
 	PATCHES ${CMAKE_CURRENT_LIST_DIR}/patches/nanoflann.patch
 )
+
+set_property (TARGET nanoflann_uninstall PROPERTY FOLDER "external_libs")
