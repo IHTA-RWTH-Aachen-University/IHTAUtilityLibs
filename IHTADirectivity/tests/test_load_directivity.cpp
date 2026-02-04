@@ -11,8 +11,8 @@ TEST_CASE( "Load Directivity" )
 	const auto pi                 = std::numbers::pi_v<float>;
 	const float dir_cmp_tolerance = 0.000001; // float precision
 
-	// @TODO: Constant for relative path? -> "./resources/"
-	std::string path_resources = "C:/Users/Tillmann/Documents/libraries/ihtautilitylibs/IHTADirectivity/tests/resources/";
+	std::string path_resources = TEST_RESOURCE_DIR;
+	path_resources += "/";
 
 	SECTION( "Verifiy metadata on real data sets" )
 	{
