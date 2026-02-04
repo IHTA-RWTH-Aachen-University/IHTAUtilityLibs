@@ -7,7 +7,7 @@ std::unique_ptr<const IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Dir
 }
 
 std::unique_ptr<const IHTA::Directivity::TransferFunction> IHTA::Directivity::DirectivityInterfaceDAFF::get_transfer_function( const Direction& direction,
-                                                                                                                               const size_t channel ) const 
+                                                                                                                               const size_t channel ) const
 {
 	throw std::runtime_error( "Not implemented yet." );
 }
