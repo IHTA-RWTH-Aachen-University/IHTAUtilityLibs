@@ -121,7 +121,7 @@ namespace IHTA::Directivity
 		/// \return Pointer to a struct containing all samples of the impulse response and corresponding time stamps. Null pointer if the dataset does not contain an
 		/// impulse response or if the given direction is invalid.
 		///
-		virtual std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 ) = 0;
+		virtual std::unique_ptr<const ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 ) const = 0;
 
 		///
 		/// \brief Retrieve the transfer function of a specific direction.
@@ -130,7 +130,7 @@ namespace IHTA::Directivity
 		/// \return Pointer to a struct containing all coefficients of the transfer function and corresponding frequency bins. Null pointer if the dataset does not
 		/// contain a transfer function or if the given direction is invalid.
 		///
-		virtual std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const size_t channel = 0 ) = 0;
+		virtual std::unique_ptr<const TransferFunction> get_transfer_function( const Direction& direction, const size_t channel = 0 ) const = 0;
 
 		// Metadata
 		std::string m_FileName, m_SofaConvention;
@@ -146,7 +146,7 @@ namespace IHTA::Directivity
 	/// \param directivity_file Path to the directivity file.
 	/// \return Unique pointer to the directivity interface.
 	///
-	IHTADIRECTIVITY_EXPORT std::unique_ptr<DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
+	IHTADIRECTIVITY_EXPORT std::unique_ptr<const DirectivityInterface> load_directivity( std::filesystem::path directivity_file );
 
 	///
 	/// \brief Converts a 3D position to a direction in azimuth and elevation angles.

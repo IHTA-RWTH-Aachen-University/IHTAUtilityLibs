@@ -5,7 +5,7 @@
 
 #include <numbers>
 
-std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load_directivity( std::filesystem::path directivity_file )
+std::unique_ptr<const IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load_directivity( std::filesystem::path directivity_file )
 {
 	std::filesystem::path ext = directivity_file.extension( );
 

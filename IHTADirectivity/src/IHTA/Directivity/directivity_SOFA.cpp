@@ -12,7 +12,8 @@ std::vector<double> import_sofa_positions( const netCDF::NcVar& nc_var, size_t n
 bool check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::vector<std::reference_wrapper<size_t>>>& vec_dims_conv );
 bool check_dimensionality( std::vector<netCDF::NcDim>& dims_file, std::vector<std::reference_wrapper<size_t>>& dims_conv );
 
-std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::DirectivityInterfaceSOFA::get_impulse_response( const Direction& direction, const size_t channel )
+std::unique_ptr<const IHTA::Directivity::ImpulseResponse> IHTA::Directivity::DirectivityInterfaceSOFA::get_impulse_response( const Direction& direction,
+                                                                                                                             const size_t channel ) const
 {
 	if( m_Domain != Domain::TIME )
 	{
@@ -47,8 +48,8 @@ std::unique_ptr<IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Directivi
 	return impulse_response;
 }
 
-std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::DirectivityInterfaceSOFA::get_transfer_function( const Direction& direction,
-                                                                                                                         const size_t channel )
+std::unique_ptr<const IHTA::Directivity::TransferFunction> IHTA::Directivity::DirectivityInterfaceSOFA::get_transfer_function( const Direction& direction,
+                                                                                                                               const size_t channel ) const
 {
 	if( m_Domain != Domain::FREQUENCY )
 	{
@@ -67,12 +68,12 @@ std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::Directiv
 	find_closest_direction( ret_index, matched_position, direction );
 
 	// Create and return IHTA::Directivity::TransferFunction using m_Data at found indices and m_FrequencyBins
-	auto transfer_function = std::make_unique<TransferFunction>( );
+	auto transfer_function       = std::make_unique<TransferFunction>( );
 	transfer_function->direction = convert_position_to_direction( matched_position[0], matched_position[1], matched_position[2] );
 	transfer_function->size      = m_N;
 	transfer_function->frequency = std::valarray<double>( m_N );
 	transfer_function->value     = std::valarray<std::complex<double>>( m_N );
-	size_t start_index = get_flat_index( ret_index, channel );
+	size_t start_index           = get_flat_index( ret_index, channel );
 
 	for( size_t i = 0; i < m_N; i++ )
 	{
@@ -82,7 +83,7 @@ std::unique_ptr<IHTA::Directivity::TransferFunction> IHTA::Directivity::Directiv
 	return transfer_function;
 }
 
-void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t& ret_index, std::vector<double>& matched_position, Direction direction )
+void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t& ret_index, std::vector<double>& matched_position, Direction direction ) const
 {
 	// Check validity of direction
 	const auto pi        = std::numbers::pi_v<float>;
@@ -117,7 +118,7 @@ void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t
 	matched_position = canditate_positions->m_data->at( ret_index );
 }
 
-size_t IHTA::Directivity::DirectivityInterfaceSOFA::get_flat_index( const size_t index, const size_t channel, const size_t sample )
+size_t IHTA::Directivity::DirectivityInterfaceSOFA::get_flat_index( const size_t index, const size_t channel, const size_t sample ) const
 {
 	size_t measurement, receiver;
 	if( m_Orientation == Orientation::OUTWARD )
@@ -145,7 +146,7 @@ size_t IHTA::Directivity::DirectivityInterfaceSOFA::get_flat_index( const size_t
 	return flat_index;
 }
 
-std::unique_ptr<IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load_directivity_sofa( std::filesystem::path directivity_file )
+std::unique_ptr<const IHTA::Directivity::DirectivityInterface> IHTA::Directivity::load_directivity_sofa( std::filesystem::path directivity_file )
 {
 	netCDF::NcFile nc_file;
 	try

@@ -5,8 +5,8 @@ namespace IHTA::Directivity
 	class DirectivityInterfaceSOFA : public DirectivityInterface
 	{
 	public:
-		std::unique_ptr<ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 );
-		std::unique_ptr<TransferFunction> get_transfer_function( const Direction& direction, const size_t channel = 0 );
+		std::unique_ptr<const ImpulseResponse> get_impulse_response( const Direction& direction, const size_t channel = 0 ) const override;
+		std::unique_ptr<const TransferFunction> get_transfer_function( const Direction& direction, const size_t channel = 0 ) const override;
 
 		// public but considered private, only parent class DirectivityInterface will be handled
 
@@ -29,10 +29,10 @@ namespace IHTA::Directivity
 		std::vector<std::complex<double>> m_DataTF; // = Data_Real + i * Data_Imag if TF
 
 	private:
-		void find_closest_direction( size_t& ret_index, std::vector<double>& matched_position, Direction direction );
-		size_t get_flat_index( const size_t measurement, const size_t receiver, const size_t sample = 0 );
+		void find_closest_direction( size_t& ret_index, std::vector<double>& matched_position, Direction direction ) const;
+		size_t get_flat_index( const size_t measurement, const size_t receiver, const size_t sample = 0 ) const;
 	};
 
-	std::unique_ptr<DirectivityInterface> load_directivity_sofa( std::filesystem::path directivity_file );
+	std::unique_ptr<const DirectivityInterface> load_directivity_sofa( std::filesystem::path directivity_file );
 
 } // namespace IHTA::Directivity
