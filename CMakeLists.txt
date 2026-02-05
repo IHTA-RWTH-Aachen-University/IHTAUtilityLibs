@@ -56,7 +56,7 @@ if (WITH_IHTA_INSTRUMENTATION)
 	list (APPEND doc_folder IHTAInstrumentation)
 endif ()
 
-if (WITH_IHTA_INSTRUMENTATION)
+if (WITH_IHTA_FFT)
 	add_subdirectory (IHTAFFT)
 	add_dependencies (${PROJECT_NAME} IHTA::IHTAFFT)
 	list (APPEND doc_folder IHTAFFT)
