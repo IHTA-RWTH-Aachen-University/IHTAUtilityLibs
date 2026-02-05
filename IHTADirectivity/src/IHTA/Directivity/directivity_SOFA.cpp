@@ -27,7 +27,7 @@ std::unique_ptr<const IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Dir
 	}
 
 	size_t ret_index;
-	std::vector<double> matched_position( 3 );
+	std::array<double, 3> matched_position;
 
 	find_closest_direction( ret_index, matched_position, direction );
 
@@ -63,7 +63,7 @@ std::unique_ptr<const IHTA::Directivity::TransferFunction> IHTA::Directivity::Di
 	}
 
 	size_t ret_index;
-	std::vector<double> matched_position( 3 );
+	std::array<double, 3> matched_position;
 
 	find_closest_direction( ret_index, matched_position, direction );
 
@@ -83,7 +83,7 @@ std::unique_ptr<const IHTA::Directivity::TransferFunction> IHTA::Directivity::Di
 	return transfer_function;
 }
 
-void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t& ret_index, std::vector<double>& matched_position, Direction direction ) const
+void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t& ret_index, std::array<double, 3>& matched_position, Direction direction ) const
 {
 	// Check validity of direction
 	const auto pi        = std::numbers::pi_v<float>;
@@ -517,7 +517,7 @@ std::unique_ptr<const IHTA::Directivity::DirectivityInterface> IHTA::Directivity
 	// Merge positions into single emitter positions set
 
 	// Emitters
-	auto tmp_EmitterPosition = std::vector<std::vector<double>>( num_sources * num_emitters );
+	auto tmp_EmitterPosition = std::vector<std::array<double, 3>>( num_sources * num_emitters );
 	for( size_t i_src = 0; i_src < num_sources; i_src++ )
 	{
 		for( size_t i_emt = 0; i_emt < num_emitters; i_emt++ )
@@ -527,11 +527,11 @@ std::unique_ptr<const IHTA::Directivity::DirectivityInterface> IHTA::Directivity
 			               source_positions[3 * i_src + 2] + emitter_positions[3 * i_emt + 2] );
 		}
 	}
-	directivity->m_EmitterPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_EmitterPosition ) );
+	directivity->m_EmitterPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::array<double, 3>>>( tmp_EmitterPosition ) );
 	directivity->m_NumEmitters     = num_sources;
 
 	// Receivers
-	auto tmp_ReceiverPosition = std::vector<std::vector<double>>( num_listeners * num_receivers );
+	auto tmp_ReceiverPosition = std::vector<std::array<double, 3>>( num_listeners * num_receivers );
 
 	for( size_t i_lis = 0; i_lis < num_listeners; i_lis++ )
 	{
@@ -542,7 +542,7 @@ std::unique_ptr<const IHTA::Directivity::DirectivityInterface> IHTA::Directivity
 			               listener_positions[3 * i_lis + 2] + receiver_positions[3 * i_rec + 2] );
 		}
 	}
-	directivity->m_ReceiverPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::vector<double>>>( tmp_ReceiverPosition ) );
+	directivity->m_ReceiverPosition = std::make_unique<KDTreePositions>( 3, std::make_shared<std::vector<std::array<double, 3>>>( tmp_ReceiverPosition ) );
 	directivity->m_NumReceivers     = num_receivers;
 
 	// Return directivity
@@ -578,13 +578,14 @@ IHTA::Directivity::Direction IHTA::Directivity::convert_position_to_direction( d
 	return { az, el };
 }
 
-std::vector<double> IHTA::Directivity::convert_direction_to_position( double azimuth, double elevation )
+std::array<double, 3> IHTA::Directivity::convert_direction_to_position( double azimuth, double elevation )
 {
 	if( std::isnan( azimuth ) )
 	{
 		if( std::isnan( elevation ) )
 		{
-			return std::vector<double>( 3, std::numeric_limits<double>::quiet_NaN( ) );
+			return std::array<double, 3> { std::numeric_limits<double>::quiet_NaN( ), std::numeric_limits<double>::quiet_NaN( ),
+				                           std::numeric_limits<double>::quiet_NaN( ) };
 		}
 		azimuth = 0;
 	}
@@ -596,7 +597,7 @@ std::vector<double> IHTA::Directivity::convert_direction_to_position( double azi
 	return { x, y, z };
 }
 
-std::vector<double> IHTA::Directivity::normalize( double x, double y, double z )
+std::array<double, 3> IHTA::Directivity::normalize( double x, double y, double z )
 {
 	double length = sqrt( x * x + y * y + z * z );
 	return { x / length, y / length, z / length };
@@ -658,10 +659,10 @@ std::vector<double> import_sofa_positions( const netCDF::NcVar& nc_var, size_t n
 					}
 				}
 
-				std::vector<double> cart = IHTA::Directivity::convert_direction_to_position( azimuth, elevation );
-				positions[3 * i]         = cart[0];
-				positions[3 * i + 1]     = cart[1];
-				positions[3 * i + 2]     = cart[2];
+				auto cart            = IHTA::Directivity::convert_direction_to_position( azimuth, elevation );
+				positions[3 * i]     = cart[0];
+				positions[3 * i + 1] = cart[1];
+				positions[3 * i + 2] = cart[2];
 			}
 		}
 		else

@@ -29,11 +29,12 @@
 #include <complex>
 #include <filesystem>
 #include <optional>
+#include <array>
 #include <valarray>
 
 namespace IHTA::Directivity
 {
-	typedef KDTreeVectorOfVectorsAdaptor<std::vector<std::vector<double>>, double> KDTreePositions;
+	typedef KDTreeVectorOfVectorsAdaptor<std::vector<std::array<double, 3>>, double> KDTreePositions;
 
 	///
 	/// \brief Struct representing a direction in azimuth and elevation angles (in radians).
@@ -163,16 +164,16 @@ namespace IHTA::Directivity
 	/// \param elevation Elevation angle in radians.
 	/// \return Vector containing the X, Y, and Z coordinates of the position.
 	///
-	std::vector<double> convert_direction_to_position( double azimuth, double elevation );
+	std::array<double, 3> convert_direction_to_position( double azimuth, double elevation );
 
 	///
 	/// \brief Normalizes a 3D vector.
 	/// \param x X coordinate of the vector.
 	/// \param y Y coordinate of the vector.
 	/// \param z Z coordinate of the vector.
-	/// \return Normalized vector as a std::vector<double>.
+	/// \return Normalized vector as a std::array<double, 3>.
 	///
-	std::vector<double> normalize( double x, double y, double z );
+	std::array<double, 3> normalize( double x, double y, double z );
 } // namespace IHTA::Directivity
 
 #endif

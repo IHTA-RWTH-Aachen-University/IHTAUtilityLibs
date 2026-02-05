@@ -29,7 +29,7 @@ namespace IHTA::Directivity
 		std::vector<std::complex<double>> m_DataTF; // = Data_Real + i * Data_Imag if TF
 
 	private:
-		void find_closest_direction( size_t& ret_index, std::vector<double>& matched_position, Direction direction ) const;
+		void find_closest_direction( size_t& ret_index, std::array<double, 3>& matched_position, Direction direction ) const;
 		size_t get_flat_index( const size_t measurement, const size_t receiver, const size_t sample = 0 ) const;
 	};
 
