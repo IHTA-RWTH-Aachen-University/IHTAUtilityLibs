@@ -96,6 +96,7 @@ namespace IHTA::Directivity
 		size_t size;
 		std::valarray<double> value, time; // need to have same length
 		Direction direction;
+		double sampling_rate;
 	};
 
 	///

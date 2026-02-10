@@ -32,12 +32,13 @@ std::unique_ptr<const IHTA::Directivity::ImpulseResponse> IHTA::Directivity::Dir
 	find_closest_direction( ret_index, matched_position, direction );
 
 	// Create and return IHTA::Directivity::ImpulseResponse using m_Data at found indices
-	auto impulse_response       = std::make_unique<ImpulseResponse>( );
-	impulse_response->direction = convert_position_to_direction( matched_position[0], matched_position[1], matched_position[2] );
-	impulse_response->size      = m_N;
-	impulse_response->time      = std::valarray<double>( m_N );
-	impulse_response->value     = std::valarray<double>( m_N );
-	size_t start_index          = get_flat_index( ret_index, channel );
+	auto impulse_response           = std::make_unique<ImpulseResponse>( );
+	impulse_response->direction     = convert_position_to_direction( matched_position[0], matched_position[1], matched_position[2] );
+	impulse_response->size          = m_N;
+	impulse_response->time          = std::valarray<double>( m_N );
+	impulse_response->value         = std::valarray<double>( m_N );
+	impulse_response->sampling_rate = m_SamplingRate;
+	size_t start_index              = get_flat_index( ret_index, channel );
 
 	for( size_t i = 0; i < m_N; i++ )
 	{
