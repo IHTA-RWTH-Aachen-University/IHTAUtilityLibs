@@ -41,7 +41,8 @@ namespace IHTA::Directivity
 	///
 	struct IHTADIRECTIVITY_EXPORT Direction
 	{
-		float azimuth, elevation; // radians
+		float azimuth;  // radians, [0, 2*pi)
+		float elevation; // radians, [-pi/2, pi/2]
 	};
 
 	///
