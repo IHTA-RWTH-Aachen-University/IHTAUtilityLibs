@@ -23,15 +23,21 @@ ihta_add_library (
 	OUT_TEST TEST_TARGET
 )
 
-target_link_libraries (${PROJECT_NAME} PRIVATE netcdf-cxx4 nanoflann)
+target_link_libraries (
+	${PROJECT_NAME}
+	PRIVATE netcdf-cxx4
+	PUBLIC nanoflann
+)
 
-target_link_libraries (${PROJECT_NAME}_object PRIVATE netcdf-cxx4 nanoflann)
+target_link_libraries (
+	${PROJECT_NAME}_object
+	PRIVATE netcdf-cxx4
+	PUBLIC nanoflann
+)
 
 if (IHTA_DIRECTIVITY_TESTS)
 	target_link_libraries (${TEST_TARGET} PRIVATE nanoflann)
-	target_compile_definitions (
-		${TEST_TARGET} PRIVATE TEST_RESOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/tests/resources"
-	)
+	target_compile_definitions (${TEST_TARGET} PRIVATE TEST_RESOURCE_DIR="${CMAKE_CURRENT_LIST_DIR}/tests/resources")
 endif ()
 install (TARGETS netcdf-cxx4 EXPORT ${PROJECT_NAME}Targets)
 
