@@ -20,6 +20,8 @@ option (BUILD_SHARED_LIBS "Build shared librarys" ON)
 option (WITH_IHTA_TRACKING "Add IHTA Tracking library" ON)
 option (WITH_IHTA_PROFILER "Add IHTA Profiler library" ON)
 option (WITH_IHTA_INSTRUMENTATION "Add IHTA Instrumentation library" ON)
+option (WITH_IHTA_FFT "Add IHTA Instrumentation library" ON)
+option (WITH_IHTA_DIRECTIVITY "Add IHTA directivity library" ON)
 
 # ---End: Options---
 
@@ -52,6 +54,18 @@ if (WITH_IHTA_INSTRUMENTATION)
 	add_subdirectory (IHTAInstrumentation)
 	add_dependencies (${PROJECT_NAME} IHTA::IHTAInstrumentation)
 	list (APPEND doc_folder IHTAInstrumentation)
+endif ()
+
+if (WITH_IHTA_FFT)
+	add_subdirectory (IHTAFFT)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTAFFT)
+	list (APPEND doc_folder IHTAFFT)
+endif ()
+
+if (WITH_IHTA_DIRECTIVITY)
+	add_subdirectory (IHTADirectivity)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTADirectivity)
+	list (APPEND doc_folder IHTADirectivity)
 endif ()
 
 set (DOXY_THEME ${IHTA_CMAKE_COMMON_DOCSTYLE_LANDED})
