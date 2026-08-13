@@ -88,7 +88,7 @@ void IHTA::Directivity::DirectivityInterfaceSOFA::find_closest_direction( size_t
 {
 	// Check validity of direction
 	const auto pi        = std::numbers::pi_v<float>;
-	bool azimuth_valid   = 0 <= direction.azimuth && direction.azimuth < 2 * pi;
+	bool azimuth_valid   = 0 <= direction.azimuth && direction.azimuth <= 2 * pi;
 	bool elevation_valid = -pi / 2 <= direction.elevation && direction.elevation <= pi / 2;
 	if( !( azimuth_valid && elevation_valid ) )
 	{
