@@ -8,8 +8,9 @@ option (IHTA_3D_MATH_UNIT_TESTS "Add unit tests for IHTA3DMath" OFF)
 
 CPMAddPackage (
 	NAME GLM
-	GIT_TAG 0.9.9.8
 	GITHUB_REPOSITORY g-truc/glm
+	GIT_TAG 1.0.3
+	OPTIONS "GLM_BUILD_LIBRARY OFF"
 )
 
 ihta_add_library (
@@ -23,7 +24,7 @@ ihta_add_library (
 	ADD_UNIT_TEST ${IHTA_3D_MATH_UNIT_TESTS}
 )
 
-target_link_libraries (${LIB_TARGET} PRIVATE glm::glm)
+target_link_libraries (${LIB_TARGET} PRIVATE $<BUILD_INTERFACE:glm::glm>)
 
 packageProject (
 	NAME ${PROJECT_NAME}
