@@ -1,0 +1,19 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9f80a5a..e47052f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -157,13 +157,12 @@ configure_file(
+ 
+ option(MASTER_PROJECT_HAS_TARGET_UNINSTALL "uninstall target to master project CMakeLists.txt" OFF)
+ 
+-if(NOT MASTER_PROJECT_HAS_TARGET_UNINSTALL OR NOT TARGET uninstall)
++if(NOT MASTER_PROJECT_HAS_TARGET_UNINSTALL)
+   add_custom_target(uninstall
+     "${CMAKE_COMMAND}" -P "${nanoflann_BINARY_DIR}/cmake_uninstall.cmake")
+ else()
+   add_custom_target(nanoflann_uninstall
+     "${CMAKE_COMMAND}" -P "${nanoflann_BINARY_DIR}/cmake_uninstall.cmake")
+-  add_dependencies(uninstall nanoflann_uninstall)
+ endif()
+ 
+ export(EXPORT nanoflannTargets

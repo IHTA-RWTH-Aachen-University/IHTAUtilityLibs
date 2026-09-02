@@ -42,8 +42,6 @@ stages:
       coverage_report:
         coverage_format: cobertura
         path: $BUILD_DIR/$TARGET/coverage_trim.xml
-  except:
-    - pipelines
   needs: [cmake-build]
 
 clang-format:
@@ -93,9 +91,50 @@ IHTA-instrumentation-unit-test:
   variables:
     TARGET: IHTAInstrumentation
   extends: [.test-base]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - IHTAInstrumentation/**/*
+      allow_failure: true
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"
 
 IHTA-3d-math-unit-test:
   variables:
     TARGET: IHTA3DMath
   extends: [.test-base]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - IHTAFFT/**/*
+      allow_failure: true
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"
 
+IHTA-fft-unit-test:
+  variables:
+    TARGET: IHTAFFT
+  extends: [.test-base]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - IHTAFFT/**/*
+      allow_failure: true
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"
+
+IHTA-directivity-unit-test:
+  variables:
+    TARGET: IHTADirectivity
+  extends: [.test-base]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - IHTADirectivity/**/*
+      allow_failure: true
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"
