@@ -22,160 +22,101 @@
 #ifndef INCLUDE_WATCHER_IHTA_VECTOR
 #define INCLUDE_WATCHER_IHTA_VECTOR
 
+#include <cmath>
+#include <cstddef>
+#include <ostream>
+#include <stdexcept>
+
+#include <glm/glm.hpp>
+#include <glm/gtc/epsilon.hpp>
+#include <glm/gtx/norm.hpp>
+
 #include <IHTA_3d_math_export.h>
 
 namespace IHTA::N3DMath
 {
-	///
-	/// \brief IHTA Vector class.
-	///
-	/// \todo detail description
-	///
-	class IHTA3DMATH_EXPORT Vector
-	{	
+	class IHTA3DMATH_EXPORT IhtaVector3D
+	{
 	public:
-	// Constructor
-	Vector( double x = 0.0, double y = 0.0, double z = 0.0 ) 
-		: x( x ), y( y ), z( z ) { };
+		using value_type = float;
 
-	// Get components X, Y, Z of the vector
-	double getX( ) const;
-	double getY() const;
-	double getZ() const;
-	// Get values
-    void getValues( float values[3] ) const;
+		IhtaVector3D( ) : m_Data( 0.0f ) {}
+		IhtaVector3D( float x, float y, float z ) : m_Data( x, y, z ) {}
+		explicit IhtaVector3D( const glm::vec3& v ) : m_Data( v ) {}
 
-	// Set components X, Y, Z of the vector
-	void setX( double x ) ;
-	void setY( double y );
-	void setZ( double z ) ;
-	// Set values
-    void setValues( double x, double y, double z );
+		float& operator[]( std::size_t i )
+		{
+			switch( i )
+			{
+			case 0: return m_Data.x;
+			case 1: return m_Data.y;
+			case 2: return m_Data.z;
+			default: throw std::out_of_range( "IhtaVector3D index out of range" );
+			}
+		}
 
-	// brief Access a component of the vector.
-    // param component the component to access.
-    // return the a reference to the component value.
-	double& operator[]( const int i ) ;
-	// copydoc operator[](Component)
-	// p const overload.
-	const double& operator[]( const int i ) const;
+		const float& operator[]( std::size_t i ) const
+		{
+			switch( i )
+			{
+			case 0: return m_Data.x;
+			case 1: return m_Data.y;
+			case 2: return m_Data.z;
+			default: throw std::out_of_range( "IhtaVector3D index out of range" );
+			}
+		}
 
-
-
-	// Length of the vector
-	double length( ) const ;
-
-	// Dot product of the vectors
-	double dot( const Vector& other ) const ;
-
-	// Cross product of the vectors
-	Vector cross( const Vector& other ) const ;
-
-   // Clamp a vector to a minimum and maximum
-   // clamp each of the coordinates individually first; 
-    void clamp( const Vector& vector, const Vector& v3Min, const Vector& v3Max );
-    double ComponentWiseClamp( double value, double min, double max ) const;
- 
-
-	// Normalize the vector
-	Vector normalize( ) const;
-
-	// Homogenise the vector
-    Vector homogenise( ) const;
-
-    // Compute absolute value of a vector
-    Vector getAbsolute( ) const;
-
-
-	// Vector addition
-	Vector operator+( const Vector& other ) const ;
-	// Addition of two vectors
-	friend void operator+=( Vector& vector1, const Vector& vector2 );
-	
-	// Vector subtraction
-	Vector operator-( const Vector& other ) const ;
-	// Subtraction of two vectors
-	friend void operator-=( Vector& vector1, const Vector& vector2 );
-
-	// Vector multiplication by scalar
-	Vector operator*( double scalar ) const ;
-	// Vector multiplication by another vector
-	Vector operator*( const Vector& other ) const ;
-	// Multiplication of two vectors
-	friend void operator*=( Vector& vector1, const Vector& vector2 );
-
-	// Vector division by scalar
-	Vector operator/( double scalar ) const;
-	// Vector division by another vector
-	Vector operator/( const Vector& other ) const;
-	// Devision of two vectors
-	friend void operator/=( Vector& vector1, const Vector& vector2 );
-
-	// Check if two vectors are equal
-	bool operator==( const Vector& other ) const ;
-	// Check if two vectors are not equal
-	bool operator!=( const Vector& other ) const ;
-
-
-	// swap with another vector
-	void swap( Vector& other );
-
-	//degree to rad
-    float DegToRad( const float fDegrees );
-
-    //rad to degree
-    float RadToDeg( const float fRadians );
-
-    //get center of the sphere
-    double getCenter( Vector );
-
-    // Get the radius of the sphere.
-    float GetRadius( ) const;
-	
-    // Get the volume of the bounding sphere.
-    float GetVolume( ) const;
-
-	//Checks whether the Vector is valid, i.e. whether or not it contains NaNs or INFs
-    bool CheckForValidity( ) const;
-
-
-
-	// Rotate the current vector around the given axis by the given angle
-    // param axis vector taken as fixed axes
-    // param angle angle to rotate
-    // Return the rotated vector
-    Vector rotate( const Vector& axis, double angle ) const;
-
-
-    // Calculate the distance between the current vector and another vector
-    double distanceTo( const Vector& other ) const;
-
-    // Return string representation of the current vector for debugging and output.
-    std::string toString( ) const;
-/* {
-	std::ostringstream oss;
-	oss << "Vector(" << x << ", " << y << ", " << z << ")";
-	return oss.str( );
-}*/
-
-
-    // Check if the current vector is perpendicular to another vector
-    bool isOrthogonal( const Vector& other ) const;
-
-
-    // Initialise a vector from an array
-    static Vector fromArray( const double arr[3] );
-
-
-    // Project the current vector onto another vector
-    Vector projectOnto( const Vector& other ) const;
-
-    // Translates the current vector by the specified offset
-    Vector translate( const Vector& offset ) const;
-
+		void SetValues( float x, float y, float z ) { m_Data = glm::vec3( x, y, z ); }
+		float GetLength( ) const { return glm::length( m_Data ); }
+		void Normalize( )
+		{
+			const auto len = glm::length( m_Data );
+			if( len > 0.0f )
+				m_Data /= len;
+		}
+		IhtaVector3D Normalized( ) const
+		{
+			const auto len = glm::length( m_Data );
+			return len > 0.0f ? IhtaVector3D( m_Data / len ) : IhtaVector3D( 0.0f, 0.0f, 0.0f );
+		}
+		float Dot( const IhtaVector3D& other ) const { return glm::dot( m_Data, other.m_Data ); }
+		IhtaVector3D Cross( const IhtaVector3D& other ) const { return IhtaVector3D( glm::cross( m_Data, other.m_Data ) ); }
+		IhtaVector3D operator+( const IhtaVector3D& other ) const { return IhtaVector3D( m_Data + other.m_Data ); }
+		IhtaVector3D operator-( const IhtaVector3D& other ) const { return IhtaVector3D( m_Data - other.m_Data ); }
+		IhtaVector3D operator*( float scalar ) const { return IhtaVector3D( m_Data * scalar ); }
+		friend IhtaVector3D operator*( float scalar, const IhtaVector3D& v ) { return v * scalar; }
+		IhtaVector3D operator/( float scalar ) const { return IhtaVector3D( m_Data / scalar ); }
+		IhtaVector3D& operator+=( const IhtaVector3D& other )
+		{
+			m_Data += other.m_Data;
+			return *this;
+		}
+		IhtaVector3D& operator-=( const IhtaVector3D& other )
+		{
+			m_Data -= other.m_Data;
+			return *this;
+		}
+		bool operator==( const IhtaVector3D& other ) const { return glm::all( glm::epsilonEqual( m_Data, other.m_Data, 1.0e-5f ) ); }
+		bool operator!=( const IhtaVector3D& other ) const { return !( *this == other ); }
+		glm::vec3& GetGLMVector( ) { return m_Data; }
+		const glm::vec3& GetGLMVector( ) const { return m_Data; }
+		operator glm::vec3( ) const { return m_Data; }
+		friend std::ostream& operator<<( std::ostream& os, const IhtaVector3D& v )
+		{
+			os << "(" << v[0] << ", " << v[1] << ", " << v[2] << ")";
+			return os;
+		}
 
 	private:
-	   double vector[3],x,y,z;
+		glm::vec3 m_Data;
+	};
+
+	using Vector = IhtaVector3D;
+	using VistaVector3D = IhtaVector3D;
+
 } // namespace IHTA::N3DMath
+
+using IhtaVector3D = IHTA::N3DMath::IhtaVector3D;
+using VistaVector3D = IHTA::N3DMath::IhtaVector3D;
 
 #endif
