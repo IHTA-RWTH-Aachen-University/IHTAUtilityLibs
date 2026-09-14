@@ -15,6 +15,5 @@
  *
  */
 
-#include "IHTA/3DMath/vector.h"
+#include "IHTA/3DMath/3d_math.h"
 
-void foo( ) {}

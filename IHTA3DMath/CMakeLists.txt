@@ -6,12 +6,34 @@ project (
 
 option (IHTA_3D_MATH_UNIT_TESTS "Add unit tests for IHTA3DMath" OFF)
 
+set (IHTA_3D_MATH_GLM_VERSION 1.0.3)
 CPMAddPackage (
 	NAME GLM
 	GITHUB_REPOSITORY g-truc/glm
-	GIT_TAG 1.0.3
-	OPTIONS "GLM_BUILD_LIBRARY OFF"
+	GIT_TAG ${IHTA_3D_MATH_GLM_VERSION}
+	OPTIONS "GLM_BUILD_LIBRARY OFF" "GLM_BUILD_INSTALL OFF"
 )
+
+# GLM's own install option also creates a global "uninstall" target, which
+# collides with Eigen when both are dependencies. Install its headers and CMake
+# targets here so the public GLM dependency works for installed consumers too.
+if (GLM_ADDED)
+	include (GNUInstallDirs)
+	include (CMakePackageConfigHelpers)
+	install (TARGETS glm glm-header-only EXPORT IHTA3DMathGLMTargets)
+	install (DIRECTORY "${GLM_SOURCE_DIR}/glm" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+			 PATTERN "CMakeLists.txt" EXCLUDE)
+	install (EXPORT IHTA3DMathGLMTargets NAMESPACE glm:: FILE glmConfig.cmake
+			 DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glm)
+	write_basic_package_version_file (
+		"${CMAKE_CURRENT_BINARY_DIR}/glmConfigVersion.cmake"
+		VERSION ${IHTA_3D_MATH_GLM_VERSION}
+		COMPATIBILITY AnyNewerVersion
+		ARCH_INDEPENDENT
+	)
+	install (FILES "${CMAKE_CURRENT_BINARY_DIR}/glmConfigVersion.cmake"
+			 DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glm)
+endif ()
 
 ihta_add_library (
 	NAME ${PROJECT_NAME}
@@ -24,7 +46,7 @@ ihta_add_library (
 	ADD_UNIT_TEST ${IHTA_3D_MATH_UNIT_TESTS}
 )
 
-target_link_libraries (${LIB_TARGET} PRIVATE $<BUILD_INTERFACE:glm::glm>)
+target_link_libraries (${LIB_TARGET} PUBLIC glm::glm)
 
 packageProject (
 	NAME ${PROJECT_NAME}
@@ -32,7 +54,7 @@ packageProject (
 	BINARY_DIR ${PROJECT_BINARY_DIR}
 	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
 	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-	DEPENDENCIES ""
+	DEPENDENCIES "glm"
 	COMPATIBILITY ExactVersion
 	NAMESPACE IHTA
 	DISABLE_VERSION_SUFFIX YES

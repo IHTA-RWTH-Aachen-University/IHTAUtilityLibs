@@ -22,101 +22,144 @@
 #ifndef INCLUDE_WATCHER_IHTA_VECTOR
 #define INCLUDE_WATCHER_IHTA_VECTOR
 
+#include <glm/glm.hpp>
+#include <IHTA_3d_math_export.h>
+
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <ostream>
 #include <stdexcept>
+#include <type_traits>
 
-#include <glm/glm.hpp>
-#include <glm/gtc/epsilon.hpp>
-#include <glm/gtx/norm.hpp>
-
-#include <IHTA_3d_math_export.h>
+// Optional conversion templates instantiate only in code using the real type.
+// IHTA3DMath itself neither includes nor links ViSTA.
+class VistaVector3D;
 
 namespace IHTA::N3DMath
 {
-	class IHTA3DMATH_EXPORT IhtaVector3D
+/** GLM-backed spatial vector with VistaVector3D's homogeneous-coordinate API.
+ * Geometry acts on xyz; ordinary arithmetic preserves the left operand's w.
+ * The separate w keeps GetGLMVector() a mutable glm::vec3 reference.
+ */
+class IHTA3DMATH_EXPORT IhtaVector
+{
+public:
+	using value_type = float;
+
+	IhtaVector() : m_Data(0.0f), m_W(1.0f) {}
+	IhtaVector(float x, float y, float z, float w = 1.0f) : m_Data(x, y, z), m_W(w) {}
+	explicit IhtaVector(const glm::vec3& vector, float w = 1.0f) : m_Data(vector), m_W(w) {}
+	explicit IhtaVector(const glm::vec4& vector) : m_Data(vector), m_W(vector.w) {}
+	explicit IhtaVector(const float values[3]) : IhtaVector(values[0], values[1], values[2]) {}
+	explicit IhtaVector(const double values[3])
+	    : IhtaVector(static_cast<float>(values[0]), static_cast<float>(values[1]), static_cast<float>(values[2])) {}
+
+	template<class T, std::enable_if_t<std::is_same_v<T, ::VistaVector3D>, int> = 0>
+	IhtaVector(const T& vector) : IhtaVector(vector[0], vector[1], vector[2], vector[3]) {}
+	template<class T, std::enable_if_t<std::is_same_v<T, ::VistaVector3D>, int> = 0>
+	operator T() const { return T(m_Data.x, m_Data.y, m_Data.z, m_W); }
+
+	float& operator[](std::size_t index)
 	{
-	public:
-		using value_type = float;
+		if (index > 3) throw std::out_of_range("IhtaVector index out of range");
+		return index == 3 ? m_W : m_Data[static_cast<glm::length_t>(index)];
+	}
+	const float& operator[](std::size_t index) const
+	{
+		if (index > 3) throw std::out_of_range("IhtaVector index out of range");
+		return index == 3 ? m_W : m_Data[static_cast<glm::length_t>(index)];
+	}
 
-		IhtaVector3D( ) : m_Data( 0.0f ) {}
-		IhtaVector3D( float x, float y, float z ) : m_Data( x, y, z ) {}
-		explicit IhtaVector3D( const glm::vec3& v ) : m_Data( v ) {}
+	void SetValues(float x, float y, float z, float w = 1.0f) { m_Data = glm::vec3(x, y, z); m_W = w; }
+	void SetValues(double x, double y, double z, double w = 1.0)
+	{
+		m_Data = glm::vec3(x, y, z); m_W = static_cast<float>(w);
+	}
+	template<class T> void SetValues(const T values[3]) { m_Data = glm::vec3(values[0], values[1], values[2]); }
+	template<class T> void GetValues(T values[3]) const { GetValues(values[0], values[1], values[2]); }
+	template<class T> void GetValues(T& x, T& y, T& z) const
+	{
+		x = static_cast<T>(m_Data.x); y = static_cast<T>(m_Data.y); z = static_cast<T>(m_Data.z);
+	}
+	template<class T> void GetValues(T& x, T& y, T& z, T& w) const
+	{
+		GetValues(x, y, z); w = static_cast<T>(m_W);
+	}
 
-		float& operator[]( std::size_t i )
-		{
-			switch( i )
-			{
-			case 0: return m_Data.x;
-			case 1: return m_Data.y;
-			case 2: return m_Data.z;
-			default: throw std::out_of_range( "IhtaVector3D index out of range" );
-			}
-		}
+	float GetLength() const { return glm::length(m_Data); }
+	float GetLengthSquared() const { return glm::dot(m_Data, m_Data); }
+	void Normalize()
+	{
+		if (std::isfinite(1.0f / GetLength())) m_Data = glm::normalize(m_Data);
+	}
+	IhtaVector GetNormalized() const
+	{
+		return std::isfinite(1.0f / GetLength()) ? IhtaVector(glm::normalize(m_Data), m_W) : IhtaVector();
+	}
+	IhtaVector Normalized() const { return GetNormalized(); }
+	void Homogenize()
+	{
+		if (m_W < std::numeric_limits<float>::epsilon()) { m_W = 0.0f; return; }
+		m_Data /= m_W; m_W = 1.0f;
+	}
+	IhtaVector GetHomogenized() const
+	{
+		return m_W < std::numeric_limits<float>::epsilon() ? *this : IhtaVector(m_Data / m_W);
+	}
+	IhtaVector GetAbsolute() const { return IhtaVector(glm::abs(m_Data), glm::abs(m_W)); }
+	void SetToZeroVector() { m_Data = glm::vec3(0.0f); m_W = 1.0f; }
+	bool GetIsZeroVector() const { return glm::all(glm::equal(m_Data, glm::vec3(0.0f))); }
+	bool CheckForValidity() const
+	{
+		return !glm::any(glm::isnan(m_Data)) && !glm::any(glm::isinf(m_Data)) && std::isfinite(m_W);
+	}
+	float Dot(const IhtaVector& other) const { return glm::dot(m_Data, other.m_Data); }
+	IhtaVector Cross(const IhtaVector& other) const { return IhtaVector(glm::cross(m_Data, other.m_Data)); }
+	IhtaVector Interpolate(const IhtaVector& end, float fraction) const { return IhtaVector(glm::mix(m_Data, end.m_Data, fraction)); }
+	IhtaVector ComponentWiseProduct(const IhtaVector& other) const { return IhtaVector(m_Data * other.m_Data); }
+	void ComponentWiseClamp(const IhtaVector& minimum, const IhtaVector& maximum)
+	{
+		m_Data = glm::clamp(m_Data, minimum.m_Data, maximum.m_Data);
+	}
+	IhtaVector GetComponentWiseClamp(const IhtaVector& minimum, const IhtaVector& maximum) const
+	{
+		return IhtaVector(glm::clamp(m_Data, minimum.m_Data, maximum.m_Data), m_W);
+	}
 
-		const float& operator[]( std::size_t i ) const
-		{
-			switch( i )
-			{
-			case 0: return m_Data.x;
-			case 1: return m_Data.y;
-			case 2: return m_Data.z;
-			default: throw std::out_of_range( "IhtaVector3D index out of range" );
-			}
-		}
+	IhtaVector operator-() const { return IhtaVector(-m_Data, m_W); }
+	IhtaVector operator+(const IhtaVector& other) const { return IhtaVector(m_Data + other.m_Data, m_W); }
+	IhtaVector operator-(const IhtaVector& other) const { return IhtaVector(m_Data - other.m_Data, m_W); }
+	IhtaVector operator*(float scalar) const { return IhtaVector(m_Data * scalar, m_W); }
+	IhtaVector operator/(float scalar) const { return IhtaVector(m_Data / scalar, m_W); }
+	float operator*(const IhtaVector& other) const { return Dot(other); }
+	friend IhtaVector operator*(float scalar, const IhtaVector& vector) { return vector * scalar; }
+	IhtaVector& operator+=(const IhtaVector& other) { m_Data += other.m_Data; return *this; }
+	IhtaVector& operator-=(const IhtaVector& other) { m_Data -= other.m_Data; return *this; }
+	IhtaVector& operator*=(float scalar) { m_Data *= scalar; return *this; }
+	IhtaVector& operator/=(float scalar) { m_Data /= scalar; return *this; }
+	bool operator==(const IhtaVector& other) const { return glm::all(glm::equal(m_Data, other.m_Data)) && m_W == other.m_W; }
+	bool operator!=(const IhtaVector& other) const { return !(*this == other); }
 
-		void SetValues( float x, float y, float z ) { m_Data = glm::vec3( x, y, z ); }
-		float GetLength( ) const { return glm::length( m_Data ); }
-		void Normalize( )
-		{
-			const auto len = glm::length( m_Data );
-			if( len > 0.0f )
-				m_Data /= len;
-		}
-		IhtaVector3D Normalized( ) const
-		{
-			const auto len = glm::length( m_Data );
-			return len > 0.0f ? IhtaVector3D( m_Data / len ) : IhtaVector3D( 0.0f, 0.0f, 0.0f );
-		}
-		float Dot( const IhtaVector3D& other ) const { return glm::dot( m_Data, other.m_Data ); }
-		IhtaVector3D Cross( const IhtaVector3D& other ) const { return IhtaVector3D( glm::cross( m_Data, other.m_Data ) ); }
-		IhtaVector3D operator+( const IhtaVector3D& other ) const { return IhtaVector3D( m_Data + other.m_Data ); }
-		IhtaVector3D operator-( const IhtaVector3D& other ) const { return IhtaVector3D( m_Data - other.m_Data ); }
-		IhtaVector3D operator*( float scalar ) const { return IhtaVector3D( m_Data * scalar ); }
-		friend IhtaVector3D operator*( float scalar, const IhtaVector3D& v ) { return v * scalar; }
-		IhtaVector3D operator/( float scalar ) const { return IhtaVector3D( m_Data / scalar ); }
-		IhtaVector3D& operator+=( const IhtaVector3D& other )
-		{
-			m_Data += other.m_Data;
-			return *this;
-		}
-		IhtaVector3D& operator-=( const IhtaVector3D& other )
-		{
-			m_Data -= other.m_Data;
-			return *this;
-		}
-		bool operator==( const IhtaVector3D& other ) const { return glm::all( glm::epsilonEqual( m_Data, other.m_Data, 1.0e-5f ) ); }
-		bool operator!=( const IhtaVector3D& other ) const { return !( *this == other ); }
-		glm::vec3& GetGLMVector( ) { return m_Data; }
-		const glm::vec3& GetGLMVector( ) const { return m_Data; }
-		operator glm::vec3( ) const { return m_Data; }
-		friend std::ostream& operator<<( std::ostream& os, const IhtaVector3D& v )
-		{
-			os << "(" << v[0] << ", " << v[1] << ", " << v[2] << ")";
-			return os;
-		}
+	glm::vec3& GetGLMVector() { return m_Data; }
+	const glm::vec3& GetGLMVector() const { return m_Data; }
+	operator glm::vec3() const { return m_Data; }
+	friend std::ostream& operator<<(std::ostream& stream, const IhtaVector& vector)
+	{
+		return stream << "(" << vector[0] << ", " << vector[1] << ", " << vector[2] << " | " << vector[3] << ")";
+	}
 
-	private:
-		glm::vec3 m_Data;
-	};
+private:
+	glm::vec3 m_Data;
+	float m_W;
+};
 
-	using Vector = IhtaVector3D;
-	using VistaVector3D = IhtaVector3D;
+using IhtaVector3D = IhtaVector;
+using Vector = IhtaVector;
 
 } // namespace IHTA::N3DMath
 
+using IhtaVector = IHTA::N3DMath::IhtaVector;
 using IhtaVector3D = IHTA::N3DMath::IhtaVector3D;
-using VistaVector3D = IHTA::N3DMath::IhtaVector3D;
 
 #endif
