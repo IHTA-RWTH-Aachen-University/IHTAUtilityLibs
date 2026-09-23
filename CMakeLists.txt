@@ -46,7 +46,7 @@ if (WITH_IHTA_TRACKING)
 endif ()
 
 if (WITH_IHTA_PROFILER)
-	add_subdirectory (IHTAPROFILER)
+	add_subdirectory (IHTAProfiler)
 	add_dependencies (${PROJECT_NAME} IHTA::IHTAProfiler)
 	list (APPEND doc_folder IHTAProfiler)
 endif ()

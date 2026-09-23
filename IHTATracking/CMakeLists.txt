@@ -9,8 +9,10 @@ option (IHTATRACKING_APPS "Add the applications for the IHTATracking lib" ON)
 
 add_subdirectory (external_libs)
 
+if (WIN32)
 # Find package settings
 find_package (NatNetSDK REQUIRED)
+endif()
 
 ihta_add_library (
 	NAME ${PROJECT_NAME}
