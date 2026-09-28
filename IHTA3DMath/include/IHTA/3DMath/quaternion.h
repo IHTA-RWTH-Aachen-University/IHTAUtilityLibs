@@ -32,7 +32,7 @@ struct VistaEulerAngles;
 
 namespace IHTA::N3DMath
 {
-struct IHTA3DMATH_EXPORT IhtaEulerAngles
+struct IhtaEulerAngles
 {
 	IhtaEulerAngles(float roll = 0.0f, float pitch = 0.0f, float yaw = 0.0f) : a(roll), b(pitch), c(yaw) {}
 	template<class T, std::enable_if_t<std::is_same_v<T, ::VistaEulerAngles>, int> = 0>
@@ -43,7 +43,7 @@ struct IHTA3DMATH_EXPORT IhtaEulerAngles
 };
 
 /** Normalized rotation axis and angle in radians, using ViSTA's member names. */
-class IHTA3DMATH_EXPORT IhtaAxisAndAngle
+class IhtaAxisAndAngle
 {
 public:
 	IhtaAxisAndAngle() : m_v3Axis(0.0f, 0.0f, 1.0f), m_fAngle(0.0f) {}
@@ -60,7 +60,7 @@ public:
  * Use Rotate(vector) to rotate. Quaternion/vector multiplication is a Hamilton
  * product with the pure quaternion (x,y,z,0), as in VistaQuaternion.
  */
-class IHTA3DMATH_EXPORT IhtaQuaternion
+class IhtaQuaternion
 {
 public:
 	using value_type = float;

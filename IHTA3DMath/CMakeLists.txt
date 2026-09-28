@@ -13,19 +13,18 @@ CPMAddPackage (
 	OPTIONS "GLM_BUILD_LIBRARY OFF" "GLM_BUILD_INSTALL OFF"
 )
 
+# Header-only library: consumers compile the inline definitions themselves.
+add_library (${PROJECT_NAME} INTERFACE)
+add_library (IHTA::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
 
-ihta_add_library (
-	NAME ${PROJECT_NAME}
-	SOURCES include/IHTA/3DMath/3d_math.h include/IHTA/3DMath/vector.h include/IHTA/3DMath/quaternion.h src/IHTA/3DMath/vector.cpp
-	NAMESPACE IHTA
-	IDE_FOLDER IHTAUtilityLibs
-	OUT_LIB LIB_TARGET
-	OUT_TEST TEST_TARGET
-	TEST_SOURCES test/dummy.cpp
-	ADD_UNIT_TEST ${IHTA_3D_MATH_UNIT_TESTS}
+target_include_directories (
+	${PROJECT_NAME} INTERFACE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+							  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+target_compile_features (${PROJECT_NAME} INTERFACE cxx_std_17)
 
-target_link_libraries (${LIB_TARGET} PUBLIC $<BUILD_INTERFACE:glm::glm>)
+# Supply GLM while building this source tree. Installed consumers provide GLM.
+target_link_libraries (${PROJECT_NAME} INTERFACE $<BUILD_INTERFACE:glm::glm>)
 
 packageProject (
 	NAME ${PROJECT_NAME}
@@ -33,17 +32,19 @@ packageProject (
 	BINARY_DIR ${PROJECT_BINARY_DIR}
 	INCLUDE_DIR ${PROJECT_SOURCE_DIR}/include
 	INCLUDE_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-	DEPENDENCIES "glm"
+	DEPENDENCIES ""
 	COMPATIBILITY ExactVersion
 	NAMESPACE IHTA
 	DISABLE_VERSION_SUFFIX YES
 	VERSION_HEADER "IHTA_3d_math_version.h"
-	EXPORT_HEADER "IHTA_3d_math_export.h"
 )
 
-# Needed so the object library knows the location of the generated headers from packageProject.
-target_include_directories (${LIB_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
-
 if (IHTA_3D_MATH_UNIT_TESTS)
-	target_include_directories (${TEST_TARGET} PUBLIC "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/PackageProjectInclude>")
+	ihta_add_test (
+		NAME ${PROJECT_NAME}_test
+		IDE_FOLDER IHTAUtilityLibs
+		SOURCES test/dummy.cpp
+		COV_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/include
+	)
+	target_link_libraries (${PROJECT_NAME}_test PRIVATE IHTA::${PROJECT_NAME})
 endif ()

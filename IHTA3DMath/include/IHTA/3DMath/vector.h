@@ -23,7 +23,6 @@
 #define INCLUDE_WATCHER_IHTA_VECTOR
 
 #include <glm/glm.hpp>
-#include <IHTA_3d_math_export.h>
 
 #include <cmath>
 #include <cstddef>
@@ -42,7 +41,7 @@ namespace IHTA::N3DMath
  * Geometry acts on xyz; ordinary arithmetic preserves the left operand's w.
  * The separate w keeps GetGLMVector() a mutable glm::vec3 reference.
  */
-class IHTA3DMATH_EXPORT IhtaVector
+class IhtaVector
 {
 public:
 	using value_type = float;
