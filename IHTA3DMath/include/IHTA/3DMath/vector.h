@@ -154,7 +154,6 @@ private:
 };
 
 using IhtaVector3D = IhtaVector;
-using Vector = IhtaVector;
 
 } // namespace IHTA::N3DMath
 
