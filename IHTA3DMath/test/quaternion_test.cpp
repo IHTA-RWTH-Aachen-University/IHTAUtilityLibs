@@ -305,3 +305,46 @@ TEST_CASE( "Quaternion equality, comparison and validity", "[IHTA3DMath][quatern
 	}
 }
 
+
+TEST_CASE( "Quaternion from two directions rotates the source onto the target", "[IHTA3DMath][quaternion][directions]" )
+{
+	// Check the resulting rotation, rather than repeating the constructor's GLM call.
+	const auto checkRotation = []( const IhtaVector& from, const IhtaVector& to ) {
+		const IhtaQuaternion rotation( from, to );
+		REQUIRE( rotation.CheckForValidity( ) );
+		CheckScalar( rotation.GetLength( ), 1.0f );
+		CheckVector( rotation.Rotate( from.GetNormalized( ) ), to.GetNormalized( ).GetGLMVector( ) );
+		CheckScalar( rotation.Rotate( from ).GetLength( ), from.GetLength( ) );
+	};
+
+	SECTION( "Positive X rotates onto positive Y with a positive 90-degree turn" )
+	{
+		const IhtaVector from( 1, 0, 0 ), to( 0, 1, 0 );
+		checkRotation( from, to );
+		const float halfSqrtTwo = std::sqrt( 0.5f );
+		CheckQuaternion( IhtaQuaternion( from, to ), glm::quat( halfSqrtTwo, 0, 0, halfSqrtTwo ) );
+	}
+	SECTION( "Unequal lengths and homogeneous components do not affect direction" )
+	{
+		checkRotation( IhtaVector( 2, -1, 3, 9 ), IhtaVector( -4, 2, 7, -5 ) );
+	}
+	SECTION( "Aligned directions produce identity" )
+	{
+		const IhtaVector from( 2, -1, 3 );
+		checkRotation( from, 3.0f * from );
+		CheckQuaternion( IhtaQuaternion( from, 3.0f * from ), glm::quat( 1, 0, 0, 0 ) );
+	}
+	SECTION( "Opposite directions produce a valid half turn" )
+	{
+		for( const IhtaVector from : { IhtaVector( 1, 0, 0 ), IhtaVector( 0, 1, 0 ),
+		                              IhtaVector( 0, 0, 1 ), IhtaVector( 2, -1, 3 ) } )
+			checkRotation( from, -from );
+	}
+	SECTION( "A zero source or target produces identity" )
+	{
+		const IhtaVector direction( 2, -1, 3 ), zero;
+		CheckQuaternion( IhtaQuaternion( zero, direction ), glm::quat( 1, 0, 0, 0 ) );
+		CheckQuaternion( IhtaQuaternion( direction, zero ), glm::quat( 1, 0, 0, 0 ) );
+		CheckQuaternion( IhtaQuaternion( zero, zero ), glm::quat( 1, 0, 0, 0 ) );
+	}
+}
