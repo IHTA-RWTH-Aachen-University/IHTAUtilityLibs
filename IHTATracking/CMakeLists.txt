@@ -10,9 +10,9 @@ option (IHTATRACKING_APPS "Add the applications for the IHTATracking lib" ON)
 add_subdirectory (external_libs)
 
 if (WIN32)
-# Find package settings
-find_package (NatNetSDK REQUIRED)
-endif()
+	# Find package settings
+	find_package (NatNetSDK REQUIRED)
+endif ()
 
 ihta_add_library (
 	NAME ${PROJECT_NAME}
@@ -27,13 +27,14 @@ target_link_libraries (${LIB_TARGET} PRIVATE ART::DTrackSDK)
 
 if (WIN32)
 	target_link_libraries (${LIB_TARGET} PRIVATE NatNetSDK::NatNetSDK)
-endif ()
 
-add_custom_command (
-	TARGET ${LIB_TARGET}
-	POST_BUILD
-	COMMAND ${CMAKE_COMMAND} -E copy_if_different ${NatNetSDK_BINARIES} ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-)
+	add_custom_command (
+		TARGET ${LIB_TARGET}
+		POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${NatNetSDK_BINARIES} $<TARGET_FILE_DIR:${LIB_TARGET}>
+		VERBATIM
+	)
+endif ()
 
 packageProject (
 	NAME ${PROJECT_NAME}

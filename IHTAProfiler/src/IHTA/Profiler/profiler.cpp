@@ -65,12 +65,9 @@ namespace IHTA::Profiler
 
 #if _MSC_VER >= 1900 && FALSE
 #	define MAGIC_STATICS
-#	define THREAD_LOCAL thread_local
-#else
-#	define THREAD_LOCAL __declspec( thread )
 #endif
 
-	static THREAD_LOCAL SProfilerThreadStorage* THIS_THREAD = nullptr;
+	static thread_local SProfilerThreadStorage* THIS_THREAD = nullptr;
 
 	///
 	/// \brief Profiler class.

@@ -6,6 +6,9 @@ project (
 
 option (IHTA_DIRECTIVITY_TESTS "Add unit test for IHTADirectivity" OFF)
 
+# The shared library needs PIC in its object library and static dependencies.
+set (CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 add_subdirectory (external_libs)
 
 ihta_add_library (

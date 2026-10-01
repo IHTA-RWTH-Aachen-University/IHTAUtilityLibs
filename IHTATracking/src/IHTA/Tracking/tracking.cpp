@@ -18,7 +18,9 @@
 #include "IHTA/Tracking/tracking.h"
 
 #include "ART_tracking.h"
-#include "OptiTrack_tracking.h"
+#ifdef _WIN32
+#	include "OptiTrack_tracking.h"
+#endif
 
 #include <memory>
 #include <stdexcept>
@@ -33,7 +35,11 @@ std::unique_ptr<IHTA::Tracking::ITrackingInterface> IHTA::Tracking::CTrackingFac
 		case Types::ART:
 			return std::make_unique<CARTTracking>( );
 		case Types::Optitrack:
+#ifdef _WIN32
 			return std::make_unique<COptiTrackTracking>( );
+#else
+			throw std::runtime_error( "The OptiTrack backend is only available on Windows in this build." );
+#endif
 		default:
 			throw std::runtime_error( "It seems, a new tracking type was added without adding a method to the factory." );
 	}

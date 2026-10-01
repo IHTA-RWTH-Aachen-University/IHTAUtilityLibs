@@ -11,6 +11,8 @@ if (DTrackSDK_ADDED)
 		${DTrackSDK_SOURCE_DIR}/src/DTrackNet.cpp ${DTrackSDK_SOURCE_DIR}/src/DTrackParse.cpp
 		${DTrackSDK_SOURCE_DIR}/src/DTrackParser.cpp ${DTrackSDK_SOURCE_DIR}/Compatibility/DTrack2/DTrack2.cpp
 	)
+	# DTrackSDK is linked into the shared IHTATracking library.
+	set_target_properties (DTrackSDK PROPERTIES POSITION_INDEPENDENT_CODE ON)
 	add_library (ART::DTrackSDK ALIAS DTrackSDK)
 
 	target_include_directories (
