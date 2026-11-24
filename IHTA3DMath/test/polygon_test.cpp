@@ -37,7 +37,7 @@ TEST_CASE( "Polygon copies points and handles degenerate input", "[IHTA3DMath][p
 	REQUIRE( *output[0] == IhtaVector( 1, 2, 3 ) );
 	REQUIRE( polygon.GetUpVector( ) == IhtaVector( 0, 0, 1 ) );
 
-	polygon.SetPolyPoints( std::vector<IhtaVector*>{} );
+	polygon.SetPolyPoints( std::vector<IhtaVector*> {} );
 	polygon.GetPolyPoints( output );
 	REQUIRE( output.empty( ) );
 }

@@ -1,7 +1,6 @@
 #include <IHTA/3DMath/vector.h>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -25,12 +24,12 @@ namespace
 		}
 		REQUIRE( actual[3] == w );
 	}
-}
+} // namespace
 
 TEST_CASE( "Vector construction and access", "[IHTA3DMath][vector][contract]" )
 {
 	const glm::vec3 expected( -2, 3, 7 );
-	const float floats[] = { -2, 3, 7 };
+	const float floats[]   = { -2, 3, 7 };
 	const double doubles[] = { -2, 3, 7 };
 
 	SECTION( "Constructors and type alias" )
@@ -53,7 +52,8 @@ TEST_CASE( "Vector construction and access", "[IHTA3DMath][vector][contract]" )
 		CheckVector( value, expected, 9 );
 		float output[] = { 0, 0, 0, 99 };
 		value.GetValues( output );
-		for( int i = 0; i < 3; ++i ) REQUIRE( output[i] == expected[i] );
+		for( int i = 0; i < 3; ++i )
+			REQUIRE( output[i] == expected[i] );
 		REQUIRE( output[3] == 99 ); // Array access writes xyz only.
 		value.SetValues( 4.0, 5.0, 6.0, 8.0 );
 		CheckVector( value, glm::vec3( 4, 5, 6 ), 8 );
@@ -153,7 +153,6 @@ TEST_CASE( "Vector methods select the intended GLM operation and arguments", "[I
 
 TEST_CASE( "Vector zero and homogeneous policies are owned by the wrapper", "[IHTA3DMath][vector][contract]" )
 {
-
 	SECTION( "Zero-vector detection and normalization" )
 	{
 		IhtaVector zero( 0, 0, 0, 7 );
@@ -175,7 +174,7 @@ TEST_CASE( "Vector zero and homogeneous policies are owned by the wrapper", "[IH
 
 	SECTION( "Zero and negative homogeneous coordinates" )
 	{
-		for( float w : { 0.0f, -2.0f } )
+		for( float w: { 0.0f, -2.0f } )
 		{
 			IhtaVector direction( 2, 4, 6, w );
 			CheckVector( direction.GetHomogenized( ), glm::vec3( 2, 4, 6 ), w );
@@ -203,7 +202,7 @@ TEST_CASE( "Vector equality, comparison and validity", "[IHTA3DMath][vector][con
 		{
 			CAPTURE( i );
 			auto changedVector = vector;
-			changedVector[i] = std::nextafter( vector[i], 10.0f );
+			changedVector[i]   = std::nextafter( vector[i], 10.0f );
 			REQUIRE_FALSE( changedVector == vector );
 			REQUIRE( changedVector != vector );
 		}
@@ -215,13 +214,12 @@ TEST_CASE( "Vector equality, comparison and validity", "[IHTA3DMath][vector][con
 		for( int i = 0; i < 4; ++i )
 		{
 			CAPTURE( i );
-			for( float invalid : { std::numeric_limits<float>::infinity( ), std::numeric_limits<float>::quiet_NaN( ) } )
+			for( float invalid: { std::numeric_limits<float>::infinity( ), std::numeric_limits<float>::quiet_NaN( ) } )
 			{
 				auto changedVector = vector;
-				changedVector[i] = invalid;
+				changedVector[i]   = invalid;
 				REQUIRE_FALSE( changedVector.CheckForValidity( ) );
 			}
 		}
 	}
 }
-

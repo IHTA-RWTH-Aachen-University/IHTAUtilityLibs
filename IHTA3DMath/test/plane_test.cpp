@@ -11,7 +11,7 @@ namespace
 		for( int i = 0; i < 3; ++i )
 			REQUIRE_THAT( actual[i], Catch::Matchers::WithinAbs( expected[i], 2.0e-5f ) );
 	}
-}
+} // namespace
 
 TEST_CASE( "Plane stores its origin and normalized normal", "[IHTA3DMath][plane]" )
 {

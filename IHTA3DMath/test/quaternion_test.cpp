@@ -1,9 +1,8 @@
 #include <IHTA/3DMath/quaternion.h>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-#include <glm/gtc/quaternion.hpp>
-
 #include <cmath>
+#include <glm/gtc/quaternion.hpp>
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
@@ -28,18 +27,19 @@ namespace
 	}
 	void CheckQuaternion( const IhtaQuaternion& actual, const glm::quat& expected )
 	{
-		// GLM's constructor is wxyz; the wrapper's public indexing is xyzw. (because we migrated from VistaQuaternion, which is xyzw. This was kept for compatibility with existing code.)
+		// GLM's constructor is wxyz; the wrapper's public indexing is xyzw. (because we migrated from VistaQuaternion, which is xyzw. This was kept for compatibility
+		// with existing code.)
 		CheckScalar( actual[0], expected.x );
 		CheckScalar( actual[1], expected.y );
 		CheckScalar( actual[2], expected.z );
 		CheckScalar( actual[3], expected.w );
 	}
-}
+} // namespace
 
 TEST_CASE( "Quaternion construction and access translate xyzw to GLM wxyz", "[IHTA3DMath][quaternion][contract]" )
 {
 	const glm::quat expected( 4, 1, -2, 3 );
-	const float floats[] = { 1, -2, 3, 4 };
+	const float floats[]   = { 1, -2, 3, 4 };
 	const double doubles[] = { 1, -2, 3, 4 };
 
 	SECTION( "Constructors preserve xyzw ordering" )
@@ -61,7 +61,8 @@ TEST_CASE( "Quaternion construction and access translate xyzw to GLM wxyz", "[IH
 		value.SetValues( 5, 6, 7, 8 );
 		double output[4];
 		value.GetValues( output );
-		for( int i = 0; i < 4; ++i ) REQUIRE( output[i] == i + 5 );
+		for( int i = 0; i < 4; ++i )
+			REQUIRE( output[i] == i + 5 );
 	}
 
 	SECTION( "Mutable indexing and GLM access" )
@@ -120,17 +121,21 @@ TEST_CASE( "Quaternion construction delegates angle direction and matrix convers
 		CheckVector( recovered.m_v3Axis, glm::axis( expected ) );
 		CheckScalar( recovered.m_fAngle, glm::angle( expected ) );
 		const glm::vec3 euler = glm::eulerAngles( expected );
-		const auto actual = rotation.GetAngles( );
-		CheckScalar( actual.a, euler.x ); CheckScalar( actual.b, euler.y ); CheckScalar( actual.c, euler.z );
+		const auto actual     = rotation.GetAngles( );
+		CheckScalar( actual.a, euler.x );
+		CheckScalar( actual.b, euler.y );
+		CheckScalar( actual.c, euler.z );
 		float roll, pitch, yaw;
 		rotation.GetAngles( roll, pitch, yaw );
-		CheckScalar( roll, euler.x ); CheckScalar( pitch, euler.y ); CheckScalar( yaw, euler.z );
+		CheckScalar( roll, euler.x );
+		CheckScalar( pitch, euler.y );
+		CheckScalar( yaw, euler.z );
 	}
 
 	SECTION( "Rotation between directions, including zero directions" )
 	{
 		const glm::vec3 from( 2, -1, 3 );
-		for( const glm::vec3 to : { glm::vec3( -4, 2, 7 ), -from, from * 3.0f } )
+		for( const glm::vec3 to: { glm::vec3( -4, 2, 7 ), -from, from * 3.0f } )
 			CheckQuaternion( IhtaQuaternion( IhtaVector( from ), IhtaVector( to ) ), glm::quat( glm::normalize( from ), glm::normalize( to ) ) );
 		CheckQuaternion( IhtaQuaternion( IhtaVector( ), IhtaVector( from ) ), glm::quat( 1, 0, 0, 0 ) );
 		CheckQuaternion( IhtaQuaternion( IhtaVector( from ), IhtaVector( ) ), glm::quat( 1, 0, 0, 0 ) );
@@ -163,15 +168,20 @@ TEST_CASE( "Quaternion arithmetic preserves GLM operand order", "[IHTA3DMath][qu
 	SECTION( "Compound assignment operators" )
 	{
 		auto value = lhs;
-		REQUIRE( &( value += rhs ) == &value ); CheckQuaternion( value, a + b );
+		REQUIRE( &( value += rhs ) == &value );
+		CheckQuaternion( value, a + b );
 		value = lhs;
-		REQUIRE( &( value -= rhs ) == &value ); CheckQuaternion( value, a - b );
+		REQUIRE( &( value -= rhs ) == &value );
+		CheckQuaternion( value, a - b );
 		value = lhs;
-		REQUIRE( &( value *= rhs ) == &value ); CheckQuaternion( value, a * b );
+		REQUIRE( &( value *= rhs ) == &value );
+		CheckQuaternion( value, a * b );
 		value = lhs;
-		REQUIRE( &( value *= 2.5f ) == &value ); CheckQuaternion( value, a * 2.5f );
+		REQUIRE( &( value *= 2.5f ) == &value );
+		CheckQuaternion( value, a * 2.5f );
 		value = lhs;
-		REQUIRE( &( value /= 2.5f ) == &value ); CheckQuaternion( value, a / 2.5f );
+		REQUIRE( &( value /= 2.5f ) == &value );
+		CheckQuaternion( value, a / 2.5f );
 	}
 }
 
@@ -201,11 +211,14 @@ TEST_CASE( "Quaternion methods distinguish normalization inverse and conjugate",
 	SECTION( "In-place normalization, inverse and conjugate" )
 	{
 		auto value = original;
-		value.Normalize( ); CheckQuaternion( value, glm::normalize( a ) );
+		value.Normalize( );
+		CheckQuaternion( value, glm::normalize( a ) );
 		value = original;
-		value.Invert( ); CheckQuaternion( value, glm::inverse( a ) );
+		value.Invert( );
+		CheckQuaternion( value, glm::inverse( a ) );
 		value = original;
-		value.ComplexConjugate( ); CheckQuaternion( value, glm::conjugate( a ) );
+		value.ComplexConjugate( );
+		CheckQuaternion( value, glm::conjugate( a ) );
 	}
 }
 
@@ -242,12 +255,12 @@ TEST_CASE( "Quaternion rotation and vector multiplication use different GLM oper
 TEST_CASE( "Quaternion interpolation and camera helpers adapt GLM", "[IHTA3DMath][quaternion][glm]" )
 {
 	const glm::quat start = glm::normalize( glm::quat( 4, 1, -2, 3 ) );
-	const glm::quat end = glm::normalize( glm::quat( -1, 5, 2, -3 ) );
+	const glm::quat end   = glm::normalize( glm::quat( -1, 5, 2, -3 ) );
 	const IhtaQuaternion rotation( start );
 
 	SECTION( "Spherical interpolation at endpoints and between" )
 	{
-		for( float fraction : { 0.0f, 0.23f, 1.0f } )
+		for( float fraction: { 0.0f, 0.23f, 1.0f } )
 			CheckQuaternion( rotation.Slerp( IhtaQuaternion( end ), fraction ), glm::slerp( start, end, fraction ) );
 	}
 
@@ -283,7 +296,7 @@ TEST_CASE( "Quaternion equality, comparison and validity", "[IHTA3DMath][quatern
 		{
 			CAPTURE( i );
 			auto changedQuaternion = quaternion;
-			changedQuaternion[i] = std::nextafter( quaternion[i], 10.0f );
+			changedQuaternion[i]   = std::nextafter( quaternion[i], 10.0f );
 			REQUIRE_FALSE( changedQuaternion == quaternion );
 			REQUIRE( changedQuaternion != quaternion );
 		}
@@ -295,10 +308,10 @@ TEST_CASE( "Quaternion equality, comparison and validity", "[IHTA3DMath][quatern
 		for( int i = 0; i < 4; ++i )
 		{
 			CAPTURE( i );
-			for( float invalid : { std::numeric_limits<float>::infinity( ), std::numeric_limits<float>::quiet_NaN( ) } )
+			for( float invalid: { std::numeric_limits<float>::infinity( ), std::numeric_limits<float>::quiet_NaN( ) } )
 			{
 				auto changedQuaternion = quaternion;
-				changedQuaternion[i] = invalid;
+				changedQuaternion[i]   = invalid;
 				REQUIRE_FALSE( changedQuaternion.CheckForValidity( ) );
 			}
 		}
@@ -309,7 +322,8 @@ TEST_CASE( "Quaternion equality, comparison and validity", "[IHTA3DMath][quatern
 TEST_CASE( "Quaternion from two directions rotates the source onto the target", "[IHTA3DMath][quaternion][directions]" )
 {
 	// Check the resulting rotation, rather than repeating the constructor's GLM call.
-	const auto checkRotation = []( const IhtaVector& from, const IhtaVector& to ) {
+	const auto checkRotation = []( const IhtaVector& from, const IhtaVector& to )
+	{
 		const IhtaQuaternion rotation( from, to );
 		REQUIRE( rotation.CheckForValidity( ) );
 		CheckScalar( rotation.GetLength( ), 1.0f );
@@ -336,8 +350,7 @@ TEST_CASE( "Quaternion from two directions rotates the source onto the target", 
 	}
 	SECTION( "Opposite directions produce a valid half turn" )
 	{
-		for( const IhtaVector from : { IhtaVector( 1, 0, 0 ), IhtaVector( 0, 1, 0 ),
-		                              IhtaVector( 0, 0, 1 ), IhtaVector( 2, -1, 3 ) } )
+		for( const IhtaVector from: { IhtaVector( 1, 0, 0 ), IhtaVector( 0, 1, 0 ), IhtaVector( 0, 0, 1 ), IhtaVector( 2, -1, 3 ) } )
 			checkRotation( from, -from );
 	}
 	SECTION( "A zero source or target produces identity" )

@@ -6,7 +6,7 @@
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry = { };
+std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry = {};
 
 
 void IHTA::Instrumentation::LoggerRegistry::init_logging( )
