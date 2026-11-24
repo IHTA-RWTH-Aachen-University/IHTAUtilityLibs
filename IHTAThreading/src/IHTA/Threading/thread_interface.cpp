@@ -45,9 +45,9 @@ void IHTA::Threading::IIHTAThread::SetPriority( const EThreadPriority& oPrio )
 #elif defined( IHTA_THREADING_POSIX )
 	sched_param sch;
 	int policy;
-	pthread_getschedparam( m_pThread.native_handle( ), &policy, &sch );
+	pthread_getschedparam( m_tThread.native_handle( ), &policy, &sch );
 	sch.sched_priority = prio;
-	pthread_setschedparam( m_pThread.native_handle( ), SCHED_FIFO, &sch )
+	pthread_setschedparam( m_tThread.native_handle( ), SCHED_FIFO, &sch );
 #endif
 }
 
@@ -59,7 +59,7 @@ IHTA::Threading::IIHTAThread::EThreadPriority IHTA::Threading::IIHTAThread::GetP
 #elif defined( IHTA_THREADING_POSIX )
 	sched_param sch;
 	int policy;
-	pthread_getschedparam( m_pThread.native_handle( ), &policy, &sch );
+	pthread_getschedparam( m_tThread.native_handle( ), &policy, &sch );
 	sysPrio = sch.sched_priority;
 #endif
 

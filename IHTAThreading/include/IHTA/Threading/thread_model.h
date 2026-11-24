@@ -24,7 +24,7 @@
 
 #if defined( WIN32 )
 #	define IHTA_THREADING_WIN32
-#elif defined( SUNOS ) || defined( HPUX ) || defined( LINUX ) || defined( IRIX ) || defined( DARWIN )
+#elif defined( SUNOS ) || defined( HPUX ) || defined( LINUX ) || defined( __linux__ ) || defined( IRIX ) || defined( DARWIN )
 #	define IHTA_THREADING_POSIX
 #else
 #	error "NO THREAD MODEL DEFINED FOR THIS PLATFORM"
