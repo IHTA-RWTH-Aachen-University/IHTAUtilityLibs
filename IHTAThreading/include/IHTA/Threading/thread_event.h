@@ -50,7 +50,7 @@ namespace IHTA::Threading
 		///
 		/// \brief Constructor for CIHTAThreadEvent
 		///
-		CIHTAThreadEvent( ) : m_bTrigger( false ) { };
+		CIHTAThreadEvent( ) : m_bTrigger( false ) {};
 
 		///
 		/// \brief Trigger event and notify thread(s)

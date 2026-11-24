@@ -13,7 +13,7 @@ TEST_CASE( "Thread Interface", "[IHTAUtilityLibs][IHTAThreading][Thread_Interfac
 	{
 		REQUIRE( thread.GetCallingThreadIdentity( ) == std::this_thread::get_id( ) );
 
-		REQUIRE( thread.GetThreadIdentity( ) == std::thread::id { } );
+		REQUIRE( thread.GetThreadIdentity( ) == std::thread::id {} );
 	}
 
 	SECTION( "Interface Methods" )
