@@ -90,6 +90,11 @@ CPMAddPackage (
 )
 
 if (netcdf-cxx4_ADDED)
+	set_target_properties (
+		netcdf-cxx4
+		PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
+				   "$<BUILD_INTERFACE:${netcdf-cxx4_SOURCE_DIR}/cxx4>;$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+	)
 
 	target_link_libraries (
 		netcdf-cxx4

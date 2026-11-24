@@ -117,6 +117,8 @@ namespace IHTA::Directivity
 	class IHTADIRECTIVITY_EXPORT DirectivityInterface
 	{
 	public:
+		virtual ~DirectivityInterface( ) = default;
+
 		///
 		/// \brief Retrieve the impulse response of a specific direction.
 		/// \param direction The direction in azimuth and elevation angle in radians.

@@ -37,12 +37,14 @@ diff --git a/libsrc/ncx.h b/libsrc/ncx.h
 index 13e463dd..9964ca5a 100644
 --- a/libsrc/ncx.h
 +++ b/libsrc/ncx.h
-@@ -332,6 +332,9 @@ extern int ncx_put_int_int(void *xp, const int *ip, void *fillp);
+@@ -332,6 +332,11 @@ extern int ncx_put_int_int(void *xp, const int *ip, void *fillp);
   *
   */
  
++#ifdef _WIN32
 +#define longlong int64_t
 +#define ulonglong uint64_t
++#endif
 +
  /*---- schar ----------------------------------------------------------------*/
  extern int

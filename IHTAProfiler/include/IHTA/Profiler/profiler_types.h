@@ -27,6 +27,9 @@
 // API includes
 #include <IHTA_profiler_export.h>
 #include <chrono>
+#include <cstddef>
+#include <memory>
+#include <type_traits>
 
 namespace IHTA::Profiler
 {
@@ -56,7 +59,8 @@ namespace IHTA::Profiler
 	template<class T>
 	struct StdToDataType
 	{
-		const static DataType eDataType = DataType::TypesCount;
+		// Use the native integer specializations when size_t aliases one of them.
+		const static DataType eDataType = std::is_same<T, std::size_t>::value ? DataType::UnsignedInt : DataType::TypesCount;
 	};
 
 #define DATATYPE_CONVERSION( DataTypeName, StdTypeName ) \
@@ -79,11 +83,6 @@ namespace IHTA::Profiler
 	DATATYPE_CONVERSION( DataType::Float, float );
 	DATATYPE_CONVERSION( DataType::Double, double );
 
-	template<>
-	struct StdToDataType<std::size_t>
-	{
-		const static DataType eDataType = DataType::UnsignedInt;
-	};
 	///
 	/// \}
 	///

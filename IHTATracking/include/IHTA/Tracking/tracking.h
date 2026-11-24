@@ -26,6 +26,9 @@
 #include <array>
 #include <functional>
 #include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
 
 ///
 /// \brief Namespace containing all classes and methods belonging to the IHTA Tracking library.

@@ -100,7 +100,8 @@ namespace IHTA::Instrumentation
 		/// \param t_config config for the sinks.
 		/// \returns container with created sink pointers.
 		///
-		static SinkContainer create_default_sinks( const DefaultSinksConfig &t_config = { } );
+		static SinkContainer create_default_sinks( const DefaultSinksConfig &t_config );
+		static SinkContainer create_default_sinks( );
 
 		///
 		/// \brief Create a new logger with the given name.

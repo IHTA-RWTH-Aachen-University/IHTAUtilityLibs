@@ -38,8 +38,8 @@ std::string getTimezoneOffset( )
 	localtime_s( &lt_loc, &now );
 	gmtime_s( &lt_gm, &now );
 #else
-	localtime_s( &now, &lt_loc );
-	gmtime_s( &now, &lt_gm );
+	localtime_r( &now, &lt_loc );
+	gmtime_r( &now, &lt_gm );
 #endif
 
 	const auto hourOffset    = lt_loc.tm_hour - lt_gm.tm_hour;
@@ -241,9 +241,11 @@ Note, "localhost" is not a valid IP address. To use localhost use "127.0.0.1".
 	}
 
 	std::signal( SIGABRT, signalHandler );
-	std::signal( SIGBREAK, signalHandler );
 	std::signal( SIGTERM, signalHandler );
 	std::signal( SIGINT, signalHandler );
+#ifdef SIGBREAK
+	std::signal( SIGBREAK, signalHandler );
+#endif
 
 	try
 	{

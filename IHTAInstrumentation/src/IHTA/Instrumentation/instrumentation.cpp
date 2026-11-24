@@ -6,12 +6,12 @@
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry = { };
+std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry = {};
 
 
 void IHTA::Instrumentation::LoggerRegistry::init_logging( )
 {
-	init_logging( 0, const_cast<const char**>( nullptr ) );
+	init_logging( 0, static_cast<const char**>( nullptr ) );
 }
 
 void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, char** argv )
@@ -23,6 +23,11 @@ void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, const char**
 {
 	spdlog::cfg::load_env_levels( );
 	spdlog::cfg::load_argv_levels( argc, argv );
+}
+
+IHTA::Instrumentation::LoggerRegistry::SinkContainer IHTA::Instrumentation::LoggerRegistry::create_default_sinks( )
+{
+	return create_default_sinks( DefaultSinksConfig {} );
 }
 
 IHTA::Instrumentation::LoggerRegistry::SinkContainer IHTA::Instrumentation::LoggerRegistry::create_default_sinks( const DefaultSinksConfig& t_config )
