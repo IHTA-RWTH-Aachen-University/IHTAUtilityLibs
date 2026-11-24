@@ -89,6 +89,7 @@
                 "DEVELOPER_MODE": "TRUE",
                 "DOXYGEN_ADD_DEV_DOC": "TRUE",
                 "IHTAINSTRUMENTATION_TESTS": "TRUE",
+                "IHTATHREADING_UNIT_TESTS": "TRUE",
                 "IHTA_3D_MATH_UNIT_TESTS": "TRUE",
                 "IHTA_FFT_TESTS": "TRUE",
                 "IHTA_DIRECTIVITY_TESTS": "TRUE"

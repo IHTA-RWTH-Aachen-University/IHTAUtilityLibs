@@ -100,6 +100,19 @@ IHTA-instrumentation-unit-test:
     - if: $CI_COMMIT_REF_NAME == "main"
     - if: $CI_COMMIT_REF_NAME == "develop"
 
+IHTA-threading-unit-test:
+  variables:
+    TARGET: IHTAThreading
+  extends: [.test-base]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - IHTAThreading/**/*
+      allow_failure: true
+    - if: $CI_COMMIT_REF_NAME == "main"
+    - if: $CI_COMMIT_REF_NAME == "develop"
+
 IHTA-3d-math-unit-test:
   variables:
     TARGET: IHTA3DMath
@@ -108,7 +121,7 @@ IHTA-3d-math-unit-test:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         paths:
-          - IHTAFFT/**/*
+          - IHTA3DMath/**/*
       allow_failure: true
     - if: $CI_COMMIT_REF_NAME == "main"
     - if: $CI_COMMIT_REF_NAME == "develop"
