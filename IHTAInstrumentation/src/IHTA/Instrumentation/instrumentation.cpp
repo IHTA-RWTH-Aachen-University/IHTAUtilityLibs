@@ -27,7 +27,7 @@ void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, const char**
 
 IHTA::Instrumentation::LoggerRegistry::SinkContainer IHTA::Instrumentation::LoggerRegistry::create_default_sinks( )
 {
-	return create_default_sinks( DefaultSinksConfig { } );
+	return create_default_sinks( DefaultSinksConfig {} );
 }
 
 IHTA::Instrumentation::LoggerRegistry::SinkContainer IHTA::Instrumentation::LoggerRegistry::create_default_sinks( const DefaultSinksConfig& t_config )
