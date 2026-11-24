@@ -151,7 +151,7 @@
             "description": "Configuration using clang, ninja generator on Unix",
             "inherits": [
                 "conf-unix-common",
-                "conf-clang-unix",
+                "conf-unix-clang",
                 "conf-full"
             ]
         },
@@ -160,7 +160,7 @@
             "description": "Configuration using clang, ninja generator on Unix with developer mode",
             "inherits": [
                 "conf-unix-common",
-                "conf-clang-unix",
+                "conf-unix-clang",
                 "conf-full",
                 "conf-dev-mode"
             ]
