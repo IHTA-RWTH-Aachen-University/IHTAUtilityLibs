@@ -21,6 +21,9 @@ option (WITH_IHTA_THREADING "Add IHTA Threading library" ON)
 option (WITH_IHTA_TRACKING "Add IHTA Tracking library" ON)
 option (WITH_IHTA_PROFILER "Add IHTA Profiler library" ON)
 option (WITH_IHTA_INSTRUMENTATION "Add IHTA Instrumentation library" ON)
+option (WITH_IHTA_3D_MATH "Add IHTA 3D math library" ON)
+option (WITH_IHTA_FFT "Add IHTA Instrumentation library" ON)
+option (WITH_IHTA_DIRECTIVITY "Add IHTA directivity library" ON)
 
 # ---End: Options---
 
@@ -50,7 +53,7 @@ if (WITH_IHTA_TRACKING)
 endif ()
 
 if (WITH_IHTA_PROFILER)
-	add_subdirectory (IHTAPROFILER)
+	add_subdirectory (IHTAProfiler)
 	add_dependencies (${PROJECT_NAME} IHTA::IHTAProfiler)
 	list (APPEND doc_folder IHTAProfiler)
 endif ()
@@ -61,16 +64,37 @@ if (WITH_IHTA_INSTRUMENTATION)
 	list (APPEND doc_folder IHTAInstrumentation)
 endif ()
 
+if (WITH_IHTA_3D_MATH)
+	add_subdirectory (IHTA3DMath)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTA3DMath)
+	list (APPEND doc_folder IHTA3DMath)
+endif ()
+
+if (WITH_IHTA_FFT)
+	add_subdirectory (IHTAFFT)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTAFFT)
+	list (APPEND doc_folder IHTAFFT)
+endif ()
+
+if (WITH_IHTA_DIRECTIVITY)
+	add_subdirectory (IHTADirectivity)
+	add_dependencies (${PROJECT_NAME} IHTA::IHTADirectivity)
+	list (APPEND doc_folder IHTADirectivity)
+endif ()
+
 set (DOXY_THEME ${IHTA_CMAKE_COMMON_DOCSTYLE_LANDED})
 if (DOXYGEN_FOUND)
 	option (DOXYGEN_RWTH_THEME "Use RWTH theme for doxygen doc" OFF)
 	option (DOXYGEN_ADD_DEV_DOC "Add the deveopment documentation to doxygen doc" OFF)
+
+	list (APPEND doc_folder doc)
 
 	if (DOXYGEN_RWTH_THEME)
 		set (DOXY_THEME ${IHTA_CMAKE_COMMON_DOCSTYLE_RWTH})
 	endif ()
 
 	build_doc (
+		NAME IHTA_utils_doc
 		ADD_DEV_SECTION ${DOXYGEN_ADD_DEV_DOC}
 		README_MAINPAGE ${CMAKE_CURRENT_SOURCE_DIR}/README.md
 		COLOR_STYLE ${DOXY_THEME}

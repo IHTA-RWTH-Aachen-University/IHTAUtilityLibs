@@ -4,7 +4,7 @@
  * \brief Main source file for the IHTA Profiler library.
  * \author Pascal Palenda ppa@akustik.rwth-aachen.de
  * \copyright
- * Copyright 2020-2023 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
+ * Copyright 2020-2025 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -65,12 +65,9 @@ namespace IHTA::Profiler
 
 #if _MSC_VER >= 1900 && FALSE
 #	define MAGIC_STATICS
-#	define THREAD_LOCAL thread_local
-#else
-#	define THREAD_LOCAL __declspec( thread )
 #endif
 
-	static THREAD_LOCAL SProfilerThreadStorage* THIS_THREAD = nullptr;
+	static thread_local SProfilerThreadStorage* THIS_THREAD = nullptr;
 
 	///
 	/// \brief Profiler class.

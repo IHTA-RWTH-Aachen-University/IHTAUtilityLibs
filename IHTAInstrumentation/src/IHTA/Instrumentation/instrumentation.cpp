@@ -6,12 +6,12 @@
 #include <spdlog/sinks/basic_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry = { };
+std::vector<spdlog::sink_ptr> IHTA::Instrumentation::LoggerRegistry::sink_registry = {};
 
 
 void IHTA::Instrumentation::LoggerRegistry::init_logging( )
 {
-	init_logging( 0, const_cast<const char**>( nullptr ) );
+	init_logging( 0, static_cast<const char**>( nullptr ) );
 }
 
 void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, char** argv )
@@ -25,16 +25,19 @@ void IHTA::Instrumentation::LoggerRegistry::init_logging( int argc, const char**
 	spdlog::cfg::load_argv_levels( argc, argv );
 }
 
+IHTA::Instrumentation::LoggerRegistry::SinkContainer IHTA::Instrumentation::LoggerRegistry::create_default_sinks( )
+{
+	return create_default_sinks( DefaultSinksConfig {} );
+}
+
 IHTA::Instrumentation::LoggerRegistry::SinkContainer IHTA::Instrumentation::LoggerRegistry::create_default_sinks( const DefaultSinksConfig& t_config )
 {
 	SinkContainer return_container;
 
-	bool console_sink_exists =
-	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
-	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); } );
-	bool file_sink_exists =
-	    std::any_of( std::begin( sink_registry ), std::end( sink_registry ),
-	                 []( spdlog::sink_ptr ptr ) { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); } );
+	bool console_sink_exists = std::any_of( std::begin( sink_registry ), std::end( sink_registry ), []( spdlog::sink_ptr ptr )
+	                                        { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::stdout_color_sink_mt>( ptr ) ); } );
+	bool file_sink_exists    = std::any_of( std::begin( sink_registry ), std::end( sink_registry ), []( spdlog::sink_ptr ptr )
+	                                        { return static_cast<bool>( std::dynamic_pointer_cast<spdlog::sinks::basic_file_sink_mt>( ptr ) ); } );
 
 	if( !t_config.log_file_name.empty( ) && !file_sink_exists )
 	{

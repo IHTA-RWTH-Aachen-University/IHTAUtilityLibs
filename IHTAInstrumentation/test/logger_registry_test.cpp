@@ -121,14 +121,14 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/Logging", "[IHTAInstrumentation]
 
 TEST_CASE( "IHTAInstrumentation::LoggerRegistry/RegexReplace", "[IHTAInstrumentation][RegexReplace][PrioLow]" )
 {
-	auto input = GENERATE( as<std::string> { }, "\\", "^", "$", "*", "+", "?", ".", "(", ")", "|", "{", "}", "[", "]" );
+	auto input = GENERATE( as<std::string> {}, "\\", "^", "$", "*", "+", "?", ".", "(", ")", "|", "{", "}", "[", "]" );
 	REQUIRE_THAT( escape_for_regex( input ), Catch::Matchers::Equals( "\\" + input ) );
 }
 
 TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumentation][SinkCreation][PrioHigh]" )
 {
 	IHTA::Instrumentation::LoggerRegistry::DefaultSinksConfig config;
-	config.log_file_name      = GENERATE( as<std::string> { }, "", "file.log" );
+	config.log_file_name      = GENERATE( as<std::string> {}, "", "file.log" );
 	config.console_sink_level = GENERATE( spdlog::level::level_enum::trace, spdlog::level::level_enum::debug, spdlog::level::level_enum::info,
 	                                      spdlog::level::level_enum::warn, spdlog::level::level_enum::err, spdlog::level::level_enum::critical );
 	config.file_sink_level    = GENERATE( spdlog::level::level_enum::trace, spdlog::level::level_enum::debug, spdlog::level::level_enum::info,
@@ -180,7 +180,7 @@ TEST_CASE( "IHTAInstrumentation::LoggerRegistry/SinkCreation", "[IHTAInstrumenta
 
 TEST_CASE( "IHTAInstrumentation::LoggerRegistry/Initiation", "[IHTAInstrumentation][Initiation][PrioHigh]" )
 {
-	auto log_level = GENERATE( as<std::string> { }, "trace", "debug", "info", "warning", "error", "critical" );
+	auto log_level = GENERATE( as<std::string> {}, "trace", "debug", "info", "warning", "error", "critical" );
 
 	IHTA::Instrumentation::LoggerRegistry::drop_all_registered_sinks( );
 

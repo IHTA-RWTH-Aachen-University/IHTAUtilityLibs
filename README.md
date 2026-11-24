@@ -10,6 +10,9 @@ For further information on the libraries please follow these links to their resp
 - [IHTA Profiler](IHTAProfiler/README.md)
 - [IHTA Tracking](IHTATracking/README.md)
 - [IHTA Instrumentation](IHTAInstrumentation/README.md)
+- [IHTA 3D Math](IHTA3DMath/README.md)
+- [IHTA FFT](IHTAFFT/README.md)
+- [IHTA Directivity](IHTADirectivity/README.md)
 
 ## How to build
 

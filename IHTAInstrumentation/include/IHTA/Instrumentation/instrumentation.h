@@ -3,7 +3,7 @@
  * \brief Main header file for the IHTA Instrumentation library.
  * \author Pascal Palenda ppa@akustik.rwth-aachen.de
  * \copyright
- * Copyright 2023-2023 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
+ * Copyright 2023-2025 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -100,7 +100,8 @@ namespace IHTA::Instrumentation
 		/// \param t_config config for the sinks.
 		/// \returns container with created sink pointers.
 		///
-		static SinkContainer create_default_sinks( const DefaultSinksConfig &t_config = { } );
+		static SinkContainer create_default_sinks( const DefaultSinksConfig &t_config );
+		static SinkContainer create_default_sinks( );
 
 		///
 		/// \brief Create a new logger with the given name.

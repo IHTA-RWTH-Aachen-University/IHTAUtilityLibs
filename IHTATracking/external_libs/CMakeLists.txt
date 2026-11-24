@@ -11,6 +11,8 @@ if (DTrackSDK_ADDED)
 		${DTrackSDK_SOURCE_DIR}/src/DTrackNet.cpp ${DTrackSDK_SOURCE_DIR}/src/DTrackParse.cpp
 		${DTrackSDK_SOURCE_DIR}/src/DTrackParser.cpp ${DTrackSDK_SOURCE_DIR}/Compatibility/DTrack2/DTrack2.cpp
 	)
+	# DTrackSDK is linked into the shared IHTATracking library.
+	set_target_properties (DTrackSDK PROPERTIES POSITION_INDEPENDENT_CODE ON)
 	add_library (ART::DTrackSDK ALIAS DTrackSDK)
 
 	target_include_directories (
@@ -58,7 +60,7 @@ if (WIN32)
 		URL https://s3.amazonaws.com/naturalpoint/software/NatNetSDK/NatNet_SDK_2.10.zip
 		# Link to v2.10 https://s3.amazonaws.com/naturalpoint/software/NatNetSDK/NatNet_SDK_2.10.zip Link to v4.0
 		# https://s3.amazonaws.com/naturalpoint/software/NatNetSDK/NatNet_SDK_4.0.zip
-		DOWNLOAD_ONLY ON DOWNLOAD_EXTRACT_TIMESTAMP
+		DOWNLOAD_ONLY ON DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 	)
 	set (NatNetSDK_VERSION 2.10) # TODO: Read version from downloaded files in FindNatNetSDK.cmake file
 	set (

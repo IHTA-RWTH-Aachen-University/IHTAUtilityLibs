@@ -10,7 +10,7 @@ CPMAddPackage (
 	NAME oscpkt
 	URL http://gruntthepeon.free.fr/oscpkt/oscpkt-1.2.tar.gz
 	DOWNLOAD_ONLY TRUE
-	DOWNLOAD_EXTRACT_TIMESTAMP
+	DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 
 if (oscpkt_ADDED)
@@ -29,7 +29,7 @@ CPMAddPackage (
 add_executable (IHTATrackingLogger IHTATrackingLogger.cpp)
 target_link_libraries (IHTATrackingLogger PUBLIC IHTA::IHTATracking CLI11::CLI11 date::date oscpkt)
 
-target_compile_features (IHTATrackingLogger PUBLIC cxx_std_17)
+target_compile_features (IHTATrackingLogger PUBLIC cxx_std_20)
 
 set_property (TARGET IHTATrackingLogger PROPERTY FOLDER "Apps/IHTATracking")
 

@@ -3,7 +3,7 @@
  * \brief Required public types for the IHTA Profiler library.
  * \author Pascal Palenda ppa@akustik.rwth-aachen.de
  * \copyright
- * Copyright 2020-2023 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
+ * Copyright 2020-2025 Institute for Hearing Technology and Acoustics (IHTA) RWTH Aachen University
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +27,9 @@
 // API includes
 #include <IHTA_profiler_export.h>
 #include <chrono>
+#include <cstddef>
+#include <memory>
+#include <type_traits>
 
 namespace IHTA::Profiler
 {
@@ -56,7 +59,8 @@ namespace IHTA::Profiler
 	template<class T>
 	struct StdToDataType
 	{
-		const static DataType eDataType = DataType::TypesCount;
+		// Use the native integer specializations when size_t aliases one of them.
+		const static DataType eDataType = std::is_same<T, std::size_t>::value ? DataType::UnsignedInt : DataType::TypesCount;
 	};
 
 #define DATATYPE_CONVERSION( DataTypeName, StdTypeName ) \
@@ -79,11 +83,6 @@ namespace IHTA::Profiler
 	DATATYPE_CONVERSION( DataType::Float, float );
 	DATATYPE_CONVERSION( DataType::Double, double );
 
-	template<>
-	struct StdToDataType<std::size_t>
-	{
-		const static DataType eDataType = DataType::UnsignedInt;
-	};
 	///
 	/// \}
 	///
