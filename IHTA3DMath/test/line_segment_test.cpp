@@ -19,11 +19,8 @@ TEST_CASE( "Line segment intersects triangles", "[IHTA3DMath][line_segment]" )
 	const IhtaVector a( 0, 0, 0 ), b( 2, 0, 0 ), c( 0, 2, 0 );
 	IhtaVector contact;
 
-	REQUIRE( IhtaLineSegment( IhtaVector( 0.5f, 0.5f, 1 ), IhtaVector( 0.5f, 0.5f, -1 ) )
-	             .IntersectionTriangle( a, b, c, contact ) );
+	REQUIRE( IhtaLineSegment( IhtaVector( 0.5f, 0.5f, 1 ), IhtaVector( 0.5f, 0.5f, -1 ) ).IntersectionTriangle( a, b, c, contact ) );
 	REQUIRE( contact == IhtaVector( 0.5f, 0.5f, 0 ) );
-	REQUIRE_FALSE( IhtaLineSegment( IhtaVector( 2, 2, 1 ), IhtaVector( 2, 2, -1 ) )
-	                  .IntersectionTriangle( a, b, c, contact ) );
-	REQUIRE_FALSE( IhtaLineSegment( IhtaVector( 0, 0, 1 ), IhtaVector( 0, 0, 1 ) )
-	                  .IntersectionTriangle( a, b, c, contact ) );
+	REQUIRE_FALSE( IhtaLineSegment( IhtaVector( 2, 2, 1 ), IhtaVector( 2, 2, -1 ) ).IntersectionTriangle( a, b, c, contact ) );
+	REQUIRE_FALSE( IhtaLineSegment( IhtaVector( 0, 0, 1 ), IhtaVector( 0, 0, 1 ) ).IntersectionTriangle( a, b, c, contact ) );
 }

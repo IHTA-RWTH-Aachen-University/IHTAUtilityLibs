@@ -84,7 +84,6 @@ std::vector<std::complex<T>> read_complex_data_file( std::string filename )
 		throw std::runtime_error( "Could not open file: " + std::string( filename ) );
 	}
 
-	std::complex<T> value;
 	std::string line;
 	while( file >> line )
 	{

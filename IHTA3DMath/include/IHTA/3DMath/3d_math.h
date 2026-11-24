@@ -22,17 +22,19 @@
 #ifndef INCLUDE_WATCHER_IHTA_3D_MATH
 #define INCLUDE_WATCHER_IHTA_3D_MATH
 
-#include "vector.h"
-#include "quaternion.h"
-#include "ray.h"
+#include "line_segment.h"
 #include "plane.h"
 #include "polygon.h"
-#include "line_segment.h"
+#include "quaternion.h"
+#include "ray.h"
+#include "vector.h"
 
 ///
 /// \brief Namespace containing all classes and methods belonging to the IHTA 3D math library.
 /// \note Namespaces cannot start with a number, thus prefixed with \p N for namespace.
 ///
-namespace IHTA::N3DMath {}
+namespace IHTA::N3DMath
+{
+}
 
 #endif
