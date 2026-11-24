@@ -62,5 +62,5 @@ if (WIN32)
 endif ()
 
 if (IHTATRACKING_APPS)
-	#	add_subdirectory (apps)
+	add_subdirectory (apps)
 endif ()
