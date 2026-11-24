@@ -43,7 +43,7 @@ if(IHTA_3D_MATH_UNIT_TESTS)
     ihta_add_test(
         NAME ${PROJECT_NAME}_test
         IDE_FOLDER IHTAUtilityLibs
-        SOURCES test/vector_test.cpp test/quaternion_test.cpp
+        SOURCES test/vector_test.cpp test/quaternion_test.cpp test/plane_test.cpp test/polygon_test.cpp test/ray_test.cpp test/line_segment_test.cpp
         COV_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/include
     )
     target_link_libraries(${PROJECT_NAME}_test PRIVATE IHTA::${PROJECT_NAME})

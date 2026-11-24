@@ -24,6 +24,10 @@
 
 #include "vector.h"
 #include "quaternion.h"
+#include "ray.h"
+#include "plane.h"
+#include "polygon.h"
+#include "line_segment.h"
 
 ///
 /// \brief Namespace containing all classes and methods belonging to the IHTA 3D math library.
