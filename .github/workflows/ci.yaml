@@ -81,7 +81,7 @@ jobs:
         include:
           - os: windows-latest
             platform: win
-            compiler: msvc
+            compiler: msvc-18.11 # version cannot be specified via env variable
             config_preset: full-win-ninja-msvc-dev
             build_preset: full-release-ninja-dev
             build_dir: out/build/full-win-ninja-msvc-dev
