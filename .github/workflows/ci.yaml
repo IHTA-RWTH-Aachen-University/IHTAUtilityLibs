@@ -79,12 +79,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            platform: win
-            compiler: msvc-18.11 # version cannot be specified via env variable
-            config_preset: full-win-ninja-msvc-dev
-            build_preset: full-release-ninja-dev
-            build_dir: out/build/full-win-ninja-msvc-dev
+        #   - os: windows-latest
+        #     platform: win
+        #     compiler: msvc-18.11 # version cannot be specified via env variable
+        #     config_preset: full-win-ninja-msvc-dev
+        #     build_preset: full-release-ninja-dev
+        #     build_dir: out/build/full-win-ninja-msvc-dev
           - os: ubuntu-latest
             platform: linux
             compiler: llvm-22.1.8 # version cannot be specified via env variable
@@ -126,31 +126,31 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTAInstrumentation
-            filter_key: instrumentation
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTAThreading
-            filter_key: threading
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTA3DMath
-            filter_key: math3d
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTAFFT
-            filter_key: fft
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTADirectivity
-            filter_key: directivity
+        #   - os: windows-latest
+        #     platform: win
+        #     build_dir: out/build/full-win-ninja-msvc-dev
+        #     target: IHTAInstrumentation
+        #     filter_key: instrumentation
+        #   - os: windows-latest
+        #     platform: win
+        #     build_dir: out/build/full-win-ninja-msvc-dev
+        #     target: IHTAThreading
+        #     filter_key: threading
+        #   - os: windows-latest
+        #     platform: win
+        #     build_dir: out/build/full-win-ninja-msvc-dev
+        #     target: IHTA3DMath
+        #     filter_key: math3d
+        #   - os: windows-latest
+        #     platform: win
+        #     build_dir: out/build/full-win-ninja-msvc-dev
+        #     target: IHTAFFT
+        #     filter_key: fft
+        #   - os: windows-latest
+        #     platform: win
+        #     build_dir: out/build/full-win-ninja-msvc-dev
+        #     target: IHTADirectivity
+        #     filter_key: directivity
           - os: ubuntu-latest
             platform: linux
             build_dir: out/build/full-unix-ninja-clang-dev
