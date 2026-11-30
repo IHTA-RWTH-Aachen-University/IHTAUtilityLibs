@@ -251,7 +251,14 @@ jobs:
           OUT_DIR="${BUILD_DIR}/${TARGET}"
           mkdir -p "${OUT_DIR}"
           ctest --test-dir "${{ matrix.build_dir }}" -R ".*${{ matrix.target }}.*\." -C RelWithDebInfo --output-on-failure
-          gcovr --root . --filter "${TARGET}/" --print-summary --cobertura-pretty --cobertura "${OUT_DIR}/coverage.xml" --gcov-executable "llvm-cov gcov" --exclude "_deps/"
+
+          echo "=== .gcno files ==="
+          find "${BUILD_DIR}" -name "*.gcno" | grep -i "${TARGET}" || true
+
+          echo "=== .gcda files ==="
+          find "${BUILD_DIR}" -name "*.gcda" | grep -i "${TARGET}" || true
+
+          gcovr --root . --print-summary --cobertura-pretty --cobertura "${OUT_DIR}/coverage.xml" --gcov-executable "llvm-cov gcov" --exclude "_deps/" --verbose
 
       - name: Publish coverage summary (Linux)
         if: always() && runner.os == 'Linux'
@@ -260,7 +267,8 @@ jobs:
           filename: ${{ matrix.build_dir }}/${{ matrix.target }}/coverage.xml
           format: markdown
           output: both
-          fail_under: 0
+          fail_below_min: true
+          badge: true
 
       - name: Append coverage summary to job summary (Linux)
         if: always() && runner.os == 'Linux'
