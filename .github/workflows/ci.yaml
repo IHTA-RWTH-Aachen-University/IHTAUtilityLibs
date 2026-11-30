@@ -19,6 +19,7 @@ env:
   clang-version: 22.1.8
   msvc-version: 18.11
   cmake-version: 4.5.0
+  CPM_SOURCE_CACHE: ~/.cpm-cache
 
 jobs:
   clang-format:
@@ -95,6 +96,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Setup Cache
+        uses: actions/cache@v6
+        with:
+          key: ${{ matrix.os }}-${{ matrix.compiler }}
+          restore-keys: ${{ matrix.os }}-${{ matrix.compiler }}
+          path: |
+            ~/.cpm-cache
 
       - name: Setup C++ toolchain
         uses: aminya/setup-cpp@v1
