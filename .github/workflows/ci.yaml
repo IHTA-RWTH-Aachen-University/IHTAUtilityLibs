@@ -202,7 +202,7 @@ jobs:
           $buildDir = "${{ matrix.build_dir }}"
           $projDir = $env:GITHUB_WORKSPACE
 
-          ctest --test-dir $buildDir -R ".*$target.*\." -C RelWithDebInfo
+          ctest --test-dir $buildDir -R ".*$target.*\." -C RelWithDebInfo --output-on-failure
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $covXml = Join-Path $buildDir "$target\coverage.xml"
