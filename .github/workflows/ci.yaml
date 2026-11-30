@@ -18,7 +18,7 @@ permissions:
 env:
   clang-version: 22.1.8
   msvc-version: 18.11
-  cmake-version: 4.5
+  cmake-version: 4.5.0
 
 jobs:
   clang-format:
