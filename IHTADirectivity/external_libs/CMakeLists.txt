@@ -1,7 +1,7 @@
 CPMAddPackage (
 	NAME zlib
 	GITHUB_REPOSITORY madler/zlib
-	GIT_TAG v1.2.13
+	GIT_TAG v1.4
 )
 
 set (AVAILABLE_SUB_PROJECTS zlib)
