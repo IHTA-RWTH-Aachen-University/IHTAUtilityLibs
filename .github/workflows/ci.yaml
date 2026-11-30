@@ -242,7 +242,7 @@ jobs:
           BUILD_DIR="${{ matrix.build_dir }}"
           OUT_DIR="${BUILD_DIR}/${TARGET}"
           mkdir -p "${OUT_DIR}"
-          ctest --test-dir "${{ matrix.build_dir }}" -R ".*${{ matrix.target }}.*\." --output-on-failure
+          ctest --test-dir "${{ matrix.build_dir }}" -R ".*${{ matrix.target }}.*\." -C RelWithDebInfo --output-on-failure
           gcovr --root . --filter "${TARGET}/" --print-summary --cobertura-pretty --cobertura "${OUT_DIR}/coverage.xml" .
 
       - name: Publish coverage summary (Linux)
