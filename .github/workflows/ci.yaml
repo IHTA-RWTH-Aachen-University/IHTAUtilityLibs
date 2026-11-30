@@ -207,6 +207,13 @@ jobs:
           name: build-${{ matrix.platform }}
           path: ${{ matrix.build_dir }}
 
+      - name: Restore executable permissions (Linux)
+        if: runner.os != 'Windows'
+        run: |
+          BUILD_DIR="${{ matrix.build_dir }}"
+          chmod -R u+x "${BUILD_DIR}"
+          find "${BUILD_DIR}" -type f -executable -o -path "*/bin/*" -type f -exec chmod +x {} +
+
       - name: Run CTest (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
