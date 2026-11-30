@@ -101,6 +101,7 @@ jobs:
         with:
           compiler: ${{ matrix.compiler }}
           vcvarsall:  ${{ contains(matrix.os, 'windows' )}}
+          opencppcoverage: ${{ contains(matrix.os, 'windows' )}}
           cmake: ${{ env.cmake-version }}
           ninja: true
 
@@ -188,6 +189,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Setup gcovr (Linux)
+        if: runner.os != 'Windows'
+        uses: aminya/setup-cpp@v1
+        with:
+          gcovr: true
+
+      - name: Setup OpenCppCoverage (Windows)
+        if: runner.os == 'Windows'
+        uses: aminya/setup-cpp@v1
+        with:
+          opencppcoverage: true
+
       - name: Download built artifacts
         uses: actions/download-artifact@v4
         with:
@@ -218,13 +231,19 @@ jobs:
             $projDirTrimmed = $projDir.Remove(0, 3)
             (Get-Content $covXml) -replace "filename=""$([regex]::escape($projDirTrimmed))\\(.*?)""", 'filename="$1"' |
               Out-File $trimmedXml
+          } else {
+            Write-Warning "Coverage file not found: $covXml"
           }
 
       - name: Run CTest (Linux)
         if: runner.os == 'Linux'
         run: |
+          TARGET="${{ matrix.target }}"
+          BUILD_DIR="${{ matrix.build_dir }}"
+          OUT_DIR="${BUILD_DIR}/${TARGET}"
+          mkdir -p "${OUT_DIR}"
           ctest --test-dir "${{ matrix.build_dir }}" -R ".*${{ matrix.target }}.*\." --output-on-failure
-        #   todo: check if coverage is generated
+          gcovr --root . --filter "${TARGET}/" --print-summary --cobertura-pretty --cobertura "${OUT_DIR}/coverage.xml" .
 
       - name: Publish coverage summary (Linux)
         if: always() && runner.os == 'Linux'
@@ -262,6 +281,8 @@ jobs:
               "| --- | --- |"
               "| Line coverage | **${pct}%** |"
             ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          } else {
+            Write-Warning "Coverage file not found: $covXml"
           }
 
       - name: Publish test report
