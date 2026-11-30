@@ -100,8 +100,9 @@ jobs:
       - name: Setup Cache
         uses: actions/cache@v6
         with:
-          key: ${{ matrix.os }}-${{ matrix.compiler }}
-          restore-keys: ${{ matrix.os }}-${{ matrix.compiler }}
+          key: ${{ matrix.os }}
+          restore-keys: |
+            ${{ matrix.os }}
           path: |
             ~/.cpm-cache
 
@@ -197,6 +198,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Setup Cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cpm-cache
+          key: ${{ matrix.os }}
+          restore-keys: |
+            ${{ matrix.os }}
 
       - name: Setup gcovr (Linux)
         if: runner.os != 'Windows'
