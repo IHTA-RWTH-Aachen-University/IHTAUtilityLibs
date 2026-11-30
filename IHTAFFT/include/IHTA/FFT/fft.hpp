@@ -413,7 +413,7 @@ namespace IHTA::FFT
 	}
 
 	template<typename T>
-	void rfft(const T* input, std::complex<T>* output, std::size_t size)
+	void rfft( const T* input, std::complex<T>* output, std::size_t size )
 	{
 		pocketfft::shape_t axes           = { 0 };
 		pocketfft::shape_t shape          = { size };
@@ -424,7 +424,7 @@ namespace IHTA::FFT
 	}
 
 	template<typename T>
-	void irfft(const std::complex<T>* input, T* output, std::size_t size)
+	void irfft( const std::complex<T>* input, T* output, std::size_t size )
 	{
 		pocketfft::shape_t axes           = { 0 };
 		pocketfft::shape_t shape          = { size };

@@ -26,10 +26,10 @@
 #include "KDTreeVectorOfVectorsAdaptor.h"
 
 #include <IHTA_directivity_export.h>
+#include <array>
 #include <complex>
 #include <filesystem>
 #include <optional>
-#include <array>
 #include <valarray>
 
 namespace IHTA::Directivity
@@ -41,7 +41,7 @@ namespace IHTA::Directivity
 	///
 	struct IHTADIRECTIVITY_EXPORT Direction
 	{
-		float azimuth;  // radians, [0, 2*pi)
+		float azimuth;   // radians, [0, 2*pi)
 		float elevation; // radians, [-pi/2, pi/2]
 	};
 
