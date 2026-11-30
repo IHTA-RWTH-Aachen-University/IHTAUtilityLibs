@@ -178,13 +178,13 @@ jobs:
             target: IHTADirectivity
             filter_key: directivity
 
-    if: >-
-      github.event_name != 'pull_request' ||
-      needs.paths-filter.outputs.instrumentation == 'true' ||
-      needs.paths-filter.outputs.threading == 'true' ||
-      needs.paths-filter.outputs.math3d == 'true' ||
-      needs.paths-filter.outputs.fft == 'true' ||
-      needs.paths-filter.outputs.directivity == 'true'
+    # if: >-
+    #   github.event_name != 'pull_request' ||
+    #   needs.paths-filter.outputs.instrumentation == 'true' ||
+    #   needs.paths-filter.outputs.threading == 'true' ||
+    #   needs.paths-filter.outputs.math3d == 'true' ||
+    #   needs.paths-filter.outputs.fft == 'true' ||
+    #   needs.paths-filter.outputs.directivity == 'true'
 
     steps:
       - name: Check out repository
