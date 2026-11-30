@@ -104,12 +104,15 @@
                 "IHTATRACKING_APPS": "TRUE",
                 "WITH_IHTA_PROFILER": "TRUE",
                 "WITH_IHTA_INSTRUMENTATION": "TRUE",
-                "WITH_IHTA_DIRECTIVITY": "TRUE"
+                "WITH_IHTA_DIRECTIVITY": "TRUE",
+                "WITH_IHTA_THREADING": "TRUE",
+                "WITH_IHTA_3D_MATH": "TRUE",
+                "WITH_IHTA_FFT": "TRUE"
             }
         },
         {
             "name": "full-win-ninja-msvc",
-            "description": "Configuration using MSBuild/VS Project as generator",
+            "description": "Configuration using ninja as generator",
             "inherits": [
                 "conf-windows-common",
                 "conf-msvc",
@@ -118,7 +121,7 @@
         },
         {
             "name": "full-win-ninja-msvc-dev",
-            "description": "Configuration using MSBuild/VS Project as generator",
+            "description": "Configuration using ninja as generator",
             "inherits": [
                 "conf-windows-common",
                 "conf-msvc",

@@ -3,6 +3,7 @@
 #include <IHTA/FFT/fft.hpp>
 #include <catch2/catch_all.hpp>
 #include <catch2/matchers/catch_matchers_all.hpp>
+#include <numeric>
 
 constexpr float EPSILON = 100 * std::numeric_limits<float>::epsilon( );
 

@@ -47,7 +47,7 @@ void IHTA::Threading::IIHTAThread::SetPriority( const EThreadPriority& oPrio )
 	int policy;
 	pthread_getschedparam( m_tThread.native_handle( ), &policy, &sch );
 	sch.sched_priority = prio;
-	pthread_setschedparam( m_tThread.native_handle( ), SCHED_FIFO, &sch );
+	pthread_setschedparam( m_tThread.native_handle( ), SCHED_RR, &sch );
 #endif
 }
 
