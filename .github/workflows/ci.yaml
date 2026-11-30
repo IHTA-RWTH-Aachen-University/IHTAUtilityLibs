@@ -1,0 +1,283 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: write
+
+jobs:
+  clang-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup clang-format
+        uses: aminya/setup-cpp@v1
+        with:
+          clang-format: true
+
+      - name: Run clang-format check
+        run: |
+          mapfile -t files < <(
+            find . -type f \( -name "*.cpp" -o -name "*.h" -o -name "*.hpp" \) \
+              -not -path "*/build/*" \
+              -not -path "*/install/*" \
+              -not -path "*/out/*"
+          )
+          if [ "${#files[@]}" -gt 0 ]; then
+            clang-format -n --Werror "${files[@]}"
+          fi
+
+  paths-filter:
+    runs-on: ubuntu-latest
+    outputs:
+      instrumentation: ${{ steps.filter.outputs.instrumentation }}
+      threading: ${{ steps.filter.outputs.threading }}
+      math3d: ${{ steps.filter.outputs.math3d }}
+      fft: ${{ steps.filter.outputs.fft }}
+      directivity: ${{ steps.filter.outputs.directivity }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Detect changed IHTA modules
+        uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            instrumentation:
+              - 'IHTAInstrumentation/**'
+            threading:
+              - 'IHTAThreading/**'
+            math3d:
+              - 'IHTA3DMath/**'
+            fft:
+              - 'IHTAFFT/**'
+            directivity:
+              - 'IHTADirectivity/**'
+
+  configure-and-build:
+    needs: [clang-format, paths-filter]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            compiler: msvc
+            vcvarsall: true
+            config_preset: full-win-ninja-msvc-dev
+            build_preset: full-release-ninja-dev
+            build_dir: out/build/full-win-ninja-msvc-dev
+          - os: ubuntu-latest
+            platform: linux
+            compiler: clang
+            vcvarsall: false
+            config_preset: full-unix-ninja-clang-dev
+            build_preset: full-release-ninja-clang-dev
+            build_dir: out/build/full-unix-ninja-clang-dev
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup C++ toolchain
+        uses: aminya/setup-cpp@v1
+        with:
+          compiler: ${{ matrix.compiler }}
+          vcvarsall: ${{ matrix.vcvarsall }}
+          cmake: true
+          ninja: true
+
+      - name: Configure CMake preset
+        run: cmake --preset "${{ matrix.config_preset }}" .
+
+      - name: Build CMake preset
+        run: cmake --build --preset "${{ matrix.build_preset }}"
+
+      - name: Upload build directory
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.platform }}
+          path: ${{ matrix.build_dir }}
+          retention-days: 3
+
+  unit-test:
+    needs: [configure-and-build, paths-filter]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            build_dir: out/build/full-win-ninja-msvc-dev
+            target: IHTAInstrumentation
+            filter_key: instrumentation
+          - os: windows-latest
+            platform: win
+            build_dir: out/build/full-win-ninja-msvc-dev
+            target: IHTAThreading
+            filter_key: threading
+          - os: windows-latest
+            platform: win
+            build_dir: out/build/full-win-ninja-msvc-dev
+            target: IHTA3DMath
+            filter_key: math3d
+          - os: windows-latest
+            platform: win
+            build_dir: out/build/full-win-ninja-msvc-dev
+            target: IHTAFFT
+            filter_key: fft
+          - os: windows-latest
+            platform: win
+            build_dir: out/build/full-win-ninja-msvc-dev
+            target: IHTADirectivity
+            filter_key: directivity
+          - os: ubuntu-latest
+            platform: linux
+            build_dir: out/build/full-unix-ninja-clang-dev
+            target: IHTAInstrumentation
+            filter_key: instrumentation
+          - os: ubuntu-latest
+            platform: linux
+            build_dir: out/build/full-unix-ninja-clang-dev
+            target: IHTAThreading
+            filter_key: threading
+          - os: ubuntu-latest
+            platform: linux
+            build_dir: out/build/full-unix-ninja-clang-dev
+            target: IHTA3DMath
+            filter_key: math3d
+          - os: ubuntu-latest
+            platform: linux
+            build_dir: out/build/full-unix-ninja-clang-dev
+            target: IHTAFFT
+            filter_key: fft
+          - os: ubuntu-latest
+            platform: linux
+            build_dir: out/build/full-unix-ninja-clang-dev
+            target: IHTADirectivity
+            filter_key: directivity
+
+    if: >-
+      github.event_name != 'pull_request' ||
+      needs.paths-filter.outputs.instrumentation == 'true' ||
+      needs.paths-filter.outputs.threading == 'true' ||
+      needs.paths-filter.outputs.math3d == 'true' ||
+      needs.paths-filter.outputs.fft == 'true' ||
+      needs.paths-filter.outputs.directivity == 'true'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-${{ matrix.platform }}
+          path: ${{ matrix.build_dir }}
+
+      - name: Run CTest (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $target = "${{ matrix.target }}"
+          $buildDir = "${{ matrix.build_dir }}"
+          $projDir = $env:GITHUB_WORKSPACE
+
+          ctest --test-dir $buildDir -R ".*$target.*\." -C RelWithDebInfo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $covXml = Join-Path $buildDir "$target\coverage.xml"
+          $trimmedXml = Join-Path $buildDir "$target\coverage_trim.xml"
+
+          if (Test-Path $covXml) {
+            $sCoverage = Select-Xml -Path $covXml -XPath /coverage |
+              ForEach-Object { $_.Node."line-rate" }
+            $dCoverage = $sCoverage -as [double]
+            $covFormatted = ($dCoverage * 100).ToString('COV 0.00', [System.Globalization.CultureInfo]::InvariantCulture)
+            Write-Output $covFormatted
+
+            $projDirTrimmed = $projDir.Remove(0, 3)
+            (Get-Content $covXml) -replace "filename=""$([regex]::escape($projDirTrimmed))\\(.*?)""", 'filename="$1"' |
+              Out-File $trimmedXml
+          }
+
+      - name: Run CTest (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          ctest --test-dir "${{ matrix.build_dir }}" -R ".*${{ matrix.target }}.*\." --output-on-failure
+        #   todo: check if coverage is generated
+
+      - name: Publish coverage summary (Linux)
+        if: always() && runner.os == 'Linux'
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        with:
+          filename: ${{ matrix.build_dir }}/${{ matrix.target }}/coverage.xml
+          format: markdown
+          output: both
+          fail_under: 0
+
+      - name: Append coverage summary to job summary (Linux)
+        if: always() && runner.os == 'Linux'
+        run: |
+          if [ -f code-coverage-results.md ]; then
+            {
+              echo "### Coverage: ${{ matrix.target }} (${{ matrix.platform }})"
+              cat code-coverage-results.md
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publish coverage to job summary (Windows)
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $covXml = Join-Path "${{ matrix.build_dir }}" "${{ matrix.target }}\coverage.xml"
+          if (Test-Path $covXml) {
+            $xml = [xml](Get-Content $covXml)
+            $lineRate = [double]$xml.coverage.'line-rate'
+            $pct = ($lineRate * 100).ToString('0.00', [System.Globalization.CultureInfo]::InvariantCulture)
+
+            @(
+              "### Coverage: ${{ matrix.target }} (${{ matrix.platform }})"
+              ""
+              "| Metric | Value |"
+              "| --- | --- |"
+              "| Line coverage | **${pct}%** |"
+            ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+
+      - name: Publish test report
+        if: always()
+        uses: dorny/test-reporter@v3
+        with:
+          name: ${{ matrix.target }} (${{ matrix.platform }})
+          path: ${{ matrix.build_dir }}/${{ matrix.target }}/result-junit.xml
+          reporter: java-junit
+          fail-on-error: false
+
+      - name: Upload test and coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-${{ matrix.platform }}-artifacts
+          path: |
+            ${{ matrix.build_dir }}/${{ matrix.target }}/coverage.xml
+            ${{ matrix.build_dir }}/${{ matrix.target }}/coverage_trim.xml
+            ${{ matrix.build_dir }}/${{ matrix.target }}/result-junit.xml
+          if-no-files-found: ignore
+          retention-days: 7s
