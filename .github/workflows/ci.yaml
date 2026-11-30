@@ -193,6 +193,7 @@ jobs:
         if: runner.os != 'Windows'
         uses: aminya/setup-cpp@v1
         with:
+          compiler: llvm-22.1.8
           gcovr: true
 
       - name: Setup OpenCppCoverage (Windows)
@@ -250,7 +251,7 @@ jobs:
           OUT_DIR="${BUILD_DIR}/${TARGET}"
           mkdir -p "${OUT_DIR}"
           ctest --test-dir "${{ matrix.build_dir }}" -R ".*${{ matrix.target }}.*\." -C RelWithDebInfo --output-on-failure
-          gcovr --root . --filter "${TARGET}/" --print-summary --cobertura-pretty --cobertura "${OUT_DIR}/coverage.xml" .
+          gcovr --root . --filter "${TARGET}/" --print-summary --cobertura-pretty --cobertura "${OUT_DIR}/coverage.xml" --gcov-executable "llvm-cov gcov" --exclude "_deps/"
 
       - name: Publish coverage summary (Linux)
         if: always() && runner.os == 'Linux'
