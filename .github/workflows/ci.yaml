@@ -81,15 +81,13 @@ jobs:
         include:
           - os: windows-latest
             platform: win
-            compiler: msvc-{{ env.msvc-version }}
-            vcvarsall: true
+            compiler: msvc
             config_preset: full-win-ninja-msvc-dev
             build_preset: full-release-ninja-dev
             build_dir: out/build/full-win-ninja-msvc-dev
           - os: ubuntu-latest
             platform: linux
-            compiler: llvm-{{ env.clang-version }}
-            vcvarsall: false
+            compiler: llvm-22.1.8 # version cannot be specified via env variable
             config_preset: full-unix-ninja-clang-dev
             build_preset: full-release-ninja-clang-dev
             build_dir: out/build/full-unix-ninja-clang-dev
@@ -102,7 +100,7 @@ jobs:
         uses: aminya/setup-cpp@v1
         with:
           compiler: ${{ matrix.compiler }}
-          vcvarsall: ${{ matrix.vcvarsall }}
+          vcvarsall:  ${{ contains(matrix.os, 'windows' )}}
           cmake: ${{ env.cmake-version }}
           ninja: true
 
