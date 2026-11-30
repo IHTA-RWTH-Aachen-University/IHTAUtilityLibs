@@ -15,6 +15,11 @@ permissions:
   pull-requests: read
   checks: write
 
+env:
+  clang-version: 22.1.8
+  msvc-version: 18.11
+  cmake-version: 4.5
+
 jobs:
   clang-format:
     runs-on: ubuntu-latest
@@ -25,7 +30,7 @@ jobs:
       - name: Setup clang-format
         uses: aminya/setup-cpp@v1
         with:
-          clang-format: true
+          clang-format: ${{ env.clang-version }}
 
       - name: Run clang-format check
         run: |
@@ -76,14 +81,14 @@ jobs:
         include:
           - os: windows-latest
             platform: win
-            compiler: msvc
+            compiler: msvc-{{ env.msvc-version }}
             vcvarsall: true
             config_preset: full-win-ninja-msvc-dev
             build_preset: full-release-ninja-dev
             build_dir: out/build/full-win-ninja-msvc-dev
           - os: ubuntu-latest
             platform: linux
-            compiler: clang
+            compiler: llvm-{{ env.clang-version }}
             vcvarsall: false
             config_preset: full-unix-ninja-clang-dev
             build_preset: full-release-ninja-clang-dev
@@ -98,7 +103,7 @@ jobs:
         with:
           compiler: ${{ matrix.compiler }}
           vcvarsall: ${{ matrix.vcvarsall }}
-          cmake: true
+          cmake: ${{ env.cmake-version }}
           ninja: true
 
       - name: Configure CMake preset
