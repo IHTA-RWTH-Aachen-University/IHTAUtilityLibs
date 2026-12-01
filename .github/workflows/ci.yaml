@@ -347,3 +347,100 @@ jobs:
             ${{ matrix.build_dir }}/${{ matrix.target }}/result-junit.xml
           if-no-files-found: ignore
           retention-days: 7s
+
+  badges:
+    needs: unit-test
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.event_name == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all test and coverage artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-artifacts"
+          path: collected-artifacts
+          merge-multiple: false
+
+      - name: Compute test and coverage badge payloads
+        run: |
+          python3 - <<'EOF'
+          import glob, json, os, xml.etree.ElementTree as ET
+
+          junit_files = glob.glob("collected-artifacts/**/result-junit.xml", recursive=True)
+          cov_files = glob.glob("collected-artifacts/**/coverage.xml", recursive=True)
+
+          total_tests = 0
+          failures = 0
+          for jf in junit_files:
+              root = ET.parse(jf).getroot()
+              for suite in ([root] if root.tag == "testsuite" else root.findall("testsuite")):
+                  total_tests += int(suite.attrib.get("tests", 0))
+                  failures += int(suite.attrib.get("failures", 0)) + int(suite.attrib.get("errors", 0))
+
+          tests_passed = failures == 0 and len(junit_files) > 0
+          tests_badge = {
+              "schemaVersion": 1,
+              "label": "tests",
+              "message": f"passing ({total_tests - failures}/{total_tests})" if tests_passed else f"failing ({failures} failed)",
+              "color": "brightgreen" if tests_passed else "red",
+          }
+
+          rates = []
+          for cf in cov_files:
+              croot = ET.parse(cf).getroot()
+              lr = croot.attrib.get("line-rate")
+              if lr is not None:
+                  rates.append(float(lr) * 100.0)
+
+          avg_cov = (sum(rates) / len(rates)) if rates else None
+          if avg_cov is None:
+              cov_badge = {
+                  "schemaVersion": 1,
+                  "label": "coverage",
+                  "message": "n/a",
+                  "color": "lightgrey",
+              }
+          else:
+              if avg_cov >= 85:
+                  cov_color = "brightgreen"
+              elif avg_cov >= 70:
+                  cov_color = "yellow"
+              elif avg_cov >= 50:
+                  cov_color = "orange"
+              else:
+                  cov_color = "red"
+              cov_badge = {
+                  "schemaVersion": 1,
+                  "label": "coverage",
+                  "message": f"{avg_cov:.1f}%",
+                  "color": cov_color,
+              }
+
+          os.makedirs("badge-out/ci", exist_ok=True)
+          with open("badge-out/ci/tests.json", "w") as f:
+              json.dump(tests_badge, f, indent=2)
+          with open("badge-out/ci/coverage.json", "w") as f:
+              json.dump(cov_badge, f, indent=2)
+          EOF
+
+      - name: Push both badge JSON files to badges branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --heads origin badges | grep -q badges; then
+            git fetch origin badges
+            git checkout -B badges origin/badges
+          else
+            git checkout --orphan badges
+            git rm -rf . 2>/dev/null || true
+          fi
+
+          mkdir -p ci
+          cp badge-out/ci/tests.json ci/tests.json
+          cp badge-out/ci/coverage.json ci/coverage.json
+
+          git add ci/tests.json ci/coverage.json
+          git commit -m "Update CI badges" --allow-empty
+          git push origin badges
