@@ -1,0 +1,449 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: write
+
+env:
+  clang-version: 22.1.8
+  msvc-version: 18.11
+  cmake-version: 4.5.0
+  CPM_SOURCE_CACHE: ~/.cpm-cache
+
+jobs:
+  clang-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup clang-format
+        uses: aminya/setup-cpp@v1
+        with:
+          clang-format: ${{ env.clang-version }}
+
+      - name: Run clang-format check
+        run: |
+          mapfile -t files < <(
+            find . -type f \( -name "*.cpp" -o -name "*.h" -o -name "*.hpp" \) \
+              -not -path "*/build/*" \
+              -not -path "*/install/*" \
+              -not -path "*/out/*"
+          )
+          if [ "${#files[@]}" -gt 0 ]; then
+            clang-format -n --Werror "${files[@]}"
+          fi
+
+  paths-filter:
+    runs-on: ubuntu-latest
+    outputs:
+      instrumentation: ${{ steps.filter.outputs.instrumentation }}
+      threading: ${{ steps.filter.outputs.threading }}
+      math3d: ${{ steps.filter.outputs.math3d }}
+      fft: ${{ steps.filter.outputs.fft }}
+      directivity: ${{ steps.filter.outputs.directivity }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Detect changed IHTA modules
+        uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            instrumentation:
+              - 'IHTAInstrumentation/**'
+            threading:
+              - 'IHTAThreading/**'
+            math3d:
+              - 'IHTA3DMath/**'
+            fft:
+              - 'IHTAFFT/**'
+            directivity:
+              - 'IHTADirectivity/**'
+
+  configure-and-build:
+    needs: [clang-format, paths-filter]
+    if: ${{ needs.paths-filter.outputs.instrumentation == 'true' || needs.paths-filter.outputs.threading == 'true' || needs.paths-filter.outputs.math3d == 'true' || needs.paths-filter.outputs.fft == 'true' || needs.paths-filter.outputs.directivity == 'true' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            compiler: msvc-18.11 # version cannot be specified via env variable
+            config_preset: full-win-ninja-msvc-dev
+            build_preset: full-release-ninja-dev
+            build_dir: out/build/full-win-ninja-msvc-dev
+          - os: ubuntu-latest
+            platform: linux
+            compiler: llvm-22.1.8 # version cannot be specified via env variable
+            config_preset: full-unix-ninja-clang-dev
+            build_preset: full-release-ninja-clang-dev
+            build_dir: out/build/full-unix-ninja-clang-dev
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup Cache
+        uses: actions/cache@v6
+        with:
+          key: ${{ matrix.os }}
+          restore-keys: |
+            ${{ matrix.os }}
+          path: |
+            ~/.cpm-cache
+
+      - name: Setup C++ toolchain
+        uses: aminya/setup-cpp@v1
+        with:
+          compiler: ${{ matrix.compiler }}
+          vcvarsall:  ${{ contains(matrix.os, 'windows' )}}
+          opencppcoverage: ${{ contains(matrix.os, 'windows' )}}
+          cmake: ${{ env.cmake-version }}
+          ninja: true
+
+      - name: Configure CMake preset
+        run: cmake --preset "${{ matrix.config_preset }}" .
+
+      - name: Build CMake preset
+        run: cmake --build --preset "${{ matrix.build_preset }}"
+
+      - name: Write build configuration
+        run: echo '{"os":"${{ matrix.os }}","platform":"${{ matrix.platform }}","compiler":"${{ matrix.compiler }}","build_dir":"${{ matrix.build_dir }}"}' > build-config-${{ matrix.platform }}.json
+
+      - name: Upload build configuration
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-config-${{ matrix.platform }}
+          path: build-config-${{ matrix.platform }}.json
+          retention-days: 3
+
+      - name: Upload build directory
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.platform }}
+          path: ${{ matrix.build_dir }}
+          retention-days: 3
+
+  generate-matrix:
+    needs: [configure-and-build, paths-filter]
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.generate.outputs.matrix }}
+      has_changes: ${{ steps.generate.outputs.has_changes }}
+    steps:
+      - name: Download build configurations
+        uses: actions/download-artifact@v4
+        with:
+          pattern: build-config-*
+          path: build-configs
+          merge-multiple: true
+
+      - name: Generate unit test matrix
+        id: generate
+        env:
+          INSTRUMENTATION: ${{ needs.paths-filter.outputs.instrumentation }}
+          THREADING: ${{ needs.paths-filter.outputs.threading }}
+          MATH3D: ${{ needs.paths-filter.outputs.math3d }}
+          FFT: ${{ needs.paths-filter.outputs.fft }}
+          DIRECTIVITY: ${{ needs.paths-filter.outputs.directivity }}
+        run: |
+          python3 - <<'PY'
+          import glob
+          import json
+          import os
+
+          targets = {
+              "instrumentation": ("INSTRUMENTATION", "IHTAInstrumentation"),
+              "threading": ("THREADING", "IHTAThreading"),
+              "math3d": ("MATH3D", "IHTA3DMath"),
+              "fft": ("FFT", "IHTAFFT"),
+              "directivity": ("DIRECTIVITY", "IHTADirectivity"),
+          }
+          changed = {
+              key: os.environ[env_name] == "true"
+              for key, (env_name, _) in targets.items()
+          }
+          matrix = []
+
+          for config_path in glob.glob("build-configs/*.json"):
+              with open(config_path, encoding="utf-8") as config_file:
+                  build = json.load(config_file)
+              for key, (_, target) in targets.items():
+                  if changed[key]:
+                      matrix.append({
+                          **build,
+                          "target": target,
+                          "filter_key": key,
+                      })
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output_file:
+              output_file.write(f"has_changes={str(bool(matrix)).lower()}\n")
+              output_file.write(
+                  "matrix=" + json.dumps({"include": matrix}, separators=(",", ":")) + "\n"
+              )
+          PY
+
+  unit-test:
+    needs: [configure-and-build, generate-matrix]
+    if: needs.generate-matrix.outputs.has_changes == 'true'
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.generate-matrix.outputs.matrix) }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Setup Cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cpm-cache
+          key: ${{ matrix.os }}
+          restore-keys: |
+            ${{ matrix.os }}
+
+      - name: Setup gcovr (Linux)
+        if: runner.os != 'Windows'
+        uses: aminya/setup-cpp@v1
+        with:
+          compiler: llvm-22.1.8
+          gcovr: true
+
+      - name: Setup OpenCppCoverage (Windows)
+        if: runner.os == 'Windows'
+        uses: aminya/setup-cpp@v1
+        with:
+          opencppcoverage: true
+
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-${{ matrix.platform }}
+          path: ${{ matrix.build_dir }}
+
+      - name: Restore executable permissions (Linux)
+        if: runner.os != 'Windows'
+        run: |
+          BUILD_DIR="${{ matrix.build_dir }}"
+          chmod -R u+x "${BUILD_DIR}"
+          find "${BUILD_DIR}" -type f -executable -o -path "*/bin/*" -type f -exec chmod +x {} +
+
+      - name: Run CTest (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $target = "${{ matrix.target }}"
+          $buildDir = "${{ matrix.build_dir }}"
+          $projDir = $env:GITHUB_WORKSPACE
+
+          ctest --test-dir $buildDir -R ".*$target.*\." -C RelWithDebInfo --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $covXml = Join-Path $buildDir "$target\coverage.xml"
+          $trimmedXml = Join-Path $buildDir "$target\coverage_trim.xml"
+
+          if (Test-Path $covXml) {
+            $sCoverage = Select-Xml -Path $covXml -XPath /coverage |
+              ForEach-Object { $_.Node."line-rate" }
+            $dCoverage = $sCoverage -as [double]
+            $covFormatted = ($dCoverage * 100).ToString('COV 0.00', [System.Globalization.CultureInfo]::InvariantCulture)
+            Write-Output $covFormatted
+
+            $projDirTrimmed = $projDir.Remove(0, 3)
+            (Get-Content $covXml) -replace "filename=""$([regex]::escape($projDirTrimmed))\\(.*?)""", 'filename="$1"' |
+              Out-File $trimmedXml
+          } else {
+            Write-Warning "Coverage file not found: $covXml"
+          }
+
+      - name: Run CTest (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          TARGET="${{ matrix.target }}"
+          BUILD_DIR="${{ matrix.build_dir }}"
+          OUT_DIR="${BUILD_DIR}/${TARGET}"
+          mkdir -p "${OUT_DIR}"
+          ctest --test-dir "${{ matrix.build_dir }}" -R ".*${{ matrix.target }}.*\." -C RelWithDebInfo --output-on-failure
+          gcovr --root . --filter "${TARGET}/" --print-summary --cobertura-pretty --cobertura "${OUT_DIR}/coverage.xml" --gcov-executable "llvm-cov gcov" --exclude "_deps/"
+
+      - name: Publish coverage summary (Linux)
+        if: always() && runner.os == 'Linux'
+        uses: irongut/CodeCoverageSummary@v1.3.0
+        with:
+          filename: ${{ matrix.build_dir }}/${{ matrix.target }}/coverage.xml
+          format: markdown
+          output: both
+          fail_below_min: true
+          badge: true
+
+      - name: Append coverage summary to job summary (Linux)
+        if: always() && runner.os == 'Linux'
+        run: |
+          if [ -f code-coverage-results.md ]; then
+            {
+              echo "# ${{ matrix.target }} (${{ matrix.platform }})"
+              echo "## Coverage"
+              cat code-coverage-results.md
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publish coverage to job summary (Windows)
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $covXml = Join-Path "${{ matrix.build_dir }}" "${{ matrix.target }}\coverage.xml"
+          if (Test-Path $covXml) {
+            $xml = [xml](Get-Content $covXml)
+            $lineRate = [double]$xml.coverage.'line-rate'
+            $pct = ($lineRate * 100).ToString('0.00', [System.Globalization.CultureInfo]::InvariantCulture)
+
+            @(
+              "# ${{ matrix.target }} (${{ matrix.platform }})"
+              "## Coverage"
+              ""
+              "| Metric | Value |"
+              "| --- | --- |"
+              "| Line coverage | **${pct}%** |"
+            ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          } else {
+            Write-Warning "Coverage file not found: $covXml"
+          }
+
+      - name: Publish test report
+        if: always()
+        uses: dorny/test-reporter@v3
+        with:
+          name: ${{ matrix.target }} (${{ matrix.platform }})
+          path: ${{ matrix.build_dir }}/${{ matrix.target }}/result-junit.xml
+          reporter: java-junit
+          fail-on-error: false
+
+      - name: Upload test and coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-${{ matrix.platform }}-artifacts
+          path: |
+            ${{ matrix.build_dir }}/${{ matrix.target }}/coverage.xml
+            ${{ matrix.build_dir }}/${{ matrix.target }}/coverage_trim.xml
+            ${{ matrix.build_dir }}/${{ matrix.target }}/result-junit.xml
+          if-no-files-found: ignore
+          retention-days: 7s
+
+  badges:
+    needs: unit-test
+    if: (github.ref == 'refs/heads/main' && github.event_name == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Prepare badges branch
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+
+          if git ls-remote --heads origin badges | grep -q badges; then
+            git fetch origin badges
+            git checkout -B badges origin/badges
+          else
+            git checkout --orphan badges
+            git rm -rf . 2>/dev/null || true
+          fi
+
+      - name: Download all test and coverage artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-artifacts"
+          path: collected-artifacts
+          merge-multiple: false
+
+      - name: Compute test and coverage badge payloads
+        run: |
+          python3 - <<'EOF'
+          import glob, json, os, xml.etree.ElementTree as ET
+
+          junit_files = glob.glob("collected-artifacts/**/result-junit.xml", recursive=True)
+          cov_files = glob.glob("collected-artifacts/**/coverage.xml", recursive=True)
+
+          total_tests = 0
+          failures = 0
+          for jf in junit_files:
+              root = ET.parse(jf).getroot()
+              for suite in ([root] if root.tag == "testsuite" else root.findall("testsuite")):
+                  total_tests += int(suite.attrib.get("tests", 0))
+                  failures += int(suite.attrib.get("failures", 0)) + int(suite.attrib.get("errors", 0))
+
+          tests_passed = failures == 0 and len(junit_files) > 0
+          tests_badge = {
+              "schemaVersion": 1,
+              "label": "tests",
+              "message": f"passing ({total_tests - failures}/{total_tests})" if tests_passed else f"failing ({failures} failed)",
+              "color": "brightgreen" if tests_passed else "red",
+          }
+
+          rates = []
+          for cf in cov_files:
+              croot = ET.parse(cf).getroot()
+              lr = croot.attrib.get("line-rate")
+              if lr is not None:
+                  rates.append(float(lr) * 100.0)
+
+          avg_cov = (sum(rates) / len(rates)) if rates else None
+          if avg_cov is None:
+              cov_badge = {
+                  "schemaVersion": 1,
+                  "label": "coverage",
+                  "message": "n/a",
+                  "color": "lightgrey",
+              }
+          else:
+              if avg_cov >= 85:
+                  cov_color = "brightgreen"
+              elif avg_cov >= 70:
+                  cov_color = "yellow"
+              elif avg_cov >= 50:
+                  cov_color = "orange"
+              else:
+                  cov_color = "red"
+              cov_badge = {
+                  "schemaVersion": 1,
+                  "label": "coverage",
+                  "message": f"{avg_cov:.1f}%",
+                  "color": cov_color,
+              }
+
+          os.makedirs("ci", exist_ok=True)
+          with open("ci/tests.json", "w") as f:
+              json.dump(tests_badge, f, indent=2)
+          with open("ci/coverage.json", "w") as f:
+              json.dump(cov_badge, f, indent=2)
+          EOF
+
+      - name: Push both badge JSON files to badges branch
+        run: |
+          git add ci/tests.json ci/coverage.json
+          git commit -m "Update CI badges" --allow-empty
+          git push origin badges
