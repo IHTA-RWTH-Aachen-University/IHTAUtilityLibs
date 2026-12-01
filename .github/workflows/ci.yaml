@@ -75,6 +75,7 @@ jobs:
 
   configure-and-build:
     needs: [clang-format, paths-filter]
+    if: ${{ needs.paths-filter.outputs.instrumentation == 'true' || needs.paths-filter.outputs.threading == 'true' || needs.paths-filter.outputs.math3d == 'true' || needs.paths-filter.outputs.fft == 'true' || needs.paths-filter.outputs.directivity == 'true' }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
