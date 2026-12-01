@@ -174,7 +174,8 @@ jobs:
               "directivity": ("DIRECTIVITY", "IHTADirectivity"),
           }
           changed = {
-              key: os.environ[env_name] == "true"
+              # key: os.environ[env_name] == "true"
+              key: True
               for key, (env_name, _) in targets.items()
           }
           matrix = []
