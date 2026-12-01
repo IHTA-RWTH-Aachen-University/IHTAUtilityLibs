@@ -174,8 +174,7 @@ jobs:
               "directivity": ("DIRECTIVITY", "IHTADirectivity"),
           }
           changed = {
-              # key: os.environ[env_name] == "true"
-              key: True
+              key: os.environ[env_name] == "true"
               for key, (env_name, _) in targets.items()
           }
           matrix = []
@@ -350,7 +349,7 @@ jobs:
 
   badges:
     needs: unit-test
-    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.event_name == 'push')
+    if: (github.ref == 'refs/heads/main' && github.event_name == 'push')
     runs-on: ubuntu-latest
     permissions:
       contents: write
