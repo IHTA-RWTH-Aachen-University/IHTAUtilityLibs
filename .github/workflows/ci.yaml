@@ -121,6 +121,16 @@ jobs:
       - name: Build CMake preset
         run: cmake --build --preset "${{ matrix.build_preset }}"
 
+      - name: Write build configuration
+        run: echo '{"os":"${{ matrix.os }}","platform":"${{ matrix.platform }}","compiler":"${{ matrix.compiler }}","build_dir":"${{ matrix.build_dir }}"}' > build-config-${{ matrix.platform }}.json
+
+      - name: Upload build configuration
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-config-${{ matrix.platform }}
+          path: build-config-${{ matrix.platform }}.json
+          retention-days: 3
+
       - name: Upload build directory
         uses: actions/upload-artifact@v4
         with:
@@ -128,72 +138,73 @@ jobs:
           path: ${{ matrix.build_dir }}
           retention-days: 3
 
-  unit-test:
+  generate-matrix:
     needs: [configure-and-build, paths-filter]
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.generate.outputs.matrix }}
+      has_changes: ${{ steps.generate.outputs.has_changes }}
+    steps:
+      - name: Download build configurations
+        uses: actions/download-artifact@v4
+        with:
+          pattern: build-config-*
+          path: build-configs
+          merge-multiple: true
+
+      - name: Generate unit test matrix
+        id: generate
+        env:
+          INSTRUMENTATION: ${{ needs.paths-filter.outputs.instrumentation }}
+          THREADING: ${{ needs.paths-filter.outputs.threading }}
+          MATH3D: ${{ needs.paths-filter.outputs.math3d }}
+          FFT: ${{ needs.paths-filter.outputs.fft }}
+          DIRECTIVITY: ${{ needs.paths-filter.outputs.directivity }}
+        run: |
+          python3 - <<'PY'
+          import glob
+          import json
+          import os
+
+          targets = {
+              "instrumentation": ("INSTRUMENTATION", "IHTAInstrumentation"),
+              "threading": ("THREADING", "IHTAThreading"),
+              "math3d": ("MATH3D", "IHTA3DMath"),
+              "fft": ("FFT", "IHTAFFT"),
+              "directivity": ("DIRECTIVITY", "IHTADirectivity"),
+          }
+          changed = {
+              key: os.environ[env_name] == "true"
+              for key, (env_name, _) in targets.items()
+          }
+          matrix = []
+
+          for config_path in glob.glob("build-configs/*.json"):
+              with open(config_path, encoding="utf-8") as config_file:
+                  build = json.load(config_file)
+              for key, (_, target) in targets.items():
+                  if changed[key]:
+                      matrix.append({
+                          **build,
+                          "target": target,
+                          "filter_key": key,
+                      })
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output_file:
+              output_file.write(f"has_changes={str(bool(matrix)).lower()}\n")
+              output_file.write(
+                  "matrix=" + json.dumps({"include": matrix}, separators=(",", ":")) + "\n"
+              )
+          PY
+
+  unit-test:
+    needs: [configure-and-build, generate-matrix]
+    if: needs.generate-matrix.outputs.has_changes == 'true'
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ github.event_name == 'pull_request' }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTAInstrumentation
-            filter_key: instrumentation
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTAThreading
-            filter_key: threading
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTA3DMath
-            filter_key: math3d
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTAFFT
-            filter_key: fft
-          - os: windows-latest
-            platform: win
-            build_dir: out/build/full-win-ninja-msvc-dev
-            target: IHTADirectivity
-            filter_key: directivity
-          - os: ubuntu-latest
-            platform: linux
-            build_dir: out/build/full-unix-ninja-clang-dev
-            target: IHTAInstrumentation
-            filter_key: instrumentation
-          - os: ubuntu-latest
-            platform: linux
-            build_dir: out/build/full-unix-ninja-clang-dev
-            target: IHTAThreading
-            filter_key: threading
-          - os: ubuntu-latest
-            platform: linux
-            build_dir: out/build/full-unix-ninja-clang-dev
-            target: IHTA3DMath
-            filter_key: math3d
-          - os: ubuntu-latest
-            platform: linux
-            build_dir: out/build/full-unix-ninja-clang-dev
-            target: IHTAFFT
-            filter_key: fft
-          - os: ubuntu-latest
-            platform: linux
-            build_dir: out/build/full-unix-ninja-clang-dev
-            target: IHTADirectivity
-            filter_key: directivity
-
-    # if: >-
-    #   github.event_name != 'pull_request' ||
-    #   needs.paths-filter.outputs.instrumentation == 'true' ||
-    #   needs.paths-filter.outputs.threading == 'true' ||
-    #   needs.paths-filter.outputs.math3d == 'true' ||
-    #   needs.paths-filter.outputs.fft == 'true' ||
-    #   needs.paths-filter.outputs.directivity == 'true'
+      matrix: ${{ fromJSON(needs.generate-matrix.outputs.matrix) }}
 
     steps:
       - name: Check out repository
