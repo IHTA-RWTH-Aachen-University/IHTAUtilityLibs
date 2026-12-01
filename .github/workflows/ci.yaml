@@ -287,7 +287,8 @@ jobs:
         run: |
           if [ -f code-coverage-results.md ]; then
             {
-              echo "## Coverage: ${{ matrix.target }} (${{ matrix.platform }})"
+              echo "# ${{ matrix.target }} (${{ matrix.platform }})""
+              echo "## Coverage"
               cat code-coverage-results.md
             } >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -303,7 +304,8 @@ jobs:
             $pct = ($lineRate * 100).ToString('0.00', [System.Globalization.CultureInfo]::InvariantCulture)
 
             @(
-              "## Coverage: ${{ matrix.target }} (${{ matrix.platform }})"
+              "# ${{ matrix.target }} (${{ matrix.platform }})"
+              "## Coverage"
               ""
               "| Metric | Value |"
               "| --- | --- |"
