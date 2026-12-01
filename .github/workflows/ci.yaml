@@ -355,6 +355,24 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Prepare badges branch
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+
+          if git ls-remote --heads origin badges | grep -q badges; then
+            git fetch origin badges
+            git checkout -B badges origin/badges
+          else
+            git checkout --orphan badges
+            git rm -rf . 2>/dev/null || true
+          fi
+
       - name: Download all test and coverage artifacts
         uses: actions/download-artifact@v4
         with:
@@ -417,30 +435,15 @@ jobs:
                   "color": cov_color,
               }
 
-          os.makedirs("badge-out/ci", exist_ok=True)
-          with open("badge-out/ci/tests.json", "w") as f:
+          os.makedirs("ci", exist_ok=True)
+          with open("ci/tests.json", "w") as f:
               json.dump(tests_badge, f, indent=2)
-          with open("badge-out/ci/coverage.json", "w") as f:
+          with open("ci/coverage.json", "w") as f:
               json.dump(cov_badge, f, indent=2)
           EOF
 
       - name: Push both badge JSON files to badges branch
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          if git ls-remote --heads origin badges | grep -q badges; then
-            git fetch origin badges
-            git checkout -B badges origin/badges
-          else
-            git checkout --orphan badges
-            git rm -rf . 2>/dev/null || true
-          fi
-
-          mkdir -p ci
-          cp badge-out/ci/tests.json ci/tests.json
-          cp badge-out/ci/coverage.json ci/coverage.json
-
           git add ci/tests.json ci/coverage.json
           git commit -m "Update CI badges" --allow-empty
           git push origin badges
