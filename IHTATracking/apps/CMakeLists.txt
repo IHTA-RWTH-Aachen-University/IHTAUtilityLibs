@@ -31,6 +31,11 @@ target_link_libraries (IHTATrackingLogger PUBLIC IHTA::IHTATracking CLI11::CLI11
 
 target_compile_features (IHTATrackingLogger PUBLIC cxx_std_20)
 
+if (UNIX)
+	find_package (Threads REQUIRED)
+	target_link_libraries (IHTATrackingLogger PRIVATE Threads::Threads)
+endif ()
+
 set_property (TARGET IHTATrackingLogger PROPERTY FOLDER "Apps/IHTATracking")
 
 set (IHTA_TRACKING_INSTALL_DIR "IHTATrackingLogger_v${PROJECT_VERSION}")

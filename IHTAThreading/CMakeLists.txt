@@ -33,6 +33,11 @@ ihta_add_library (
 	ADD_UNIT_TEST ${IHTATHREADING_UNIT_TESTS}
 )
 
+if (UNIX)
+	find_package (Threads REQUIRED)
+	target_link_libraries (${LIB_TARGET} PRIVATE Threads::Threads)
+endif ()
+
 # Install & export
 packageProject (
 	NAME ${PROJECT_NAME}
